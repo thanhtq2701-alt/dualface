@@ -16,6 +16,7 @@ index.html
 | Module | Vai trò |
 |---|---|
 | `core/util.js` | clamp, rng có seed, xếp hạng (`placements`) |
+| `core/i18n.js` | bảng dịch tiếng Anh, `DF.i18n.t()`, đổi ngôn ngữ, tên mặc định theo ngôn ngữ – có test |
 | `core/physics.js` | va chạm AABB/tròn, `hitsPipe`, `fall`, `ramp` – thuần, có test |
 | `core/audio.js` | SFX tổng hợp WebAudio, mỗi người một cao độ nhảy |
 | `core/input.js` | 4 slot phím (đổi được, lưu trong cài đặt `keys`), cạnh nhấn theo tick, vùng chạm chia cột |
@@ -39,10 +40,18 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 - 2 đội (4 người, `team` 0/1 trên từng người): kết thúc khi còn ≤1 đội có người sống. `teamResults()` xếp hạng: đội còn sống > đội có người trụ lâu nhất > tổng ống. Không dùng trong giải đấu.
 - Người đạt `goal` ống → màn được tính "qua", mở khoá màn kế. Tuỳ chọn "mở sẵn tất cả màn" cho tiệc đông người.
 
+### Ngôn ngữ (`core/i18n.js`)
+- Câu tiếng Việt chính là khoá: `tr('⚡ Chơi nhanh')`. Thiếu bản dịch thì hiện tiếng Việt. Câu cần chia số ít/nhiều có bản dịch là hàm.
+- HTML tĩnh gắn `data-i18n`; `title` và `aria-label` tự được dịch. `applyPage()` gom câu gốc một lần lúc mở trang, trước khi `app.js` thêm phần tử động.
+- `update()` vẫn ghi câu tiếng Việt vào popup, `draw()` mới dịch, nên mô phỏng và test không phụ thuộc ngôn ngữ.
+- Mặc định tiếng Việt. Nút 🌐 ở trang chủ hoặc `?lang=en` đổi ngôn ngữ, lưu ở `dualface.settings` (`lang`).
+- Tên mặc định "Bạn 1" và "Player 1" là một: khi hiện (kể cả trong lịch sử, kỷ lục) đều đổi theo ngôn ngữ. Server chặn cả hai kiểu.
+
 ## Cấu hình màn (`levels.js`)
 
 | Trường | Ý nghĩa |
 |---|---|
+| `name, tagline, tips, en` | chữ tiếng Việt, và bản tiếng Anh trong `en: {name, tagline, tips}` |
 | `gravity, jump, maxVy` | vật lý chim |
 | `speed, speedRamp, maxSpeed` | tốc độ cuộn = min(max, speed + ramp × điểm cao nhất) |
 | `gap, gapMin, gapShrink` | khe = max(gapMin, gap − shrink × điểm cao nhất) |
@@ -91,9 +100,9 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 - v2.4: bảng xếp hạng tuần + tổng 10 màn, màn hình Xếp hạng, màn kết quả chuyển tuần/mọi lúc. (21/11/2026)
 - Thống kê độ khó theo màn và lịch sử trận/biểu đồ điểm cục bộ; không lưu ảnh mặt. (22/11/2026)
 - v2.5: màn Gương & Ống khổng lồ (12 màn), chế độ 2 đội, đổi phím nhảy (sửa lỗi P vừa nhảy vừa tạm dừng), biểu đồ theo từng người, trang `?screen=stats`, bỏ vòng bot khỏi thống kê. (24/11/2026)
+- v2.6: giao diện tiếng Anh cho mọi màn hình, chữ trên canvas, ảnh kết quả và 12 màn; tiếng Việt vẫn là mặc định. (12/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
 - Cài lên điện thoại như app (manifest + icon, mở toàn màn hình).
-- Tiếng Anh.
 - Chỉnh độ khó theo số liệu `/api/stats` khi đã có người chơi thật.

@@ -1,5 +1,6 @@
 /* DualFace - danh sách màn chơi. Mỗi màn = cấu hình cho DF.Flappy.
  * Mở khoá: màn kế tiếp mở khi có người đạt `goal` ống ở màn hiện tại (hoặc bật "mở tất cả" trong cài đặt).
+ * name/tagline/tips là tiếng Việt, `en` là bản tiếng Anh (chọn qua DF.i18n.level).
  * items: { chance, kinds } – xác suất xuất hiện vật phẩm giữa hai ống (khiên 🛡️, lông vũ 🪶, thu nhỏ 🍄, phình to đối thủ 🎈).
  */
 (function (root) {
@@ -13,6 +14,10 @@
       id: 'meadow', order: 1, name: 'Đồng cỏ', icon: '🌱', difficulty: 1,
       tagline: 'Màn làm quen. Ống đứng yên, khe rộng.',
       tips: 'Nhấn nhẹ, đều tay. Đừng giữ phím. Màn này chưa có vật phẩm.',
+      en: {
+        name: 'Meadow', tagline: 'A warm-up level. Still pipes, wide gaps.',
+        tips: 'Tap lightly and steadily. Do not hold the key. This level has no items yet.'
+      },
       gravity: 0.3, jump: -6, speed: 2.3, speedRamp: 0.02, maxSpeed: 3.2,
       gap: 180, gapMin: 150, gapShrink: 1.5, spawnDist: 240, goal: 10,
       theme: { sky: ['#6fd3e6', '#c9f0f7'], pipe: '#7bc043', pipeDark: '#4e8a2a', ground: '#d9c87a', groundTop: '#8bc34a', backdrop: 'hills', pipeStyle: 'pipe' }
@@ -21,6 +26,10 @@
       id: 'sunset', order: 2, name: 'Hoàng hôn', icon: '🌇', difficulty: 2,
       tagline: 'Nhanh hơn, khe hẹp dần. Bắt đầu có vật phẩm.',
       tips: 'Vòng tròn vàng là vật phẩm: 🛡️ đỡ 1 lần, 🪶 bay nhẹ, 🍄 thu nhỏ, 🎈 phình to đối thủ.',
+      en: {
+        name: 'Sunset', tagline: 'Faster, with gaps that narrow. Items start to appear.',
+        tips: 'Golden circles are items: 🛡️ blocks one hit, 🪶 lighter flight, 🍄 shrinks you, 🎈 inflates your rivals.'
+      },
       gravity: 0.34, jump: -6.3, speed: 2.8, speedRamp: 0.05, maxSpeed: 4.2,
       gap: 165, gapMin: 125, gapShrink: 2.5, spawnDist: 225, goal: 12, items: ITEMS,
       theme: { sky: ['#ff8c42', '#ffd166'], pipe: '#d9534f', pipeDark: '#9c2f2c', ground: '#c98b5a', groundTop: '#e3a76d', backdrop: 'sunset', pipeStyle: 'pipe' }
@@ -29,6 +38,10 @@
       id: 'city', order: 3, name: 'Thành phố đêm', icon: '🌃', difficulty: 3,
       tagline: 'Các toà nhà trượt lên xuống. Canh nhịp!',
       tips: 'Khe di chuyển theo hình sin, nhìn hướng đang trượt trước khi lao vào.',
+      en: {
+        name: 'Night City', tagline: 'The buildings slide up and down. Time it!',
+        tips: 'The gap moves in a smooth wave. Check which way it is sliding before you dive in.'
+      },
       gravity: 0.32, jump: -6.2, speed: 2.7, speedRamp: 0.03, maxSpeed: 3.8,
       gap: 175, gapMin: 140, gapShrink: 2, spawnDist: 250, goal: 12, items: ITEMS,
       mechanics: { movingPipes: { amp: 40, freq: 0.035 } },
@@ -38,6 +51,10 @@
       id: 'cave', order: 4, name: 'Hang động', icon: '🪨', difficulty: 3,
       tagline: 'Nhũ đá sát nhau, có dơi bay qua khe.',
       tips: 'Dơi bay lượn sóng. Đợi nó đi qua rồi mới chui.',
+      en: {
+        name: 'Cave', tagline: 'Rock columns stand close together, and bats fly through the gaps.',
+        tips: 'Bats fly in waves. Wait for one to pass, then go through.'
+      },
       gravity: 0.33, jump: -6.1, speed: 2.5, speedRamp: 0.03, maxSpeed: 3.6,
       gap: 170, gapMin: 135, gapShrink: 2, spawnDist: 200, goal: 12, items: ITEMS,
       mechanics: { hazards: { chance: 0.45, kind: 'bat' } },
@@ -47,6 +64,10 @@
       id: 'wind', order: 5, name: 'Gió lốc', icon: '🌬️', difficulty: 4,
       tagline: 'Gió thổi lên/xuống bất chợt, có báo trước.',
       tips: 'Thấy mũi tên vàng nhấp nháy là gió sắp tới: ⬆ thì bớt nhảy, ⬇ thì nhảy dày hơn.',
+      en: {
+        name: 'Gale', tagline: 'Sudden gusts push you up or down, with a warning.',
+        tips: 'A flashing yellow arrow means wind is coming: ⬆ jump less, ⬇ jump more often.'
+      },
       gravity: 0.32, jump: -6.2, speed: 2.7, speedRamp: 0.03, maxSpeed: 3.9,
       gap: 180, gapMin: 145, gapShrink: 2, spawnDist: 240, goal: 12, items: ITEMS,
       mechanics: { wind: { strength: 0.16, period: 300, duration: 110 } },
@@ -56,6 +77,10 @@
       id: 'ice', order: 6, name: 'Băng giá', icon: '🧊', difficulty: 4,
       tagline: 'Nhũ băng treo dưới ống, rơi khi bạn tới gần.',
       tips: 'Nhũ băng có dấu ! nhấp nháy. Đừng bay sát đáy ống trên; để nó rơi xuống rồi mới chui.',
+      en: {
+        name: 'Deep Freeze', tagline: 'Icicles hang under the pipes and fall when you get close.',
+        tips: 'Icicles show a flashing ! sign. Stay away from the bottom of the upper pipe; let the icicle fall, then go through.'
+      },
       gravity: 0.31, jump: -6.1, speed: 2.6, speedRamp: 0.03, maxSpeed: 3.7,
       gap: 180, gapMin: 145, gapShrink: 2, spawnDist: 245, goal: 12, items: ITEMS,
       mechanics: { icicles: { chance: 0.7 } },
@@ -65,6 +90,10 @@
       id: 'moon', order: 7, name: 'Mặt trăng', icon: '🌙', difficulty: 4,
       tagline: 'Trọng lực thấp, bay nhanh, thiên thạch trôi.',
       tips: 'Rơi chậm nhưng nhảy cũng bay xa. Nhấn thưa thôi.',
+      en: {
+        name: 'Moon', tagline: 'Low gravity, fast flight, drifting meteors.',
+        tips: 'You fall slowly, but every jump carries you far. Tap less often.'
+      },
       gravity: 0.18, jump: -4.6, maxVy: 6, speed: 3.3, speedRamp: 0.03, maxSpeed: 4.4,
       gap: 165, gapMin: 135, gapShrink: 1.5, spawnDist: 230, goal: 12, items: ITEMS,
       mechanics: { hazards: { chance: 0.5, kind: 'rock' } },
@@ -74,6 +103,10 @@
       id: 'volcano', order: 8, name: 'Núi lửa', icon: '🌋', difficulty: 5,
       tagline: 'Cầu lửa phun từ mặt đất, có dấu báo trước.',
       tips: 'Tam giác cam nhấp nháy dưới đất = cầu lửa sắp phun ngay cột đó. Né sang khe khác hoặc bay cao.',
+      en: {
+        name: 'Volcano', tagline: 'Fireballs burst out of the ground, with a warning sign.',
+        tips: 'A flashing orange triangle on the ground means a fireball is about to burst out right there. Dodge into another gap or fly high.'
+      },
       gravity: 0.33, jump: -6.2, speed: 2.8, speedRamp: 0.04, maxSpeed: 4.1,
       gap: 175, gapMin: 140, gapShrink: 2, spawnDist: 240, goal: 15, items: ITEMS,
       mechanics: { fireballs: { period: 150, warn: 55 } },
@@ -83,6 +116,10 @@
       id: 'storm', order: 9, name: 'Bão tố', icon: '⛈️', difficulty: 5,
       tagline: 'Sét chớp che mất ống trong tích tắc. Gió mạnh.',
       tips: 'Ghi nhớ vị trí khe trước khi chớp. Nghe tiếng sét là chớp sắp xong.',
+      en: {
+        name: 'Storm', tagline: 'Lightning hides the pipes for a split second. Strong wind.',
+        tips: 'Remember where the gap is before the flash. When you hear the thunder, the flash is almost over.'
+      },
       gravity: 0.33, jump: -6.2, speed: 2.9, speedRamp: 0.04, maxSpeed: 4.2,
       gap: 170, gapMin: 135, gapShrink: 2, spawnDist: 235, goal: 15, items: ITEMS,
       mechanics: { wind: { strength: 0.2, period: 260, duration: 90 }, lightning: { chance: 0.006 } },
@@ -92,6 +129,10 @@
       id: 'chaos', order: 10, name: 'Hỗn loạn', icon: '🌀', difficulty: 5,
       tagline: 'Cứ 5 ống đảo trọng lực một lần. Ống còn trượt.',
       tips: 'Khi đảo ngược, phím nhảy sẽ đẩy bạn XUỐNG. Trần cũng gây chết.',
+      en: {
+        name: 'Chaos', tagline: 'Gravity flips every 5 pipes. The gaps slide too.',
+        tips: 'When gravity is flipped, the jump key pushes you DOWN. The ceiling is deadly too.'
+      },
       gravity: 0.3, jump: -5.8, speed: 2.8, speedRamp: 0.04, maxSpeed: 4.3,
       gap: 185, gapMin: 150, gapShrink: 1.5, spawnDist: 240, goal: 15, items: ITEMS,
       mechanics: { flipEvery: 5, movingPipes: { amp: 25, freq: 0.03 } },
@@ -101,6 +142,10 @@
       id: 'mirror', order: 11, name: 'Gương', icon: '🪞', difficulty: 4,
       tagline: 'Thế giới lật ngược: bay từ phải sang trái.',
       tips: 'Ống tới từ bên trái. Nhìn sang trái trước khi nhảy, mắt sẽ quen sau vài ống.',
+      en: {
+        name: 'Mirror', tagline: 'A flipped world: you fly from right to left.',
+        tips: 'The pipes come from the left. Look left before you jump; your eyes get used to it after a few pipes.'
+      },
       gravity: 0.32, jump: -6.2, speed: 2.6, speedRamp: 0.03, maxSpeed: 3.8,
       gap: 180, gapMin: 145, gapShrink: 2, spawnDist: 240, goal: 12, items: ITEMS,
       mechanics: { mirror: true, movingPipes: { amp: 20, freq: 0.03 } },
@@ -110,6 +155,10 @@
       id: 'boss', order: 12, name: 'Ống khổng lồ', icon: '👹', difficulty: 5,
       tagline: 'Cứ 5 ống có một ống khổng lồ, khe của nó chạy trốn bạn.',
       tips: 'Khe ống khổng lồ chạy ngược hướng bạn tới khi nó còn ở xa, gần tới thì đứng yên. Đừng đuổi sớm, chờ nó dừng rồi mới lao vào.',
+      en: {
+        name: 'Giant Pipe', tagline: 'Every 5th pipe is a giant, and its gap runs away from you.',
+        tips: 'The gap of the giant pipe runs away from you while it is far, then stands still as it gets close. Do not chase it early: wait until it stops, then dive in.'
+      },
       gravity: 0.32, jump: -6.2, speed: 2.7, speedRamp: 0.03, maxSpeed: 3.9,
       gap: 180, gapMin: 145, gapShrink: 1.5, spawnDist: 250, goal: 15, items: ITEMS,
       mechanics: { boss: { every: 5, w: 150, extraGap: 25, drift: 2, lockX: 320 } },

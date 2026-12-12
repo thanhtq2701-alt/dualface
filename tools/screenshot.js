@@ -45,7 +45,15 @@ const SHOTS = [
   ['history', '?screen=history', 1500],
   ['stats', '?screen=stats', 2500],
   ['board', '?screen=board&period=week', 2500],
-  ['board-level', '?screen=board&board=volcano&period=all', 2500]
+  ['board-level', '?screen=board&board=volcano&period=all', 2500],
+  // Tiếng Anh: soát câu sót và chữ tràn khung
+  ['en-home', '?lang=en&players=4', 1500],
+  ['en-levels', '?lang=en&screen=levels', 1500],
+  ['en-ready', '?lang=en&screen=ready&level=boss&players=4&mode=team', 1500],
+  ['en-help', '?lang=en&screen=help', 1500],
+  ['en-play-boss', '?lang=en&level=boss&bots=1&players=2', 9000],
+  ['en-results', '?lang=en&bots=1&players=3&tour=volcano', 25000],
+  ['en-board', '?lang=en&screen=board&period=week', 2500]
 ];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -80,7 +88,9 @@ async function main() {
   for (const [name, query, wait] of SHOTS) {
     if (ONLY && !name.includes(ONLY)) continue;
     errors.length = 0;
-    await send('Page.navigate', { url: BASE + query }, sessionId);
+    // Ngôn ngữ được nhớ trong profile Chrome, nên cảnh nào cũng ghi rõ lang
+    const url = BASE + (/[?&]lang=/.test(query) ? query : query + (query ? '&' : '?') + 'lang=vi');
+    await send('Page.navigate', { url }, sessionId);
     await sleep(wait);
     const st = await send('Runtime.evaluate', { expression: STATE, returnByValue: true }, sessionId);
     const shot = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
@@ -94,7 +104,7 @@ async function main() {
     const stateStr = st.result && st.result.result ? st.result.result.value : '(không đọc được)';
     const bad = errors.length > 0;
     if (bad) failed++;
-    console.log(`${bad ? '✖' : '✔'} ${name.padEnd(11)} ${stateStr}${bad ? '\n   lỗi: ' + errors.join(' | ') : ''}`);
+    console.log(`${bad ? '✖' : '✔'} ${name.padEnd(15)} ${stateStr}${bad ? '\n   lỗi: ' + errors.join(' | ') : ''}`);
   }
   ws.close(); proc.kill();
   console.log(`Ảnh tại ${path.relative(process.cwd(), OUT)}`);

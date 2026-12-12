@@ -11,6 +11,7 @@
     { jump: ['Numpad0', 'KeyX'], label: 'X / Numpad 0' }
   ];
   const MAX = KEYMAP.length;
+  const tr = s => (DF.i18n ? DF.i18n.t(s) : s);
   /** Phím không cho gán làm phím nhảy (dùng cho điều hướng / tạm dừng). */
   const RESERVED = new Set(['Escape', 'Tab', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu']);
   let custom = new Array(MAX).fill(null);   // phím người chơi tự gán: mảng code hoặc null = mặc định
@@ -28,7 +29,7 @@
     let m;
     if ((m = /^Key([A-Z])$/.exec(code)) || (m = /^Digit(\d)$/.exec(code))) return m[1];
     if ((m = /^Numpad(.+)$/.exec(code))) return 'Num ' + m[1];
-    if ((m = /^(Shift|Control|Alt)(Left|Right)$/.exec(code))) return (m[1] === 'Control' ? 'Ctrl' : m[1]) + (m[2] === 'Left' ? ' trái' : ' phải');
+    if ((m = /^(Shift|Control|Alt)(Left|Right)$/.exec(code))) return tr((m[1] === 'Control' ? 'Ctrl' : m[1]) + (m[2] === 'Left' ? ' trái' : ' phải'));
     return code;
   }
 
@@ -120,7 +121,7 @@
     label(slot) {
       if (!custom.some(Boolean)) return KEYMAP[slot].label;
       const keys = keysOf(slot);
-      return keys.length ? keys.map(keyName).join(' / ') : 'chưa có phím';
+      return keys.length ? keys.map(keyName).join(' / ') : tr('chưa có phím');
     },
     keyName,
     /** Slot đang dùng phím này để nhảy (chỉ tính người đang chơi), -1 nếu không có. */
