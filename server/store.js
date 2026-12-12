@@ -3,7 +3,7 @@
  * Mỗi dòng trên bảng = một người chơi trên một máy: key = "<mã máy>:<tên>".
  * Nhờ vậy hai người khác máy trùng tên không ghi đè kỷ lục của nhau.
  *
- * Bảng (board) = id một màn, hoặc "total" = tổng kỷ lục cả 10 màn của người đó.
+ * Bảng (board) = id một màn, hoặc "total" = tổng kỷ lục mọi màn của người đó.
  * Kỳ (period)  = "all" (mọi lúc) hoặc "week" (tuần ISO theo giờ Việt Nam, reset 0h thứ Hai).
  *
  * Khoá Redis (giữ nguyên khoá v2 đã có dữ liệu thật):
@@ -114,7 +114,7 @@ function makeStore(kind, ops) {
     },
 
     async stats(levels) {
-      const hashes = await Promise.all(levels.map(level => ops.hgetall(K.stats(level))));
+      const hashes = await ops.hgetallMany(levels.map(level => K.stats(level)));
       const out = {};
       levels.forEach((level, i) => {
         const fields = hashes[i] || {};
@@ -183,7 +183,7 @@ function memoryOps() {
     async zrevrangeMany(keys, n) { return keys.map(k => rev(k, n)); },
     async hmget(k, ms) { return ms.map(m => (h.get(k) && h.get(k).get(m)) ?? null); },
     async hgetMany(pairs) { return pairs.map(([k, m]) => (h.get(k) && h.get(k).get(m)) ?? null); },
-    async hgetall(k) { return Object.fromEntries(h.get(k) || []); },
+    async hgetallMany(keys) { return keys.map(k => Object.fromEntries(h.get(k) || [])); },
     async get(k) { return s.get(k) ?? null; }
   };
 }
@@ -208,16 +208,17 @@ function upstashOps(url, token, fetchImpl = globalThis.fetch) {
     async zrevrangeMany(keys, n) { return (await pipeline(keys.map(k => range(k, n)))).map(pairs); },
     async hmget(k, ms) { return ms.length ? (await pipeline([['HMGET', k, ...ms]]))[0] : []; },
     async hgetMany(ps) { return pipeline(ps.map(([k, m]) => ['HGET', k, m])); },
-    async hgetall(k) {
-      const raw = (await pipeline([['HGETALL', k]]))[0];
-      if (raw == null) return {};
-      if (Array.isArray(raw)) {
-        const out = {};
-        for (let i = 0; i < raw.length; i += 2) out[raw[i]] = raw[i + 1];
-        return out;
-      }
-      if (typeof raw === 'object') return raw;
-      throw new Error('Upstash: invalid HGETALL result');
+    async hgetallMany(keys) {
+      return (await pipeline(keys.map(k => ['HGETALL', k]))).map(raw => {
+        if (raw == null) return {};
+        if (Array.isArray(raw)) {
+          const out = {};
+          for (let i = 0; i < raw.length; i += 2) out[raw[i]] = raw[i + 1];
+          return out;
+        }
+        if (typeof raw === 'object') return raw;
+        throw new Error('Upstash: invalid HGETALL result');
+      });
     },
     async get(k) { return (await pipeline([['GET', k]]))[0]; }
   };

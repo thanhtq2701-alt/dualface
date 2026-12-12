@@ -38,6 +38,7 @@
       this.players = players.map((p, i) => ({
         slot: p.slot != null ? p.slot : i, name: p.name || ('P' + (i + 1)),
         color: p.color || '#3b82f6', img: p.img || null, emoji: p.emoji || '🙂', bot: !!p.bot,
+        team: p.team == null ? null : p.team,   // chế độ 2 đội: 0 | 1
         x: 70 + i * 34, y: H / 2, vy: 0, w: BIRD, h: BIRD, score: 0, alive: true,
         eliminatedAt: -1, tilt: 0, flap: 0,
         size: 1, shield: false, inv: 0, feather: 0, big: 0, small: 0
@@ -61,6 +62,7 @@
       this.wind = 0;          // lực gió hiện tại (px/tick, dương = đẩy xuống)
       this.windTimer = 0; this.windWarn = 0;
       this.nextSpawnX = W + 60;
+      this.spawned = 0;       // số ống đã sinh (màn Boss: cứ `boss.every` ống có một ống khổng lồ)
       this.distance = 0;      // quãng đường đã trôi
       this.started = false;   // chưa ai nhấn thì chim lơ lửng
       this.cleared = false;
@@ -77,19 +79,25 @@
       return P().ramp(this.level.speed, this.level.speedRamp, this.maxScore, this.level.maxSpeed);
     }
     get aliveCount() { return this.players.filter(p => p.alive).length; }
+    /** Chơi theo đội khi mọi người có `team` và có ít nhất 2 đội. */
+    get teamMode() { return this.players.every(p => p.team != null) && new Set(this.players.map(p => p.team)).size >= 2; }
 
     rand(lo, hi) { return lo + this.rng() * (hi - lo); }
 
     spawnPipe() {
       const L = this.level, M = L.mechanics;
-      const gap = Math.max(L.gapMin, L.gap - L.gapShrink * this.maxScore);
+      this.spawned++;
+      const boss = !!M.boss && this.spawned % M.boss.every === 0;
+      const gap = Math.max(L.gapMin, L.gap - L.gapShrink * this.maxScore) + (boss ? M.boss.extraGap : 0);
       const top = L.margin, bottom = H - GROUND_H - L.margin - gap;
       const gapY = this.rand(top, Math.max(top, bottom));
       const pipe = {
-        x: W + 20, w: L.pipeW, gapY, gapH: gap, baseY: gapY,
+        x: W + 20, w: boss ? M.boss.w : L.pipeW, gapY, gapH: gap, baseY: gapY,
         passed: new Set(), phase: this.rand(0, Math.PI * 2),
-        moving: !!M.movingPipes, hidden: false
+        moving: !!M.movingPipes && !boss, hidden: false, boss
       };
+      if (boss) this.nextSpawnX += pipe.w - L.pipeW;   // giữ khoảng trống tới ống kế tiếp như bình thường
+      if (boss) { this.popups.push({ text: '⚠ ỐNG KHỔNG LỒ!', x: W / 2, y: 140, life: 80 }); this.onEvent('boss', pipe); }
       if (M.icicles && this.rng() < M.icicles.chance) pipe.icicle = { state: 'hang', y: gapY, len: 30, vy: 0 };
       this.pipes.push(pipe);
       if (L.items && this.rng() < L.items.chance) {
@@ -252,6 +260,15 @@
           const amp = M.movingPipes.amp, freq = M.movingPipes.freq;
           pipe.gapY = U().clamp(pipe.baseY + Math.sin(this.tick * freq + pipe.phase) * amp, 30, H - GROUND_H - 30 - pipe.gapH);
         }
+        // Ống khổng lồ: khe chạy trốn người chơi khi còn ở xa, tới gần (x < lockX) thì đứng yên cho công bằng
+        if (pipe.boss && pipe.x > M.boss.lockX) {
+          const alive = this.players.filter(p => p.alive);
+          if (alive.length) {
+            const avgY = alive.reduce((a, p) => a + p.y + p.h / 2, 0) / alive.length;
+            const dir = pipe.gapY + pipe.gapH / 2 >= avgY ? 1 : -1;
+            pipe.gapY = U().clamp(pipe.gapY + dir * M.boss.drift, 40, H - GROUND_H - 40 - pipe.gapH);
+          }
+        }
         this.players.forEach(p => {
           if (!p.alive) return;
           const box = this.hitbox(p);
@@ -333,9 +350,12 @@
       for (let i = this.popups.length - 1; i >= 0; i--) { if (--this.popups[i].life <= 0) this.popups.splice(i, 1); }
       if (this.shake > 0) this.shake--;
 
-      // Kết thúc vòng: nhiều người -> còn ≤1 sống; một người -> chết
+      // Kết thúc vòng: theo đội -> còn ≤1 đội có người sống; nhiều người -> còn ≤1 sống; một người -> chết
       const alive = this.aliveCount;
-      if ((this.players.length >= 2 && alive <= 1) || (this.players.length === 1 && alive === 0)) {
+      const ended = this.teamMode
+        ? new Set(this.players.filter(p => p.alive).map(p => p.team)).size <= 1
+        : (this.players.length >= 2 && alive <= 1) || (this.players.length === 1 && alive === 0);
+      if (ended) {
         this.overTimer = (this.overTimer || 0) + 1;
         if (this.overTimer > 45) { this.over = true; this.onEvent('over', this.results()); }
       }
@@ -347,16 +367,38 @@
       const places = U().placements(entries);
       return this.players.map(p => ({
         slot: p.slot, name: p.name, color: p.color, score: p.score, alive: p.alive, place: places.get(p.slot),
-        reason: p.alive ? 'alive' : p.deathReason, deathAt: p.deathAt
+        reason: p.alive ? 'alive' : p.deathReason, deathAt: p.deathAt, team: p.team
       }))
         .sort((a, b) => a.place - b.place);
     }
 
+    /**
+     * Thứ hạng đội: [{team, score (tổng ống), alive, members[slot], place}].
+     * Đội còn người sống thắng; nếu cùng chết thì đội có người trụ lâu nhất thắng, rồi tới tổng ống.
+     */
+    teamResults() {
+      const teams = [...new Set(this.players.map(p => p.team))].map(team => {
+        const ms = this.players.filter(p => p.team === team);
+        return {
+          team, members: ms.map(p => p.slot), alive: ms.some(p => p.alive),
+          score: ms.reduce((a, p) => a + p.score, 0),
+          lastOut: ms.some(p => p.alive) ? this.tick + 1 : Math.max(...ms.map(p => p.eliminatedAt))
+        };
+      });
+      const better = (a, b) => (b.lastOut - a.lastOut) || (b.score - a.score);
+      teams.sort((a, b) => better(a, b) || a.team - b.team);
+      teams.forEach((t, i) => { t.place = i > 0 && better(teams[i - 1], t) === 0 ? teams[i - 1].place : i + 1; });
+      return teams.map(({ lastOut, ...t }) => t);
+    }
+
     /* ---------------------------------- VẼ ---------------------------------- */
     draw(ctx, t = 0) {
-      const L = this.level, T = L.theme;
+      const L = this.level, T = L.theme, mirror = !!L.mechanics.mirror;
       ctx.save();
       if (this.shake > 0) ctx.translate(this.rand(-this.shake / 2, this.shake / 2), this.rand(-this.shake / 2, this.shake / 2));
+      // Màn Gương: logic vẫn trái → phải, chỉ lật hình để ống tới từ bên trái. Chữ vẽ sau khi lật lại.
+      ctx.save();
+      if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
 
       // Trời
       const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -378,7 +420,7 @@
       this.drawGround(ctx, T);
 
       // Cảnh báo gió
-      if (this.windWarn > 0 || this.wind !== 0) this.drawWind(ctx);
+      if (!mirror && (this.windWarn > 0 || this.wind !== 0)) this.drawWind(ctx);
 
       // Người chơi
       this.players.forEach(p => this.drawPlayer(ctx, p));
@@ -389,6 +431,8 @@
 
       // Chớp sét
       if (this.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${this.flash * 0.9})`; ctx.fillRect(-10, -10, W + 20, H + 20); }
+      ctx.restore();
+      if (mirror && (this.windWarn > 0 || this.wind !== 0)) this.drawWind(ctx);
 
       // Popup chữ
       this.popups.forEach(pp => {
@@ -396,7 +440,8 @@
         ctx.globalAlpha = Math.min(1, pp.life / 20);
         ctx.font = 'bold 26px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.lineWidth = 5; ctx.strokeStyle = '#1b1b2f'; ctx.fillStyle = '#ffd166';
-        ctx.strokeText(pp.text, pp.x, pp.y); ctx.fillText(pp.text, pp.x, pp.y);
+        const px = mirror ? W - pp.x : pp.x;
+        ctx.strokeText(pp.text, px, pp.y); ctx.fillText(pp.text, px, pp.y);
         ctx.restore();
       });
 
@@ -505,6 +550,22 @@
         ctx.fillRect(p.x + 3, botY + 24, p.w - 6, groundY - botY); ctx.strokeRect(p.x + 3, botY + 24, p.w - 6, groundY - botY + 2);
         ctx.fillRect(p.x, botY, p.w, 26); ctx.strokeRect(p.x, botY, p.w, 26);
       }
+      if (p.boss) this.drawBossEyes(ctx, p);
+    }
+
+    /** Mắt giận dữ trên hai nắp ống khổng lồ, nhìn theo người chơi. */
+    drawBossEyes(ctx, p) {
+      const target = this.players.find(q => q.alive) || this.players[0];
+      const ty = target ? target.y + target.h / 2 : H / 2;
+      [p.gapY - 46, p.gapY + p.gapH + 34].forEach(ey => {
+        [p.x + p.w * 0.3, p.x + p.w * 0.6].forEach(ex => {
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#c1121f'; ctx.beginPath(); ctx.arc(ex - 4, ey + U().clamp((ty - ey) / 40, -5, 5), 5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.strokeStyle = '#1b1b2f'; ctx.lineWidth = 4; ctx.beginPath();
+        ctx.moveTo(p.x + p.w * 0.18, ey - 16); ctx.lineTo(p.x + p.w * 0.4, ey - 9);
+        ctx.moveTo(p.x + p.w * 0.72, ey - 16); ctx.lineTo(p.x + p.w * 0.5, ey - 9); ctx.stroke();
+      });
     }
 
     jagged(ctx, x, y, w, h, top) {
@@ -572,7 +633,9 @@
       ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(it.x, y, it.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.font = '18px system-ui, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#000'; ctx.fillText(ICON[it.kind] || '?', it.x, y + 1);
+      ctx.translate(it.x, y + 1);
+      if (this.level.mechanics.mirror) ctx.scale(-1, 1);
+      ctx.fillStyle = '#000'; ctx.fillText(ICON[it.kind] || '?', 0, 0);
       ctx.restore();
     }
 
@@ -648,7 +711,9 @@
       ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.fillStyle = p.color; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 3;
       const ny = cy - r * p.size - 8 - (p.feather > 0 ? 14 : 0);
-      ctx.strokeText(p.name, cx, ny); ctx.fillText(p.name, cx, ny);
+      ctx.translate(cx, ny);
+      if (this.level.mechanics.mirror) ctx.scale(-1, 1);
+      ctx.strokeText(p.name, 0, 0); ctx.fillText(p.name, 0, 0);
       ctx.restore();
     }
   }

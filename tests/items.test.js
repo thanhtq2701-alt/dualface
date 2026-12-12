@@ -13,8 +13,10 @@ function game(levelId, n = 2, seed = 1) {
   return g;
 }
 
-test('có đúng 10 màn, 2 màn mới có cơ chế riêng, màn 1 không có vật phẩm', () => {
-  assert.equal(DF.LEVELS.length, 10);
+test('có đúng 12 màn, các màn mới có cơ chế riêng, màn 1 không có vật phẩm', () => {
+  assert.equal(DF.LEVELS.length, 12);
+  assert.ok(DF.levelById('mirror').mechanics.mirror);
+  assert.ok(DF.levelById('boss').mechanics.boss);
   assert.ok(DF.levelById('ice').mechanics.icicles);
   assert.ok(DF.levelById('volcano').mechanics.fireballs);
   assert.equal(DF.LEVELS[0].items, undefined);
@@ -100,8 +102,45 @@ test('cầu lửa trúng người thì bị loại', () => {
   assert.equal(p.alive, false);
 });
 
-test('bot 2 người chạy ổn trên 2 màn mới', () => {
-  ['ice', 'volcano'].forEach(id => {
+test('màn Gương: chỉ lật hình, update() giống hệt màn không lật', () => {
+  const lvl = DF.levelById('mirror');
+  const plain = Object.assign({}, lvl, { mechanics: Object.assign({}, lvl.mechanics, { mirror: false }) });
+  const run = l => {
+    const g = new DF.Flappy(l, [{ slot: 0, bot: true }], { rng: DF.util.seeded(11) });
+    for (let t = 0; t < 1500 && !g.over; t++) g.update(idle);
+    return [g.tick, g.players[0].score, g.players[0].y, g.pipes.map(p => p.x + ':' + p.gapY).join()];
+  };
+  assert.deepEqual(run(lvl), run(plain));
+});
+
+test('màn Boss: cứ 5 ống có một ống khổng lồ rộng hơn, khe rộng hơn, ống sau không bị dồn sát', () => {
+  const g = game('boss', 1);
+  const B = g.level.mechanics.boss;
+  for (let i = 0; i < 5; i++) { g.spawnPipe(); g.pipes[g.pipes.length - 1].x += i; }
+  const [normal, boss] = [g.pipes[3], g.pipes[4]];
+  assert.ok(!normal.boss && boss.boss);
+  assert.equal(boss.w, B.w);
+  assert.equal(boss.gapH, normal.gapH + B.extraGap);
+  assert.ok(g.nextSpawnX >= W + 60 + B.w - g.level.pipeW, 'khoảng cách tới ống kế tiếp được cộng thêm');
+});
+
+test('ống khổng lồ: khe chạy trốn người chơi khi còn xa, tới gần thì đứng yên', () => {
+  const g = game('boss', 1);
+  const B = g.level.mechanics.boss;
+  const p = g.players[0];
+  const pipe = { x: 400, w: B.w, gapY: 200, gapH: 200, baseY: 200, passed: new Set(), phase: 0, moving: false, boss: true };
+  g.pipes.push(pipe);
+  p.y = 400; p.vy = 0; // người chơi ở dưới tâm khe (300) → khe chạy lên
+  g.update(idle);
+  assert.ok(pipe.gapY < 200, 'khe phải chạy lên, xa người chơi');
+  pipe.x = B.lockX - 1; const locked = pipe.gapY;
+  p.y = 400; p.vy = 0;
+  g.update(idle);
+  assert.equal(pipe.gapY, locked, 'đã tới gần thì không chạy nữa');
+});
+
+test('bot 2 người chạy ổn trên các màn có cơ chế riêng mới', () => {
+  ['ice', 'volcano', 'mirror', 'boss'].forEach(id => {
     const g = new DF.Flappy(DF.levelById(id), [{ slot: 0, bot: true }, { slot: 1, bot: true }], { rng: DF.util.seeded(9) });
     for (let t = 0; t < 4000 && !g.over; t++) g.update(idle);
     assert.ok(g.tick > 100, id);

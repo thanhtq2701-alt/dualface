@@ -14,8 +14,10 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 - Deploy: chạy thật tại https://dualface.onrender.com (Render Blueprint `render.yaml`, tự deploy khi push main). BXH lưu trên Upstash, dùng chung database với repo Hackathon (khoá khác: `df:v2:*` vs `fc:`/`room:`); 2 biến Upstash đặt trong Environment của service, không nằm trong repo. Thiếu biến thì server tự về bộ nhớ tạm và game ghi "tạm". GitHub Pages deploy bản tĩnh từ nhánh main. Không gửi ảnh mặt lên server.
 - `npm test` dùng mẫu `"tests/*.test.js"` vì Node 22 không nhận tham số thư mục. CI chạy Node 22 và 24.
 - Ảnh README ở `docs/images/`, lấy từ `var/shots/*-stage.png` sau `npm run shot`.
-- `npm run shot` (sau `npm start`): chụp & kiểm tra lỗi console qua DevTools Protocol; tham số URL gỡ lỗi: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`.
+- `npm run shot` (sau `npm start`): chụp & kiểm tra lỗi console qua DevTools Protocol; tham số URL gỡ lỗi: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats`.
 - BXH online: giữ nguyên khoá `df:v2:scores:*` và `df:v2:meta:*` vì đã có dữ liệu thật trên Upstash. Đổi cấu trúc khoá thì phải viết bước chuyển dữ liệu.
+- Thống kê ẩn danh theo màn: hash `df:v2:stats:<level>` (`plays`, `r:<reason>`, `p:<ống>`), vòng có bot không gửi. Lịch sử trận chỉ ở localStorage `dualface.match-history` (100 vòng). Thêm lý do chết mới thì cập nhật `DEATH_REASONS` trong `server/index.js`.
+- Thêm khoá Redis/localStorage hay quy ước mới thì ghi vào file này (Claude và Copilot cùng đọc).
 - Vật phẩm/cơ chế mới: thêm cờ trong `mechanics`/`items` của level, xử lý trong `Flappy.update()` + `draw()`, và thêm test trong `tests/items.test.js`.
 
 ## Khi thêm màn

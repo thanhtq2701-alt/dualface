@@ -11,6 +11,26 @@
     { jump: ['Numpad0', 'KeyX'], label: 'X / Numpad 0' }
   ];
   const MAX = KEYMAP.length;
+  /** Phím không cho gán làm phím nhảy (dùng cho điều hướng / tạm dừng). */
+  const RESERVED = new Set(['Escape', 'Tab', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu']);
+  let custom = new Array(MAX).fill(null);   // phím người chơi tự gán: mảng code hoặc null = mặc định
+
+  /** Phím nhảy hiện dùng của slot: phím tự gán, hoặc phím mặc định trừ những phím slot khác đã lấy. */
+  function keysOf(slot) {
+    if (custom[slot]) return custom[slot];
+    const taken = new Set(custom.filter(Boolean).flat());
+    return KEYMAP[slot].jump.filter(c => !taken.has(c));
+  }
+  /** Tên dễ đọc của mã phím: KeyW → W, ArrowUp → ↑, Numpad0 → Num 0. */
+  function keyName(code) {
+    const arrows = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+    if (arrows[code]) return arrows[code];
+    let m;
+    if ((m = /^Key([A-Z])$/.exec(code)) || (m = /^Digit(\d)$/.exec(code))) return m[1];
+    if ((m = /^Numpad(.+)$/.exec(code))) return 'Num ' + m[1];
+    if ((m = /^(Shift|Control|Alt)(Left|Right)$/.exec(code))) return (m[1] === 'Control' ? 'Ctrl' : m[1]) + (m[2] === 'Left' ? ' trái' : ' phải');
+    return code;
+  }
 
   const down = new Set();        // phím đang giữ
   const pressed = new Array(MAX).fill(0);   // số lần nhấn (cạnh lên) từ lần flush trước
@@ -21,7 +41,7 @@
   let enabled = true;
 
   function slotOfKey(code) {
-    for (let i = 0; i < MAX; i++) if (KEYMAP[i].jump.includes(code)) return i;
+    for (let i = 0; i < MAX; i++) if (keysOf(i).includes(code)) return i;
     return -1;
   }
 
@@ -97,7 +117,30 @@
     /** Gọi cuối mỗi bước cập nhật cố định để xoá cạnh nhấn. */
     flush() { pressed.fill(0); anyFlag = false; },
     onPress(fn) { listeners.push(fn); return () => { listeners = listeners.filter(f => f !== fn); }; },
-    label(slot) { return KEYMAP[slot].label; },
+    label(slot) {
+      if (!custom.some(Boolean)) return KEYMAP[slot].label;
+      const keys = keysOf(slot);
+      return keys.length ? keys.map(keyName).join(' / ') : 'chưa có phím';
+    },
+    keyName,
+    /** Slot đang dùng phím này để nhảy (chỉ tính người đang chơi), -1 nếu không có. */
+    slotOf(code) { const s = slotOfKey(code); return s < playerCount ? s : -1; },
+    isCustom(slot) { return !!custom[slot]; },
+    canBind(code) { return !!code && !RESERVED.has(code); },
+    /** Gán phím nhảy cho slot (null = về mặc định). Phím đó bị gỡ khỏi slot khác. Trả mảng để lưu vào cài đặt. */
+    setKey(slot, code) {
+      if (code != null && !this.canBind(code)) return custom.slice();
+      custom = custom.map((keys, i) => (i !== slot && keys && keys.includes(code) ? null : keys));
+      custom[slot] = code == null ? null : [code];
+      return custom.slice();
+    },
+    /** Nạp phím tự gán từ cài đặt: [[code] | null, ...] */
+    loadKeys(list) {
+      custom = new Array(MAX).fill(null).map((_, i) => {
+        const k = Array.isArray(list) ? list[i] : null;
+        return Array.isArray(k) && k.length && k.every(c => typeof c === 'string' && !RESERVED.has(c)) ? k.slice(0, 2) : null;
+      });
+    },
     isTouch() { return root.matchMedia && root.matchMedia('(pointer: coarse)').matches; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

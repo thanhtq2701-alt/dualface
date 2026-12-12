@@ -51,7 +51,7 @@
       history.push(match);
       return set('match-history', history.slice(-HISTORY_LIMIT));
     },
-    getSettings() { return Object.assign({ sound: true, hitboxHelp: true, playerCount: 2, unlockAll: false }, get('settings', {})); },
+    getSettings() { return Object.assign({ sound: true, hitboxHelp: true, playerCount: 2, unlockAll: false, keys: [] }, get('settings', {})); },
     saveSettings(s) { return set('settings', s); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

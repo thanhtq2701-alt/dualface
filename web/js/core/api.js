@@ -46,6 +46,7 @@
     /** board: id màn hoặc 'total'; period: 'all' | 'week' */
     top(board, period = 'all') { return call(`/api/scores?board=${encodeURIComponent(board)}&period=${period}&${q()}`); },
     bests() { return call(`/api/bests?${q()}`); },
+    stats() { return call('/api/stats'); },
     recordStats(level, players, deaths) {
       return call('/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level, players, deaths }) });
     },

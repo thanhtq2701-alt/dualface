@@ -9,6 +9,8 @@
   const COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#a855f7'];
   const EMOJIS = ['🙂', '😎', '🤪', '😺', '🐥', '🐸', '🐼', '🦊', '👻', '🤖', '👽', '🦄', '🐧', '🐯', '🍕', '⚽', '🌟', '💀'];
   const DEFAULT_NAMES = ['Bạn 1', 'Bạn 2', 'Bạn 3', 'Bạn 4'];
+  const TEAM_NAMES = ['Đội A', 'Đội B'];
+  const DEATH_NAMES = { pipe: 'ống', ground: 'mặt đất', ceiling: 'trần', icicle: 'nhũ băng', fire: 'cầu lửa', hazard: 'chướng ngại', alive: 'còn sống' };
 
   const state = {
     screen: 'home',
@@ -25,6 +27,7 @@
     online: null,               // dữ liệu bảng online của vòng vừa chơi
     boardSel: { board: 'total', period: 'week', back: 'home' },
     historyLevel: 'all',
+    keyCapture: null,           // slot đang chờ nhấn phím nhảy mới
     lastResults: null,
     countdownTimer: null
   };
@@ -64,8 +67,9 @@
   /* ------------------------------------------------------------------ */
   /* Màn hình                                                            */
   /* ------------------------------------------------------------------ */
-  const SCREENS = ['home', 'levels', 'ready', 'pause', 'results', 'camera', 'emoji', 'help', 'board', 'history'];
+  const SCREENS = ['home', 'levels', 'ready', 'pause', 'results', 'camera', 'emoji', 'help', 'board', 'history', 'stats'];
   function show(name) {
+    cancelKeyCapture();
     state.screen = name;
     SCREENS.forEach(s => $('#screen-' + s).classList.toggle('hidden', s !== name));
     const playing = name === 'playing';
@@ -100,15 +104,20 @@
           ${p.face ? `<img src="${p.face}" alt="">` : p.emoji}<span class="cam">📷</span>
         </button>
         <input type="text" maxlength="10" value="${p.name.replace(/"/g, '&quot;')}" aria-label="Tên người chơi ${p.slot + 1}">
-        <div class="key">Phím nhảy: <kbd>${DF.input.label(p.slot)}</kbd></div>
+        <button class="key${state.keyCapture === p.slot ? ' wait' : ''}" data-act="key" title="Bấm rồi nhấn phím mới để đổi phím nhảy" aria-label="Đổi phím nhảy của ${esc(p.name)}">
+          ${keyLabel(p.slot)}</button>
         <div class="mini">
           <button data-act="emoji" title="Chọn biểu tượng thay cho mặt">😀 Icon</button>
           <button data-act="clear" title="Bỏ ảnh mặt" ${p.face ? '' : 'disabled'}>✖ Ảnh</button>
+          ${DF.input.isCustom(p.slot) ? '<button data-act="keyreset" title="Dùng lại phím mặc định">↺ Phím</button>' : ''}
         </div>`;
       card.querySelector('.ava-big').addEventListener('click', () => openCamera(p.slot));
       card.querySelector('input').addEventListener('change', e => { p.name = e.target.value.trim() || DEFAULT_NAMES[p.slot]; e.target.value = p.name; saveProfiles(); });
       card.querySelector('[data-act=emoji]').addEventListener('click', () => openEmoji(p.slot));
       card.querySelector('[data-act=clear]').addEventListener('click', () => { p.face = null; p.img = null; saveProfiles(); renderHome(); });
+      card.querySelector('[data-act=key]').addEventListener('click', () => { state.keyCapture = state.keyCapture === p.slot ? null : p.slot; renderHome(); focusKeyButton(p.slot); });
+      const reset = card.querySelector('[data-act=keyreset]');
+      if (reset) reset.addEventListener('click', () => { setJumpKey(p.slot, null); toast(`↺ ${p.name} dùng lại phím mặc định`); });
       box.appendChild(card);
     });
     $('#opt-unlock').checked = !!state.settings.unlockAll;
@@ -116,9 +125,50 @@
     renderSide();
   }
 
+  /* ---- Đổi phím nhảy ---- */
+  function keyLabel(slot) {
+    return state.keyCapture === slot ? 'Nhấn phím mới… (Esc huỷ)' : `⌨️ <kbd>${esc(DF.input.label(slot))}</kbd> ✏️`;
+  }
+  /** Thôi chờ phím mới. Chỉ đổi chữ trên nút, không vẽ lại thẻ, để ô tên đang gõ không mất con trỏ. */
+  function cancelKeyCapture() {
+    const slot = state.keyCapture;
+    if (slot == null) return;
+    state.keyCapture = null;
+    const btn = $('#players .key.wait');
+    if (btn) { btn.classList.remove('wait'); btn.innerHTML = keyLabel(slot); }
+  }
+  function focusKeyButton(slot) {
+    const btn = $('#players').children[slot];
+    if (btn) btn.querySelector('[data-act=key]').focus({ preventScroll: true });
+  }
+  function setJumpKey(slot, code) {
+    state.settings.keys = DF.input.setKey(slot, code);
+    state.keyCapture = null;
+    saveSettings(); renderHome(); focusKeyButton(slot);
+  }
+  /** Đang chờ phím mới: nhận phím đầu tiên (trừ phím dành riêng). Trả true nếu đã xử lý. */
+  function captureKey(e) {
+    if (state.keyCapture == null || state.screen !== 'home') return false;
+    if (e.target && e.target.tagName === 'INPUT') { cancelKeyCapture(); return false; } // đang gõ tên thì huỷ chờ phím
+    e.preventDefault();
+    const slot = state.keyCapture;
+    if (e.code === 'Escape') { state.keyCapture = null; renderHome(); focusKeyButton(slot); return true; }
+    if (!DF.input.canBind(e.code)) { toast(`Không dùng được phím ${DF.input.keyName(e.code)}`); return true; }
+    const owner = DF.input.slotOf(e.code);
+    setJumpKey(slot, e.code);
+    const p = state.profiles[slot];
+    toast(owner >= 0 && owner !== slot ? `⌨️ ${p.name}: ${DF.input.keyName(e.code)} (đã lấy từ ${state.profiles[owner].name})` : `⌨️ ${p.name}: ${DF.input.keyName(e.code)}`);
+    return true;
+  }
+
   /* ---- Chọn màn ---- */
   function isUnlocked(level) {
     return level.order === 1 || state.settings.unlockAll || DF.storage.getUnlocked().includes(level.id);
+  }
+  /** Màn thêm ở bản mới: mở sẵn cho ai đã đạt mục tiêu màn ngay trước từ bản cũ. */
+  function unlockFromRecords() {
+    const rec = DF.storage.getRecords();
+    DF.LEVELS.forEach(l => { const next = DF.nextLevel(l.id); if (next && rec[l.id] && rec[l.id].best >= l.goal) DF.storage.unlock(next.id); });
   }
   let onlineBests = {};
   function renderLevels() {
@@ -163,9 +213,14 @@
       c.appendChild(d);
     });
     $('#ready-touch').classList.toggle('hidden', !DF.input.isTouch());
+    const four = state.settings.playerCount === 4;
+    if (state.mode === 'team' && !four) state.mode = 'single';
+    $('#mode-team').classList.toggle('hidden', !four);
     $('#seg-mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
-    $('#ready-tour-note').classList.toggle('hidden', state.mode !== 'tour');
-    $('#ready-tour-note').textContent = `🏆 Giải đấu: chơi lần lượt ${DF.LEVELS.length} màn từ màn 1. Nhiều người: hạng 1 được ${state.settings.playerCount} điểm, hạng cuối 1 điểm. Một người: cộng dồn số ống.`;
+    const note = $('#ready-tour-note');
+    note.classList.toggle('hidden', state.mode === 'single');
+    if (state.mode === 'tour') note.textContent = `🏆 Giải đấu: chơi lần lượt ${DF.LEVELS.length} màn từ màn 1. Nhiều người: hạng 1 được ${state.settings.playerCount} điểm, hạng cuối 1 điểm. Một người: cộng dồn số ống.`;
+    else if (state.mode === 'team') note.textContent = `👥 ${TEAM_NAMES[0]}: ${state.profiles[0].name} + ${state.profiles[1].name} · ${TEAM_NAMES[1]}: ${state.profiles[2].name} + ${state.profiles[3].name}. Đội còn người bay cuối cùng thắng.`;
   }
 
   /* ---- Vòng chơi ---- */
@@ -176,7 +231,7 @@
       const c = el('div', 'chip');
       c.style.setProperty('--c', p.color);
       c.dataset.slot = p.slot;
-      c.innerHTML = `${avatarHtml(p)}<span class="sc">0</span>`;
+      c.innerHTML = `${p.team != null ? `<span class="tm">${'AB'[p.team]}</span>` : ''}${avatarHtml(p)}<span class="sc">0</span>`;
       hud.appendChild(c);
     });
     $('#hud-level').textContent = `${state.level.icon} ${state.level.name} · mục tiêu ${state.level.goal}`;
@@ -202,13 +257,14 @@
     }
     else if (name === 'wind' || name === 'flip' || name === 'shield' || name === 'icicle') S.tick();
     else if (name === 'item') S.score();
-    else if (name === 'fire') S.early();
+    else if (name === 'fire' || name === 'boss') S.early();
     else if (name === 'lightning') S.hit();
     else if (name === 'over') finishRound(p);
   }
 
   function makePlayers(bots) {
-    return activeProfiles().map(p => ({ slot: p.slot, name: p.name, color: p.color, img: p.img, emoji: p.emoji, bot: !!bots }));
+    const teams = state.mode === 'team' && state.settings.playerCount === 4 && !state.tournament;
+    return activeProfiles().map(p => ({ slot: p.slot, name: p.name, color: p.color, img: p.img, emoji: p.emoji, bot: !!bots, team: teams ? (p.slot < 2 ? 0 : 1) : null }));
   }
 
   function startTournament(bots = false, startId = null) {
@@ -260,8 +316,10 @@
     state.series.rounds++;
     const l = state.level;
     let cleared = false, newBest = false;
+    const teams = state.game.teamMode ? state.game.teamResults() : null;
+    const winners = teams ? new Set(teams.filter(t => t.place === 1).flatMap(t => t.members)) : null;
     results.forEach(r => {
-      if (r.place === 1) state.series.wins[r.slot]++;
+      if (winners ? winners.has(r.slot) : r.place === 1) state.series.wins[r.slot]++;
       if (r.score >= l.goal) cleared = true;
       if (DF.storage.saveRecord(l.id, r.score, r.name)) newBest = true;
     });
@@ -272,7 +330,7 @@
       results.forEach(r => { t.points[r.slot] += n > 1 ? (n - r.place + 1) : r.score; });
       t.history.push({ level: l.id, results });
     }
-    renderResults(results, cleared, newBest);
+    renderResults(results, cleared, newBest, teams);
     setTimeout(() => { show('results'); DF.audio.sfx.win(); }, 300);
     renderSide();
     const savedHistory = DF.storage.addMatchHistory({
@@ -281,7 +339,7 @@
       results: results.map(r => ({ name: r.name, score: r.score, place: r.place, reason: r.reason, deathAt: r.deathAt }))
     });
     if (!savedHistory) toast('Không lưu được lịch sử trên thiết bị.');
-    DF.api.recordStats(l.id, results.length, results.map(r => ({
+    if (!state.game.players.some(p => p.bot)) DF.api.recordStats(l.id, results.length, results.map(r => ({
       at: r.deathAt == null ? r.score : r.deathAt, reason: r.reason
     })));
     submitOnline(results);
@@ -370,7 +428,7 @@
       sel.period = b.dataset.period; state.onlinePeriod = sel.period; DF.audio.sfx.click(); renderBoardControls(); loadBoard();
     });
     const pick = $('#board-pick');
-    pick.innerHTML = `<option value="total">🏆 Tổng 10 màn</option>` + DF.LEVELS.map(l => `<option value="${l.id}">${l.icon} Màn ${l.order}: ${l.name}</option>`).join('');
+    pick.innerHTML = `<option value="total">🏆 Tổng ${DF.LEVELS.length} màn</option>` + DF.LEVELS.map(l => `<option value="${l.id}">${l.icon} Màn ${l.order}: ${l.name}</option>`).join('');
     pick.value = sel.board;
   }
   async function loadBoard() {
@@ -382,43 +440,47 @@
     if (`${state.boardSel.board}|${state.boardSel.period}` !== want) return; // người chơi đã đổi lựa chọn
     if (!r) { list.innerHTML = '<div class="subtitle" style="margin:0">Không kết nối được máy chủ.</div>'; return; }
     const isTotal = sel.board === 'total';
-    const unit = isTotal ? 'tổng số ống ở 10 màn' : 'số ống';
+    const unit = isTotal ? `tổng số ống ở ${DF.LEVELS.length} màn` : 'số ống';
     list.innerHTML = boardRows(r.top, sel.period === 'week' ? 'Tuần này chưa có ai. Chơi một vòng để mở hàng!' : 'Chưa có ai. Chơi một vòng để mở hàng!') +
       `<div class="hint muted">Điểm = ${unit}.${sel.period === 'week' && r.resetsAt ? ` Bảng tuần reset sau ${untilReset(r.resetsAt)} (0h thứ Hai).` : ''}</div>` +
       (DF.api.store === 'memory' ? '<div class="hint muted">Bảng tạm thời, sẽ xoá khi máy chủ khởi động lại.</div>' : '');
   }
 
-  function historyChart(history, selectedLevel) {
-    const palette = ['#3b82f6', '#ef4444', '#22c55e', '#a855f7', '#f59e0b', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#14b8a6'];
-    const series = DF.LEVELS
-      .filter(l => selectedLevel === 'all' || l.id === selectedLevel)
-      .map((level, colorIndex) => ({
-        level, color: palette[colorIndex % palette.length],
-        rounds: history.filter(m => m.level === level.id).map(m => ({
-          score: Math.max(0, ...m.results.map(r => Number.isInteger(r.score) && r.score >= 0 ? r.score : 0)),
-          at: Number.isFinite(m.at) ? m.at : null
-        }))
-      }))
-      .filter(s => s.rounds.length);
-    if (!series.length) return '<div class="subtitle" style="margin:0">Chưa có dữ liệu để vẽ biểu đồ.</div>';
+  /** Biểu đồ tiến bộ: mỗi đường là một tên người chơi, trục ngang là thứ tự vòng (chung cho mọi đường). Bỏ vòng bot. */
+  function historyChart(history) {
+    const palette = ['#3b82f6', '#ef4444', '#22c55e', '#a855f7', '#f59e0b', '#06b6d4'];
+    const rounds = history.filter(m => !m.bots);
+    const counts = new Map();
+    rounds.forEach(m => m.results.forEach(r => { if (typeof r.name === 'string') counts.set(r.name, (counts.get(r.name) || 0) + 1); }));
+    // Tối đa 6 người chơi nhiều nhất để biểu đồ không rối
+    const names = [...counts].sort((a, b) => b[1] - a[1]).slice(0, palette.length).map(([name]) => name);
+    if (!names.length) return '<div class="subtitle" style="margin:0">Chưa có dữ liệu để vẽ biểu đồ (vòng bot không tính).</div>';
 
-    const maxScore = Math.max(1, ...series.flatMap(s => s.rounds.map(r => r.score)));
-    const x = (i, n) => n === 1 ? 180 : 28 + i * 304 / (n - 1);
+    const n = rounds.length;
+    const series = names.map((name, ci) => ({
+      name, color: palette[ci],
+      points: rounds.map((m, i) => {
+        const r = m.results.find(x => x.name === name);
+        return r ? { i, at: Number.isFinite(m.at) ? m.at : null, score: Number.isInteger(r.score) && r.score >= 0 ? r.score : 0 } : null;
+      }).filter(Boolean)
+    }));
+    const maxScore = Math.max(1, ...series.flatMap(s => s.points.map(p => p.score)));
+    const x = i => n === 1 ? 180 : 28 + i * 304 / (n - 1);
     const y = score => 130 - score * 108 / maxScore;
     const lines = series.map(s => {
-      const points = s.rounds.map((r, i) => `${x(i, s.rounds.length)},${y(r.score)}`).join(' ');
-      const dots = s.rounds.map((r, i) => {
-        const date = r.at == null ? 'Không rõ ngày' : new Date(r.at).toLocaleDateString('vi-VN');
-        return `<circle cx="${x(i, s.rounds.length)}" cy="${y(r.score)}" r="3" fill="${s.color}"><title>${esc(date)} · ${r.score} ống</title></circle>`;
+      const pts = s.points.map(p => `${x(p.i)},${y(p.score)}`).join(' ');
+      const dots = s.points.map(p => {
+        const date = p.at == null ? 'Không rõ ngày' : new Date(p.at).toLocaleDateString('vi-VN');
+        return `<circle cx="${x(p.i)}" cy="${y(p.score)}" r="3" fill="${s.color}"><title>${esc(s.name)} · ${esc(date)} · ${p.score} ống</title></circle>`;
       }).join('');
-      return `<polyline points="${points}" fill="none" stroke="${s.color}" stroke-width="2"/>${dots}`;
+      return `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2"/>${dots}`;
     }).join('');
-    const legend = series.map(s => `<span style="color:${s.color}">● ${s.level.icon} ${esc(s.level.name)}</span>`).join(' · ');
-    return `<div class="section-label">Điểm cao nhất mỗi vòng theo thời gian</div>` +
-      `<svg viewBox="0 0 360 150" role="img" aria-label="Biểu đồ điểm cao nhất theo vòng" style="width:100%;height:auto">` +
+    const legend = series.map(s => `<span style="color:${s.color}">● ${esc(s.name)}</span>`).join(' · ');
+    return `<div class="section-label">Số ống từng người qua các vòng</div>` +
+      `<svg viewBox="0 0 360 150" role="img" aria-label="Biểu đồ số ống của từng người theo vòng" style="width:100%;height:auto">` +
       `<line x1="28" y1="130" x2="340" y2="130" stroke="#64748b"/><line x1="28" y1="22" x2="28" y2="130" stroke="#64748b"/>` +
       `<text x="2" y="25" fill="#94a3b8" font-size="10">${maxScore}</text><text x="16" y="133" fill="#94a3b8" font-size="10">0</text>${lines}</svg>` +
-      `<div class="hint muted">Mỗi vòng lấy điểm cao nhất trong số người chơi. Vòng bot cũng được tính.</div>` +
+      `<div class="hint muted">Trục ngang: các vòng theo thứ tự thời gian. Vòng bot không tính.</div>` +
       `<div class="hint">${legend}</div>`;
   }
 
@@ -434,13 +496,13 @@
     pick.value = state.historyLevel;
 
     const filtered = history.filter(m => state.historyLevel === 'all' || m.level === state.historyLevel);
-    $('#history-chart').innerHTML = historyChart(filtered, state.historyLevel);
+    $('#history-chart').innerHTML = historyChart(filtered);
     const list = $('#history-list');
     if (!filtered.length) {
       list.innerHTML = '<div class="subtitle">Chưa có vòng nào trong lịch sử. Chơi một ván để bắt đầu!</div>';
       return;
     }
-    const reasons = { pipe: 'ống', ground: 'mặt đất', ceiling: 'trần', icicle: 'nhũ băng', fire: 'cầu lửa', hazard: 'chướng ngại', alive: 'còn sống' };
+    const reasons = DEATH_NAMES;
     list.innerHTML = filtered.slice().reverse().map(match => {
       const level = DF.LEVELS.find(l => l.id === match.level);
       const date = Number.isFinite(match.at) ? new Date(match.at).toLocaleString('vi-VN') : 'Không rõ thời gian';
@@ -457,11 +519,34 @@
     }).join('');
   }
 
-  function renderResults(results, cleared, newBest) {
+  /* ---- Thống kê độ khó (gỡ lỗi, ?screen=stats) ---- */
+  async function renderStats() {
+    const list = $('#stats-list');
+    if (!DF.api.available) { list.innerHTML = '<div class="subtitle" style="margin:0">Cần kết nối máy chủ để xem thống kê.</div>'; return; }
+    list.innerHTML = '<div class="subtitle" style="margin:0">Đang tải...</div>';
+    const r = await DF.api.stats();
+    if (!r || !r.stats) { list.innerHTML = '<div class="subtitle" style="margin:0">Không kết nối được máy chủ.</div>'; return; }
+    list.innerHTML = DF.LEVELS.map(l => {
+      const s = r.stats[l.id] || { plays: 0, reasons: {}, pipes: {} };
+      const deaths = Object.entries(s.reasons).filter(([k]) => k !== 'alive').reduce((a, [, v]) => a + v, 0);
+      const reasons = Object.entries(s.reasons).sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `${DEATH_NAMES[k] || esc(k)} ${v}`).join(' · ');
+      const early = ['0', '1', '2'].reduce((a, k) => a + (s.pipes[k] || 0), 0);
+      const worst = Object.entries(s.pipes).sort((a, b) => b[1] - a[1])[0];
+      return `<div class="online" style="margin-bottom:8px"><strong>${l.icon} ${l.order}. ${l.name}</strong> · ${s.plays} vòng` +
+        `<div class="hint">${reasons || 'Chưa có dữ liệu'}</div>` +
+        (deaths ? `<div class="hint muted">Chết trước ống 3: ${Math.round(early * 100 / deaths)}% · chết nhiều nhất ở ống ${esc(worst[0])} (${worst[1]})</div>` : '') +
+        `</div>`;
+    }).join('');
+  }
+
+  function renderResults(results, cleared, newBest, teams = null) {
     const top = results.filter(r => r.place === 1);
     const multi = results.length > 1;
     const title = $('#results-title');
-    if (!multi) title.innerHTML = `Bạn đạt <span style="color:var(--accent)">${results[0].score}</span> ống`;
+    const topTeams = teams ? teams.filter(t => t.place === 1) : [];
+    if (teams) title.textContent = topTeams.length === 1 ? `👥 ${TEAM_NAMES[topTeams[0].team]} thắng!` : 'Hai đội hoà!';
+    else if (!multi) title.innerHTML = `Bạn đạt <span style="color:var(--accent)">${results[0].score}</span> ống`;
     else if (top.length === 1) { title.innerHTML = `<span style="color:${top[0].color}">${top[0].name}</span> thắng!`; }
     else title.textContent = 'Hoà nhau!';
     const badges = $('#results-badges');
@@ -487,7 +572,11 @@
     $('#btn-change-level').classList.toggle('hidden', !!t);
     $('#btn-tour-next').classList.toggle('hidden', !t);
     const tourBox = $('#results-tour');
-    tourBox.classList.toggle('hidden', !t);
+    tourBox.classList.toggle('hidden', !t && !teams);
+    if (teams) {
+      tourBox.innerHTML = `<div class="section-label">👥 Kết quả đội</div>` + teams.map(tm =>
+        `<div class="srow"><span>${tm.place === 1 ? '🏆' : '·'} ${TEAM_NAMES[tm.team]}: ${tm.members.map(s => esc(state.profiles[s].name)).join(' + ')}</span><span class="w">${tm.score} ống</span></div>`).join('');
+    }
     if (t) {
       const last = t.index + 1 >= t.levels.length;
       const standings = activeProfiles().map(p => ({ p, pts: t.points[p.slot] })).sort((a, b) => b.pts - a.pts);
@@ -566,6 +655,7 @@
       r.innerHTML = `<span class="dot"></span>${p.name}<span class="w">${state.series.wins[p.slot]}</span>`;
       s.appendChild(r);
     });
+    $('#side-keys').innerHTML = state.profiles.map(p => `P${p.slot + 1} <kbd>${esc(DF.input.label(p.slot))}</kbd>`).join('<br>');
     const rec = DF.storage.getRecords();
     const list = $('#side-records');
     list.innerHTML = DF.LEVELS.map(l => { const r = rec[l.id]; return `<div class="srow"><span>${l.icon} ${l.name}</span><span class="w">${r ? `${r.best} <small style="color:var(--muted)">${r.by}</small>` : '–'}</span></div>`; }).join('');
@@ -656,7 +746,7 @@
   function bind() {
     $('#seg-count').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      state.settings.playerCount = +b.dataset.n; saveSettings(); DF.audio.sfx.click(); renderHome();
+      cancelKeyCapture(); state.settings.playerCount = +b.dataset.n; saveSettings(); DF.audio.sfx.click(); renderHome();
     });
     $('#btn-go-levels').addEventListener('click', () => { DF.audio.unlock(); DF.audio.sfx.click(); renderLevels(); show('levels'); });
     $('#btn-quick').addEventListener('click', () => { DF.audio.unlock(); state.level = state.level || DF.LEVELS[0]; renderReady(); show('ready'); });
@@ -665,6 +755,7 @@
     $('#btn-history').addEventListener('click', () => { state.historyLevel = 'all'; renderHistory(); show('history'); });
     $('#history-level').addEventListener('change', e => { state.historyLevel = e.target.value; renderHistory(); });
     $('#btn-history-back').addEventListener('click', () => { renderHome(); show('home'); });
+    $('#btn-stats-back').addEventListener('click', () => { renderHome(); show('home'); });
     $('#board-pick').addEventListener('change', e => { state.boardSel.board = e.target.value; DF.audio.sfx.click(); loadBoard(); });
     $('#btn-board-back').addEventListener('click', () => { const back = state.boardSel.back; if (back === 'home') renderHome(); show(back); });
     $('#btn-help-close').addEventListener('click', () => show('home'));
@@ -692,12 +783,14 @@
     $('#btn-emoji-cancel').addEventListener('click', () => show('home'));
 
     root.addEventListener('keydown', e => {
-      if (e.code === 'Escape' || (e.code === 'KeyP' && state.screen === 'playing')) {
+      if (captureKey(e)) return;
+      // P chỉ tạm dừng khi không phải phím nhảy của người đang chơi (mặc định người 3 nhảy bằng I / P)
+      if (e.code === 'Escape' || (e.code === 'KeyP' && state.screen === 'playing' && DF.input.slotOf('KeyP') < 0)) {
         if (state.screen === 'playing') { e.preventDefault(); pause(); }
         else if (state.screen === 'pause') { e.preventDefault(); resume(); }
         else if (state.screen === 'camera' || state.screen === 'emoji' || state.screen === 'help') { show('home'); renderHome(); }
         else if (state.screen === 'board') { const back = state.boardSel.back; if (back === 'home') renderHome(); show(back); }
-        else if (state.screen === 'history') { renderHome(); show('home'); }
+        else if (state.screen === 'history' || state.screen === 'stats') { renderHome(); show('home'); }
         return;
       }
       if (state.screen === 'camera' && (e.code === 'Space' || e.code === 'Enter') && !$('#btn-capture').disabled) { e.preventDefault(); capture(); }
@@ -720,8 +813,10 @@
       }
     });
     DF.input.attach(stage);
+    DF.input.loadKeys(state.settings.keys);
     DF.input.setPlayerCount(state.settings.playerCount);
     await loadProfiles();
+    unlockFromRecords();
     bind();
     renderHome();
     resize();
@@ -732,8 +827,10 @@
     const q = new URLSearchParams(location.search);
     if (q.get('level')) state.level = DF.levelById(q.get('level')) || DF.LEVELS[0];
     if (q.get('players')) { state.settings.playerCount = Math.max(1, Math.min(4, +q.get('players'))); renderHome(); }
+    if (q.get('mode') === 'team' && state.settings.playerCount === 4) state.mode = 'team';
     if (q.get('screen') === 'board') openBoard(q.get('board') || 'total', q.get('period') || 'week');
-    else if (q.get('screen')) { if (q.get('screen') === 'levels') renderLevels(); if (q.get('screen') === 'ready') renderReady(); show(q.get('screen')); }
+    else if (q.get('screen')) { if (q.get('screen') === 'levels') renderLevels(); if (q.get('screen') === 'ready') renderReady(); if (q.get('screen') === 'history') renderHistory(); show(q.get('screen')); }
+    if (q.get('screen') === 'stats') DF.api.health().then(() => renderStats());
     if (q.get('bots')) (q.get('tour') ? startTournament(true, DF.levelById(q.get('tour')) ? q.get('tour') : null) : startRound(true));
   }
 
