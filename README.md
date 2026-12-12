@@ -1,8 +1,8 @@
 # Dual Face 🐥
 
-**Flappy Bird bằng chính khuôn mặt bạn.** 1-4 người cùng một bàn phím, 10 màn chơi, vật phẩm phá nhau, giải đấu và bảng xếp hạng online.
+**Flappy Bird bằng chính khuôn mặt bạn.** 1-4 người cùng một bàn phím, 12 màn chơi, vật phẩm phá nhau, giải đấu, đấu 2 đội và bảng xếp hạng online.
 
-*Flappy Bird where the bird is your own face (webcam). Up to 4 players on one keyboard, 10 levels, power-ups, tournament mode and an online leaderboard. Plain JS, no build step.*
+*Flappy Bird where the bird is your own face (webcam). Up to 4 players on one keyboard, 12 levels, power-ups, tournament and 2v2 team modes, and an online leaderboard. Plain JS, no build step.*
 
 [![Chơi ngay](https://img.shields.io/badge/%E2%96%B6%20Ch%C6%A1i%20ngay-dualface.onrender.com-ffb703?style=for-the-badge)](https://dualface.onrender.com/)
 [![CI](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml/badge.svg)](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml)
@@ -12,7 +12,7 @@
 
 | Trang chủ | 4 người cùng chơi | Kết quả | Bảng xếp hạng |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/images/home.png" width="200" alt="Trang chủ: chọn số người, chụp mặt"> | <img src="docs/images/play-4p.png" width="200" alt="Bốn người chơi ở màn Hỗn loạn"> | <img src="docs/images/results.png" width="200" alt="Màn kết quả với bảng xếp hạng tuần của màn"> | <img src="docs/images/board.png" width="200" alt="Bảng xếp hạng tổng 10 màn trong tuần"> |
+| <img src="docs/images/home.png" width="200" alt="Trang chủ: chọn số người, chụp mặt"> | <img src="docs/images/play-4p.png" width="200" alt="Bốn người chơi ở màn Hỗn loạn"> | <img src="docs/images/results.png" width="200" alt="Màn kết quả với bảng xếp hạng tuần của màn"> | <img src="docs/images/board.png" width="200" alt="Bảng xếp hạng tổng các màn trong tuần"> |
 
 > Bản tĩnh không có bảng xếp hạng online: [thanhtq2701-alt.github.io/dualface](https://thanhtq2701-alt.github.io/dualface/)
 
@@ -29,20 +29,22 @@
 | 🟢 P3 | `I` / `P` | tay cầm 3, nút A | chạm cột 3 |
 | 🟣 P4 | `X` / `Numpad 0` | tay cầm 4, nút A | chạm cột 4 |
 
-`Esc` hoặc `P` để tạm dừng.
+Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi sang phím khác (`↺ Phím` để về mặc định). `Esc` để tạm dừng; `P` cũng tạm dừng khi không phải phím nhảy của ai đang chơi.
 
 ### Chế độ & vật phẩm
 
 - **Vòng đơn**: chơi một màn, mở khoá dần như các game nhiều màn trên 234player.
-- **Giải đấu**: chơi lần lượt 10 màn, cộng điểm theo hạng mỗi vòng, cuối giải có nhà vô địch.
+- **Giải đấu**: chơi lần lượt 12 màn, cộng điểm theo hạng mỗi vòng, cuối giải có nhà vô địch.
+- **2 đội** (khi chơi 4 người): P1 + P2 đấu P3 + P4. Đội còn người bay cuối cùng thắng vòng.
 - **Vật phẩm** (từ màn 2): 🛡️ khiên đỡ một lần · 🪶 bay nhẹ · 🍄 thu nhỏ bản thân · 🎈 làm đối thủ phình to.
 - **Lưu ảnh kết quả**: ảnh PNG có mặt người thắng đội vương miện, để khoe.
 - **Bảng xếp hạng online**, không cần tài khoản, đặt tên riêng là được lên bảng:
   - **Tuần này**: reset 0h thứ Hai giờ Việt Nam, người mới luôn có cơ hội lên top.
   - **Mọi lúc**: kỷ lục giữ mãi.
-  - **Tổng 10 màn**: cộng kỷ lục của bạn ở cả 10 màn để tìm người giỏi nhất.
+  - **Tổng các màn**: cộng kỷ lục của bạn ở mọi màn để tìm người giỏi nhất.
+- **Lịch sử & tiến bộ**: 100 vòng gần nhất lưu trên máy, biểu đồ số ống của từng người (không tính vòng bot).
 
-### 10 màn
+### 12 màn
 
 | # | Màn | Cơ chế | Độ khó |
 |---|---|---|---|
@@ -56,6 +58,8 @@
 | 8 | 🌋 Núi lửa | Cầu lửa phun từ đất, có dấu báo | ★★★★★ |
 | 9 | ⛈️ Bão tố | Sét chớp che ống, gió mạnh | ★★★★★ |
 | 10 | 🌀 Hỗn loạn | Đảo trọng lực mỗi 5 ống | ★★★★★ |
+| 11 | 🪞 Gương | Lật ngược: bay từ phải sang trái, khe trượt nhẹ | ★★★★☆ |
+| 12 | 👹 Ống khổng lồ | Cứ 5 ống có một ống khổng lồ, khe chạy trốn bạn rồi đứng yên khi tới gần | ★★★★★ |
 
 ## Quyền riêng tư
 
@@ -69,11 +73,11 @@ Cần Node 22 trở lên. Không cần `npm install`.
 
 ```bash
 npm start            # game + API bảng xếp hạng: http://localhost:8080
-npm test             # 43 test: vật lý, từng màn với bot, vật phẩm, API, bảng tuần/tổng, Redis giả, lịch sử
+npm test             # 55 test: vật lý, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, API, Redis giả, lịch sử
 npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console
 ```
 
-Tham số URL để thử nhanh: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`.
+Tham số URL để thử nhanh: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats` (thống kê độ khó từ `/api/stats`).
 
 ## Deploy
 
@@ -94,9 +98,9 @@ Lịch sử trận và biểu đồ tiến bộ chỉ lưu trên thiết bị hi
 | GET | `/api/bests?pid=<mã máy>` | kỷ lục mọi lúc cao nhất từng màn |
 | POST | `/api/scores` | `{level, pid, name, score, emoji}`, ghi khi cao hơn kỷ lục cũ (mọi lúc và tuần), trả `top` + `topWeek` |
 | POST | `/api/stats` | `{level, players, deaths:[{at, reason}]}`, ghi một lượt chơi và kết quả từng người; không gửi pid, tên hoặc ảnh |
-| GET | `/api/stats` | `{stats: {<màn>: {plays, reasons, pipes}}}`; thống kê tổng hợp của 10 màn |
+| GET | `/api/stats` | `{stats: {<màn>: {plays, reasons, pipes}}}`; thống kê tổng hợp của mọi màn |
 
-`reason` là `pipe`, `ground`, `ceiling`, `icicle`, `fire`, `hazard` hoặc `alive`; `at` là số ống đã qua khi chết (người sống dùng điểm hiện tại). Index 30 trở lên được gộp thành bucket `30+`. Thống kê gồm cả vòng có bot. Tên bảng xếp hạng tối đa 10 ký tự, tên mặc định như "Bạn 1" bị từ chối. Giới hạn 60 yêu cầu mỗi phút mỗi IP.
+`reason` là `pipe`, `ground`, `ceiling`, `icicle`, `fire`, `hazard` hoặc `alive`; `at` là số ống đã qua khi chết (người sống dùng điểm hiện tại). Index 30 trở lên được gộp thành bucket `30+`. Vòng có bot không được gửi. Tên bảng xếp hạng tối đa 10 ký tự, tên mặc định như "Bạn 1" bị từ chối. Giới hạn 60 yêu cầu mỗi phút mỗi IP.
 
 ## Cấu trúc
 
@@ -105,7 +109,7 @@ index.html            điểm vào duy nhất
 web/css/style.css     giao diện
 web/js/core/          util, physics, audio, input (phím/chạm/tay cầm), storage, camera, api
 web/js/engine/        flappy.js: engine dùng chung cho mọi màn (ống, vật phẩm, cơ chế, vẽ, bot)
-web/js/levels.js      cấu hình 10 màn
+web/js/levels.js      cấu hình 12 màn
 web/js/app.js         màn hình, vòng lặp 60Hz, HUD, giải đấu, ảnh kết quả, bảng online
 server/               index.js (tĩnh + API, Node thuần), store.js (Upstash REST hoặc bộ nhớ)
 tests/                node --test
@@ -119,12 +123,9 @@ Thêm một màn = thêm một object vào [`web/js/levels.js`](web/js/levels.js
 
 ## Lộ trình
 
-- Màn Boss: ống khổng lồ đuổi theo. Màn Gương: bay từ phải sang trái.
-- Chế độ đồng đội 2v2.
-- Đổi phím nhảy cho từng người.
-- Lịch sử trận đấu và biểu đồ tiến bộ.
-- Thách đấu qua link, cài lên điện thoại như app, đếm lượt chơi từng màn.
 - Tiếng Anh.
+- Chỉnh độ khó từng màn theo số liệu `/api/stats` sau khi có người chơi thật.
+- Thách đấu qua link, cài lên điện thoại như app (đang hoãn).
 
 ## Giấy phép
 

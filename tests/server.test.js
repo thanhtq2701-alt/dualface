@@ -182,6 +182,18 @@ test('upstashStore lưu thống kê bằng HINCRBY/HGETALL ở key riêng', asyn
   assert.equal(fake.z.has(KEYS.all('meadow')), false, 'không đụng key leaderboard');
 });
 
+test('upstashStore.stats đọc mọi màn trong một lần gọi pipeline', async () => {
+  const fake = fakeUpstash();
+  let calls = 0;
+  const st = upstashStore('https://x.upstash.io', 'tok', (url, opts) => { calls++; return fake.fetchImpl(url, opts); });
+  await st.recordStats('cave', [{ at: 3, reason: 'hazard' }]);
+  calls = 0;
+  const stats = await st.stats(['meadow', 'cave', 'ice']);
+  assert.equal(calls, 1);
+  assert.deepEqual(stats.cave, { plays: 1, reasons: { hazard: 1 }, pipes: { 3: 1 } });
+  assert.deepEqual(stats.ice, { plays: 0, reasons: {}, pipes: {} });
+});
+
 test('rebuildTotal dựng bảng tổng từ kỷ lục cũ đúng một lần', async () => {
   const fake = fakeUpstash();
   // Dữ liệu có từ trước tính năng: chỉ có bảng từng màn + meta
@@ -242,7 +254,7 @@ test('API thống kê ẩn danh: POST cộng số liệu, GET trả đủ màn, 
     assert.equal((await postStats(base, { ...body, deaths: [{ at: 1000, reason: 'pipe' }] })).status, 400);
 
     const response = await get(base, '/api/stats');
-    assert.equal(Object.keys(response.stats).length, 10);
+    assert.equal(Object.keys(response.stats).length, require('../web/js/levels.js').length);
     assert.deepEqual(response.stats.meadow, { plays: 1, reasons: { pipe: 1, alive: 1 }, pipes: { 5: 1 } });
     assert.deepEqual(response.stats.cave, { plays: 0, reasons: {}, pipes: {} });
   });

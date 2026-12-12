@@ -63,6 +63,39 @@ test('nhiều người: vòng kết thúc khi còn 1 người, người sống x
   assert.equal(r[1].alive, false);
 });
 
+test('2 đội: vòng chưa kết thúc khi mỗi đội còn người, đội còn người sống thắng', () => {
+  const ps = [0, 1, 2, 3].map(i => ({ slot: i, name: 'P' + i, team: i < 2 ? 0 : 1 }));
+  const g = new DF.Flappy(DF.LEVELS[0], ps, { rng: DF.util.seeded(12) });
+  assert.ok(g.teamMode);
+  g.started = true;
+  g.players[0].score = 4; g.kill(g.players[0], 'pipe');
+  g.players[2].score = 1; g.kill(g.players[2], 'pipe');
+  g.players.forEach(p => { if (p.alive) { p.y = 250; p.vy = 0; } });
+  for (let i = 0; i < 60; i++) { g.update(idle); g.players.forEach(p => { if (p.alive) { p.y = 250; p.vy = 0; } }); }
+  assert.equal(g.over, false, 'mỗi đội còn 1 người, vòng tiếp tục');
+  g.tick += 10; g.kill(g.players[1], 'pipe');
+  for (let i = 0; i < 60 && !g.over; i++) { g.update(idle); g.players[3].y = 250; g.players[3].vy = 0; }
+  assert.ok(g.over);
+  const t = g.teamResults();
+  assert.equal(t[0].team, 1, 'đội B còn P3 nên thắng dù ít ống hơn');
+  assert.equal(t[0].place, 1);
+  assert.equal(t[1].place, 2);
+  assert.deepEqual([...t[1].members], [0, 1]);
+  assert.equal(t[1].score, 4);
+  assert.equal(g.results().find(r => r.slot === 3).team, 1);
+});
+
+test('2 đội cùng chết: đội trụ lâu hơn thắng; không có team thì không phải chế độ đội', () => {
+  const ps = [0, 1, 2, 3].map(i => ({ slot: i, name: 'P' + i, team: i < 2 ? 0 : 1 }));
+  const g = new DF.Flappy(DF.LEVELS[0], ps, { rng: DF.util.seeded(13) });
+  g.started = true;
+  g.tick = 10; g.kill(g.players[0], 'pipe'); g.kill(g.players[2], 'pipe');
+  g.tick = 20; g.kill(g.players[3], 'pipe');
+  g.tick = 30; g.kill(g.players[1], 'ground');
+  assert.equal(g.teamResults()[0].team, 0);
+  assert.equal(new DF.Flappy(DF.LEVELS[0], players(4)).teamMode, false);
+});
+
 test('mọi màn đều chạy được với bot 2 người trong 4000 tick mà không ném lỗi', () => {
   DF.LEVELS.forEach((l, i) => {
     const g = new DF.Flappy(l, players(2, true), { rng: DF.util.seeded(10 + i) });

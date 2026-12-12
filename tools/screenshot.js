@@ -38,7 +38,12 @@ const SHOTS = [
   ['play-chaos', '?level=chaos&bots=1&players=4', 14000],
   ['play-ice', '?level=ice&bots=1&players=2', 9000],
   ['play-volcano', '?level=volcano&bots=1&players=2', 9000],
+  ['play-mirror', '?level=mirror&bots=1&players=2', 9000],
+  ['play-boss', '?level=boss&bots=1&players=2', 30000],
+  ['results-team', '?level=meadow&bots=1&players=4&mode=team', 40000],
   ['results-tour', '?bots=1&players=3&tour=volcano', 25000],
+  ['history', '?screen=history', 1500],
+  ['stats', '?screen=stats', 2500],
   ['board', '?screen=board&period=week', 2500],
   ['board-level', '?screen=board&board=volcano&period=all', 2500]
 ];

@@ -77,7 +77,7 @@
           <p class="subtitle" style="margin-top:8px">Nhiều người: vòng kết thúc khi còn 1 người bay. <kbd>Esc</kbd> để tạm dừng.</p>
           <div class="section-label">Chế độ</div>
           <div id="seg-mode" class="seg" role="group" aria-label="Chế độ chơi">
-            <button data-mode="single">Vòng đơn</button><button data-mode="tour">🏆 Giải đấu</button>
+            <button data-mode="single">Vòng đơn</button><button data-mode="tour">🏆 Giải đấu</button><button data-mode="team" id="mode-team">👥 2 đội</button>
           </div>
           <p id="ready-tour-note" class="subtitle hidden" style="margin-top:8px"></p>
           <div class="stack" style="margin-top:10px">
@@ -163,13 +163,23 @@
       <!-- LỊCH SỬ -->
       <section id="screen-history" class="overlay hidden" aria-label="Lịch sử và tiến bộ">
         <div class="overlay-card">
-          <h2 class="title" style="font-size:24px">📈 LỊCH SỬ & TIẾN BỘ</h2>
+          <h2 class="title" style="font-size:24px">📈 LỊCH SỬ</h2>
           <p class="subtitle">Lưu trên thiết bị này · tối đa 100 vòng · không lưu ảnh mặt</p>
           <label class="section-label" for="history-level">Màn chơi</label>
           <select id="history-level" class="pick"></select>
           <div id="history-chart" class="online" aria-live="polite"></div>
           <div id="history-list" class="board-list" aria-live="polite"></div>
           <button id="btn-history-back" class="btn secondary block" data-autofocus>← Trang chủ (Esc)</button>
+        </div>
+      </section>
+
+      <!-- THỐNG KÊ (gỡ lỗi: ?screen=stats) -->
+      <section id="screen-stats" class="overlay hidden" aria-label="Thống kê độ khó">
+        <div class="overlay-card">
+          <h2 class="title" style="font-size:24px">📊 THỐNG KÊ</h2>
+          <p class="subtitle">Số liệu ẩn danh từ mọi máy, không tính vòng bot.</p>
+          <div id="stats-list" class="board-list" aria-live="polite"></div>
+          <button id="btn-stats-back" class="btn secondary block" data-autofocus>← Trang chủ (Esc)</button>
         </div>
       </section>
 
@@ -180,13 +190,14 @@
           <ol style="padding-left:18px;font-size:14px;line-height:1.6;color:var(--text)">
             <li>Chọn số người (1-4), mỗi người bấm vào ảnh để <b>chụp mặt</b> bằng webcam hoặc chọn biểu tượng.</li>
             <li>Chọn màn. Màn sau mở khi có người đạt đủ số ống mục tiêu của màn trước.</li>
-            <li>Mỗi người có phím nhảy riêng: <kbd>Space</kbd>, <kbd>↑</kbd>, <kbd>I</kbd>, <kbd>X</kbd>. Trên điện thoại, chạm vào cột của mình. Có tay cầm: tay cầm thứ N điều khiển người N, nút A để nhảy.</li>
+            <li>Mỗi người có phím nhảy riêng: <kbd>Space</kbd>, <kbd>↑</kbd>, <kbd>I</kbd>, <kbd>X</kbd>. Bấm nút ⌨️ dưới tên mình ở trang chủ để đổi. Trên điện thoại, chạm vào cột của mình. Có tay cầm: tay cầm thứ N điều khiển người N, nút A để nhảy.</li>
             <li>Vật phẩm trong vòng tròn vàng: 🛡️ khiên đỡ 1 lần, 🪶 bay nhẹ, 🍄 thu nhỏ, 🎈 làm đối thủ phình to.</li>
             <li>Chế độ <b>Giải đấu</b>: chơi lần lượt tất cả các màn, cộng điểm theo thứ hạng, cuối giải có nhà vô địch.</li>
+            <li>Chế độ <b>2 đội</b> (đủ 4 người): người 1 + 2 đấu người 3 + 4. Đội còn người bay cuối cùng thắng.</li>
             <li>Nhấn phím nhảy để bắt đầu bay. Chạm ống, đất, trần, dơi hay thiên thạch là bị loại.</li>
             <li>Nhiều người: ai bay lâu nhất thắng vòng. Một người: cố đạt kỷ lục.</li>
-            <li><kbd>Esc</kbd> hoặc <kbd>P</kbd> để tạm dừng. 🔊 để tắt tiếng. ⛶ để toàn màn hình.</li>
-            <li><b>🏆 Xếp hạng</b> (khi có 🌍 Online): bảng tuần reset 0h thứ Hai, bảng mọi lúc giữ mãi. Bảng <b>Tổng</b> cộng kỷ lục của bạn ở cả 10 màn.</li>
+            <li><kbd>Esc</kbd> để tạm dừng (<kbd>P</kbd> cũng được, nếu không ai đang chơi nhảy bằng P). 🔊 để tắt tiếng. ⛶ để toàn màn hình.</li>
+            <li><b>🏆 Xếp hạng</b> (khi có 🌍 Online): bảng tuần reset 0h thứ Hai, bảng mọi lúc giữ mãi. Bảng <b>Tổng</b> cộng kỷ lục của bạn ở mọi màn.</li>
           </ol>
           <p class="subtitle">Ảnh mặt chỉ lưu trong trình duyệt của bạn (localStorage), không gửi đi đâu. Khi có 🌍 Online, chỉ tên + biểu tượng + số ống được gửi lên bảng xếp hạng chung.</p>
           <button id="btn-help-close" class="btn block" data-autofocus>Đã hiểu</button>
@@ -208,9 +219,8 @@
     </div>
     <div class="panel help">
       <h3>⌨️ Phím</h3>
-      P1 <kbd>Space</kbd>/<kbd>W</kbd> · P2 <kbd>↑</kbd>/<kbd>Enter</kbd><br>
-      P3 <kbd>I</kbd>/<kbd>P</kbd> · P4 <kbd>X</kbd>/<kbd>Num0</kbd><br>
-      Tạm dừng <kbd>Esc</kbd>
+      <div id="side-keys"></div>
+      Tạm dừng <kbd>Esc</kbd> · đổi phím ở trang chủ
     </div>
   </aside>
 </div>

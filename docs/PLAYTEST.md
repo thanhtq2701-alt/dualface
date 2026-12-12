@@ -40,6 +40,13 @@
 - Chrome thật với 5 người chơi giả: bảng tổng đúng (14+11+9+6 = 40), tên chứa HTML hiện dạng chữ, màn kết quả chuyển tuần/mọi lúc, 11 cảnh không lỗi console.
 - Chưa kiểm tra trên Upstash thật: lần deploy đầu sẽ dựng bảng tổng từ kỷ lục đã có (xem log Render dòng "Đã dựng bảng tổng").
 
+## Kiểm tra v2.5 (12/12/2026)
+- `npm test`: 55/55 (thêm: màn Gương, Ống khổng lồ, xếp hạng 2 đội, đổi phím nhảy, đọc thống kê mọi màn bằng một lần gọi).
+- Chrome headless: đổi phím, phím P (2 người thì tạm dừng, 3 người thì là phím nhảy của P3), ghi thống kê, biểu đồ lịch sử và một vòng 2 đội đều chạy, không lỗi console.
+- Phát hiện & sửa: người đã qua màn 10 từ bản cũ vẫn bị khoá màn 11. Giờ lúc mở game, kỷ lục đạt mục tiêu màn nào thì màn kế được mở và lưu lại; màn thêm sau này cũng vậy.
+- Phát hiện & sửa: đang chờ phím nhảy mới mà rời trang chủ hoặc giảm số người thì phím bấm sau đó vẫn bị gán; gõ tên lúc đang chờ thì mất chữ và mất con trỏ.
+- Phát hiện & sửa: nút đổi phím chỉ cao 30px (giờ 44px); tiêu đề Lịch sử và Thống kê chui dưới nút âm thanh; phần Hướng dẫn ghi sai về phím P.
+
 ## Cần chơi thử thật (chưa làm được tự động)
 - [ ] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm còn sau khi redeploy.
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
@@ -50,6 +57,9 @@
 - [ ] 4 người cùng bàn phím: phím có bị "ghosting" không (bàn phím rẻ thường giới hạn 3-6 phím đồng thời).
 - [ ] Điện thoại: chạm cột đúng người, không zoom khi chạm nhanh.
 - [ ] Độ khó: màn 9-10 có quá khó cho người mới không, có cần hạ `gapMin`/`speed`.
+- [ ] Màn 11 Gương: lật hình có gây chóng mặt không, bao lâu thì quen. Màn 12: khe ống khổng lồ dừng lại có đủ sớm để kịp bay vào không.
+- [ ] Chế độ 2 đội với 4 người thật: có dễ nhận ra ai cùng đội không, luật "đội còn người bay cuối cùng thắng" có dễ hiểu không.
+- [ ] Đổi phím nhảy: người mới có tự tìm ra nút ⌨️ không, phím đã đổi còn giữ sau khi tải lại trang không.
 - [ ] Âm lượng từng SFX, tiếng sét có giật mình quá không.
 
 ## Cách ghi nhận

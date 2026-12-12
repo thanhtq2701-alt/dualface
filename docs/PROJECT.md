@@ -18,24 +18,25 @@ index.html
 | `core/util.js` | clamp, rng có seed, xếp hạng (`placements`) |
 | `core/physics.js` | va chạm AABB/tròn, `hitsPipe`, `fall`, `ramp` – thuần, có test |
 | `core/audio.js` | SFX tổng hợp WebAudio, mỗi người một cao độ nhảy |
-| `core/input.js` | 4 slot phím, cạnh nhấn theo tick, vùng chạm chia cột |
+| `core/input.js` | 4 slot phím (đổi được, lưu trong cài đặt `keys`), cạnh nhấn theo tick, vùng chạm chia cột |
 | `core/storage.js` | localStorage: hồ sơ (tên/emoji/ảnh), kỷ lục theo màn, màn mở khoá, cài đặt, lịch sử 100 vòng |
 | `core/camera.js` | mở webcam, cắt vùng giữa thành ảnh vuông 128px lật gương |
 | `engine/flappy.js` | toàn bộ luật chơi: ống, khe hẹp dần, tốc độ tăng, cơ chế màn, bot, hiệu ứng, vẽ |
-| `levels.js` | 8 cấu hình màn |
-| `app.js` | máy trạng thái, vòng lặp fixed-step 60Hz, HUD, kết quả, lịch sử và biểu đồ tiến bộ |
+| `levels.js` | 12 cấu hình màn |
+| `app.js` | máy trạng thái, vòng lặp fixed-step 60Hz, HUD, kết quả, giải đấu, 2 đội, đổi phím, lịch sử và biểu đồ tiến bộ |
 
-Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ bot và kết quả cần thiết (tên/điểm/thứ hạng/lý do chết/pipe index). Chỉ giữ 100 vòng mới nhất trên thiết bị; không lưu ảnh mặt hoặc gửi lịch sử lên server.
+Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ bot và kết quả cần thiết (tên/điểm/thứ hạng/lý do chết/pipe index). Chỉ giữ 100 vòng mới nhất trên thiết bị; không lưu ảnh mặt hoặc gửi lịch sử lên server. Biểu đồ vẽ mỗi tên người chơi một đường (tối đa 6 người chơi nhiều nhất), trục ngang là thứ tự vòng chung, bỏ vòng bot.
 
 ### Vòng lặp
 `requestAnimationFrame` + accumulator 1000/60 ms, tối đa 5 bước/khung. Tốc độ game không phụ thuộc tần số quét màn hình (bản v1 bị nhanh gấp đôi trên màn 120Hz).
 
 ### Sự kiện engine → UI
-`onEvent(name, player, extra)` với `jump | score | hit | clear | wind | flip | lightning | over`. `over` mang theo kết quả đã xếp hạng.
+`onEvent(name, player, extra)` với `jump | score | hit | clear | wind | flip | lightning | boss | over`. `over` mang theo kết quả đã xếp hạng.
 
 ### Luật vòng
 - ≥2 người: vòng kết thúc 0,75 s sau khi còn ≤1 người sống. Xếp hạng: còn sống > chết muộn hơn > điểm cao hơn.
 - 1 người: kết thúc khi chết, mục tiêu là kỷ lục.
+- 2 đội (4 người, `team` 0/1 trên từng người): kết thúc khi còn ≤1 đội có người sống. `teamResults()` xếp hạng: đội còn sống > đội có người trụ lâu nhất > tổng ống. Không dùng trong giải đấu.
 - Người đạt `goal` ống → màn được tính "qua", mở khoá màn kế. Tuỳ chọn "mở sẵn tất cả màn" cho tiệc đông người.
 
 ## Cấu hình màn (`levels.js`)
@@ -54,6 +55,8 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 | `mechanics.flipEvery` | đảo trọng lực mỗi N ống |
 | `mechanics.icicles {chance}` | nhũ băng treo dưới ống trên, rơi khi có người cách ống < 80px |
 | `mechanics.fireballs {period,warn}` | cầu lửa phun từ đất tại x ngẫu nhiên, báo trước `warn` tick |
+| `mechanics.mirror` | chỉ lật hình trong `draw()` (ống tới từ bên trái); `update()` giữ nguyên nên bot/test không đổi. Chữ (tên, popup, vật phẩm) được lật lại cho đọc được |
+| `mechanics.boss {every,w,extraGap,drift,lockX}` | ống thứ `every` là ống khổng lồ rộng `w`, khe rộng thêm `extraGap`; khi `x > lockX` khe trôi `drift` px/tick ra xa tâm người chơi còn sống, rồi đứng yên. Ống sau được lùi thêm `w − pipeW` để giữ khoảng trống |
 | `items {chance,kinds}` | vật phẩm giữa hai ống: `shield` (đỡ 1 lần + 45 tick bất tử), `feather` (trọng lực ×0.55, nhảy ×0.78, 360 tick), `small` (size 0.65, 420 tick), `big` (đối thủ size 1.4, 300 tick) |
 | `theme` | `sky[2], pipe, pipeDark, ground, groundTop, backdrop (hills|sunset|city|cave|stars|storm), pipeStyle (pipe|rock|building)` |
 
@@ -76,7 +79,7 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 - Danh tính: mỗi trình duyệt tự sinh `pid` (localStorage `dualface.pid`). Một dòng = một tên trên một máy, giống kiểu slither.io/snake.io: không cần tài khoản, trùng tên khác máy vẫn là hai dòng. Server không trả `pid` ra ngoài, chỉ trả cờ `me`.
 - Tên: bỏ ký tự điều khiển/ẩn, tối đa 10 ký tự, chặn tên mặc định (`Bạn N`, `Player N`, `P N`, `Người chơi`). Client escape HTML khi hiện tên người khác.
 - Client: `DF.api` tự tắt khi chạy từ `file://` hoặc khi `/api/health` 404 (GitHub Pages). Sau mỗi vòng, điểm > 0 của từng người được gửi với tên + emoji; màn kết quả hiện top 10, lưới chọn màn hiện 🌍 kỷ lục thế giới.
-- Thống kê cân bằng: sau mỗi vòng client gửi level, số người và `{at, reason}` của từng kết quả, kể cả vòng bot; payload không có pid, tên hay ảnh. Server cộng `plays`, `r:<reason>` và `p:<index>`; người sống có reason `alive`, pipe index từ 30 trở lên vào chung bucket `30+`. `GET /api/stats` chỉ trả số liệu tổng hợp cho 10 màn.
+- Thống kê cân bằng: sau mỗi vòng (trừ vòng có bot) client gửi level, số người và `{at, reason}` của từng kết quả; payload không có pid, tên hay ảnh. Server cộng `plays`, `r:<reason>` và `p:<index>`; người sống có reason `alive`, pipe index từ 30 trở lên vào chung bucket `30+`. `GET /api/stats` chỉ trả số liệu tổng hợp cho mọi màn, đọc bằng một lần gọi pipeline (`hgetallMany`). Xem nhanh: `?screen=stats`.
 - Không chống gian lận: đây là trò chơi tiệc, ai gửi POST tay thì tự chịu. Có thể thêm HMAC từ server nếu cần.
 
 ## Đã làm
@@ -87,10 +90,10 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 - Live: https://dualface.onrender.com, BXH trên Upstash dùng chung DB với Hackathon. (21/11/2026)
 - v2.4: bảng xếp hạng tuần + tổng 10 màn, màn hình Xếp hạng, màn kết quả chuyển tuần/mọi lúc. (21/11/2026)
 - Thống kê độ khó theo màn và lịch sử trận/biểu đồ điểm cục bộ; không lưu ảnh mặt. (22/11/2026)
+- v2.5: màn Gương & Ống khổng lồ (12 màn), chế độ 2 đội, đổi phím nhảy (sửa lỗi P vừa nhảy vừa tạm dừng), biểu đồ theo từng người, trang `?screen=stats`, bỏ vòng bot khỏi thống kê. (24/11/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
 - Cài lên điện thoại như app (manifest + icon, mở toàn màn hình).
-- Màn Boss: ống khổng lồ đuổi theo. Màn Gương: bay từ phải sang trái.
-- Đổi phím nhảy từng người. Chế độ đồng đội 2v2.
 - Tiếng Anh.
+- Chỉnh độ khó theo số liệu `/api/stats` khi đã có người chơi thật.

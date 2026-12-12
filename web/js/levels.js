@@ -96,6 +96,24 @@
       gap: 185, gapMin: 150, gapShrink: 1.5, spawnDist: 240, goal: 15, items: ITEMS,
       mechanics: { flipEvery: 5, movingPipes: { amp: 25, freq: 0.03 } },
       theme: { sky: ['#3a0ca3', '#f72585'], pipe: '#4cc9f0', pipeDark: '#2a7fa6', ground: '#240046', groundTop: '#5a189a', backdrop: 'stars', pipeStyle: 'pipe' }
+    },
+    {
+      id: 'mirror', order: 11, name: 'Gương', icon: '🪞', difficulty: 4,
+      tagline: 'Thế giới lật ngược: bay từ phải sang trái.',
+      tips: 'Ống tới từ bên trái. Nhìn sang trái trước khi nhảy, mắt sẽ quen sau vài ống.',
+      gravity: 0.32, jump: -6.2, speed: 2.6, speedRamp: 0.03, maxSpeed: 3.8,
+      gap: 180, gapMin: 145, gapShrink: 2, spawnDist: 240, goal: 12, items: ITEMS,
+      mechanics: { mirror: true, movingPipes: { amp: 20, freq: 0.03 } },
+      theme: { sky: ['#c3b1e1', '#f1e9ff'], pipe: '#b8c4d6', pipeDark: '#7d8aa3', ground: '#a99bc9', groundTop: '#d6ccf0', backdrop: 'hills', pipeStyle: 'pipe' }
+    },
+    {
+      id: 'boss', order: 12, name: 'Ống khổng lồ', icon: '👹', difficulty: 5,
+      tagline: 'Cứ 5 ống có một ống khổng lồ, khe của nó chạy trốn bạn.',
+      tips: 'Khe ống khổng lồ chạy ngược hướng bạn tới khi nó còn ở xa, gần tới thì đứng yên. Đừng đuổi sớm, chờ nó dừng rồi mới lao vào.',
+      gravity: 0.32, jump: -6.2, speed: 2.7, speedRamp: 0.03, maxSpeed: 3.9,
+      gap: 180, gapMin: 145, gapShrink: 1.5, spawnDist: 250, goal: 15, items: ITEMS,
+      mechanics: { boss: { every: 5, w: 150, extraGap: 25, drift: 2, lockX: 320 } },
+      theme: { sky: ['#1a0b2e', '#5c1a3a'], pipe: '#7a2e3a', pipeDark: '#3f1520', ground: '#2b1020', groundTop: '#9d2f4a', backdrop: 'cave', pipeStyle: 'pipe' }
     }
   ];
 
