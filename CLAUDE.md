@@ -6,7 +6,8 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 - Bản chất sản phẩm là **Flappy + mặt người chơi**. Màn mới = biến thể Flappy (cấu hình/cơ chế trong `web/js/levels.js`), không thêm thể loại trò khác.
 - Script là classic `<script>` với namespace `window.DF` để chạy được cả từ `file://`; các file thuần logic (util, physics, engine, levels) có thêm `module.exports` để test trong Node.
 - `DF.Flappy.update()` không được đụng DOM/canvas; mọi thứ vẽ nằm trong `draw()`. Test mô phỏng dựa vào điều này.
-- Ngôn ngữ giao diện: tiếng Việt. Giữ nút to (≥44px), có `focus-visible`, có phím tắt.
+- Ngôn ngữ giao diện: tiếng Việt (mặc định) và tiếng Anh. Câu tiếng Việt là khoá dịch: trong JS bọc `tr('câu')`, trong `index.html` gắn `data-i18n`, rồi thêm bản tiếng Anh vào `web/js/core/i18n.js`. Canvas chỉ dịch trong `draw()`. Không ghép câu từ nhiều mảnh, dùng `{tên}` để chèn. `tests/i18n.test.js` báo câu thiếu. Thông báo lỗi của server vẫn là tiếng Việt.
+- Giữ nút to (≥44px), có `focus-visible`, có phím tắt.
 - Sân chơi logic 400×600, scale bằng `transform` trên `#stage`; overlay HTML nằm trong `#stage` nên luôn khớp canvas.
 
 ## Lệnh
@@ -14,13 +15,13 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 - Deploy: chạy thật tại https://dualface.onrender.com (Render Blueprint `render.yaml`, tự deploy khi push main). BXH lưu trên Upstash, dùng chung database với repo Hackathon (khoá khác: `df:v2:*` vs `fc:`/`room:`); 2 biến Upstash đặt trong Environment của service, không nằm trong repo. Thiếu biến thì server tự về bộ nhớ tạm và game ghi "tạm". GitHub Pages deploy bản tĩnh từ nhánh main. Không gửi ảnh mặt lên server.
 - `npm test` dùng mẫu `"tests/*.test.js"` vì Node 22 không nhận tham số thư mục. CI chạy Node 22 và 24.
 - Ảnh README ở `docs/images/`, lấy từ `var/shots/*-stage.png` sau `npm run shot`.
-- `npm run shot` (sau `npm start`): chụp & kiểm tra lỗi console qua DevTools Protocol; tham số URL gỡ lỗi: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats`.
+- `npm run shot` (sau `npm start`): chụp & kiểm tra lỗi console qua DevTools Protocol; tham số URL gỡ lỗi: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats`; thêm `&lang=en` để xem bản tiếng Anh (lựa chọn được nhớ, `&lang=vi` để về tiếng Việt).
 - BXH online: giữ nguyên khoá `df:v2:scores:*` và `df:v2:meta:*` vì đã có dữ liệu thật trên Upstash. Đổi cấu trúc khoá thì phải viết bước chuyển dữ liệu.
-- Thống kê ẩn danh theo màn: hash `df:v2:stats:<level>` (`plays`, `r:<reason>`, `p:<ống>`), vòng có bot không gửi. Lịch sử trận chỉ ở localStorage `dualface.match-history` (100 vòng). Thêm lý do chết mới thì cập nhật `DEATH_REASONS` trong `server/index.js`.
+- Thống kê ẩn danh theo màn: hash `df:v2:stats:<level>` (`plays`, `r:<reason>`, `p:<ống>`), vòng có bot không gửi. Lịch sử trận chỉ ở localStorage `dualface.match-history` (100 vòng). Ngôn ngữ là trường `lang` trong `dualface.settings`. Thêm lý do chết mới thì cập nhật `DEATH_REASONS` trong `server/index.js`.
 - Thêm khoá Redis/localStorage hay quy ước mới thì ghi vào file này (Claude và Copilot cùng đọc).
 - Vật phẩm/cơ chế mới: thêm cờ trong `mechanics`/`items` của level, xử lý trong `Flappy.update()` + `draw()`, và thêm test trong `tests/items.test.js`.
 
 ## Khi thêm màn
-1. Thêm object vào `DF.LEVELS` với `id`, `order` liên tục, `theme` đủ `sky/pipe/pipeDark/ground/groundTop/backdrop`.
+1. Thêm object vào `DF.LEVELS` với `id`, `order` liên tục, `theme` đủ `sky/pipe/pipeDark/ground/groundTop/backdrop`, và `en: {name, tagline, tips}`.
 2. Cơ chế mới → thêm cờ trong `mechanics` và xử lý trong `Flappy.update()`/`draw()`.
 3. Chạy `npm test` (có test duyệt mọi màn với bot).

@@ -27,28 +27,29 @@
 
       <!-- TRANG CHỦ -->
       <section id="screen-home" class="overlay" aria-label="Trang chủ">
+        <button id="btn-lang" lang="en">English</button>
         <div class="overlay-card">
           <h1 class="title"><span class="a">DUAL</span> <span class="b">FACE</span></h1>
-          <p class="subtitle">Flappy Bird bằng chính khuôn mặt bạn · 1-4 người cùng một bàn phím <span id="online-badge" class="badge hidden" title="Kỷ lục của bạn sẽ được gửi lên bảng xếp hạng chung (chỉ tên, biểu tượng và số ống; không gửi ảnh mặt)">🌍 Online</span></p>
+          <p class="subtitle"><span data-i18n>Flappy Bird bằng chính khuôn mặt bạn · 1-4 người cùng một bàn phím</span> <span id="online-badge" class="badge hidden" title="Kỷ lục của bạn sẽ được gửi lên bảng xếp hạng chung (chỉ tên, biểu tượng và số ống; không gửi ảnh mặt)">🌍 Online</span></p>
 
-          <div class="section-label">Số người chơi</div>
+          <div class="section-label" data-i18n>Số người chơi</div>
           <div id="seg-count" class="seg" role="group" aria-label="Số người chơi">
             <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
           </div>
 
-          <div class="section-label">Người chơi · bấm vào ảnh để chụp mặt</div>
+          <div class="section-label" data-i18n>Người chơi · bấm vào ảnh để chụp mặt</div>
           <div id="players" class="players"></div>
 
           <div class="stack" style="margin-top:14px">
-            <button id="btn-go-levels" class="btn block" data-autofocus>🗺️ CHỌN MÀN CHƠI</button>
+            <button id="btn-go-levels" class="btn block" data-autofocus data-i18n>🗺️ CHỌN MÀN CHƠI</button>
             <div class="row">
-              <button id="btn-quick" class="btn secondary">⚡ Chơi nhanh</button>
-              <button id="btn-board" class="btn secondary hidden">🏆 Xếp hạng</button>
+              <button id="btn-quick" class="btn secondary" data-i18n>⚡ Chơi nhanh</button>
+              <button id="btn-board" class="btn secondary hidden" data-i18n>🏆 Xếp hạng</button>
             </div>
-            <button id="btn-history" class="btn secondary block">📈 Lịch sử & tiến bộ</button>
-            <button id="btn-help" class="btn ghost block">❓ Hướng dẫn chơi</button>
+            <button id="btn-history" class="btn secondary block" data-i18n>📈 Lịch sử & tiến bộ</button>
+            <button id="btn-help" class="btn ghost block" data-i18n>❓ Hướng dẫn chơi</button>
             <label class="section-label" style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;cursor:pointer">
-              <input type="checkbox" id="opt-unlock"> Mở sẵn tất cả màn (không cần qua màn trước)
+              <input type="checkbox" id="opt-unlock"> <span data-i18n>Mở sẵn tất cả màn (không cần qua màn trước)</span>
             </label>
           </div>
         </div>
@@ -57,11 +58,11 @@
       <!-- CHỌN MÀN -->
       <section id="screen-levels" class="overlay hidden" aria-label="Chọn màn">
         <div class="overlay-card">
-          <h2 class="title" style="font-size:24px">CHỌN MÀN</h2>
-          <p class="subtitle">Đạt đủ số ống mục tiêu để mở màn tiếp theo. 🏆 là kỷ lục của máy này, 🌍 là kỷ lục online.</p>
+          <h2 class="title" style="font-size:24px" data-i18n>CHỌN MÀN</h2>
+          <p class="subtitle" data-i18n>Đạt đủ số ống mục tiêu để mở màn tiếp theo. 🏆 là kỷ lục của máy này, 🌍 là kỷ lục online.</p>
           <div id="levels" class="levels"></div>
           <div class="row" style="margin-top:12px">
-            <button id="btn-levels-back" class="btn secondary" data-autofocus>← Quay lại</button>
+            <button id="btn-levels-back" class="btn secondary" data-autofocus data-i18n>← Quay lại</button>
           </div>
         </div>
       </section>
@@ -71,18 +72,18 @@
         <div class="overlay-card">
           <div id="ready-level" class="ready-level"></div>
           <div id="ready-tip" class="tip"></div>
-          <div class="section-label">Điều khiển</div>
+          <div class="section-label" data-i18n>Điều khiển</div>
           <div id="ready-controls" class="controls"></div>
-          <p id="ready-touch" class="subtitle hidden" style="margin-top:8px">📱 Trên màn hình cảm ứng: mỗi người chạm vào cột của mình (trái → phải).</p>
-          <p class="subtitle" style="margin-top:8px">Nhiều người: vòng kết thúc khi còn 1 người bay. <kbd>Esc</kbd> để tạm dừng.</p>
-          <div class="section-label">Chế độ</div>
+          <p id="ready-touch" class="subtitle hidden" style="margin-top:8px" data-i18n>📱 Trên màn hình cảm ứng: mỗi người chạm vào cột của mình (trái → phải).</p>
+          <p class="subtitle" style="margin-top:8px" data-i18n>Nhiều người: vòng kết thúc khi còn 1 người bay. <kbd>Esc</kbd> để tạm dừng.</p>
+          <div class="section-label" data-i18n>Chế độ</div>
           <div id="seg-mode" class="seg" role="group" aria-label="Chế độ chơi">
-            <button data-mode="single">Vòng đơn</button><button data-mode="tour">🏆 Giải đấu</button><button data-mode="team" id="mode-team">👥 2 đội</button>
+            <button data-mode="single" data-i18n>Vòng đơn</button><button data-mode="tour" data-i18n>🏆 Giải đấu</button><button data-mode="team" id="mode-team" data-i18n>👥 2 đội</button>
           </div>
           <p id="ready-tour-note" class="subtitle hidden" style="margin-top:8px"></p>
           <div class="stack" style="margin-top:10px">
-            <button id="btn-start" class="btn block ok" data-autofocus>▶ BẮT ĐẦU</button>
-            <button id="btn-ready-back" class="btn ghost">← Đổi màn khác</button>
+            <button id="btn-start" class="btn block ok" data-autofocus data-i18n>▶ BẮT ĐẦU</button>
+            <button id="btn-ready-back" class="btn ghost" data-i18n>← Đổi màn khác</button>
           </div>
         </div>
       </section>
@@ -90,11 +91,11 @@
       <!-- TẠM DỪNG -->
       <section id="screen-pause" class="overlay hidden" aria-label="Tạm dừng">
         <div class="overlay-card">
-          <h2 class="title" style="font-size:26px">⏸ TẠM DỪNG</h2>
+          <h2 class="title" style="font-size:26px" data-i18n>⏸ TẠM DỪNG</h2>
           <div class="stack" style="margin-top:12px">
-            <button id="btn-resume" class="btn block ok" data-autofocus>▶ Tiếp tục (Esc)</button>
-            <button id="btn-restart" class="btn block secondary">🔄 Chơi lại màn</button>
-            <button id="btn-quit" class="btn block ghost">🏠 Về trang chủ</button>
+            <button id="btn-resume" class="btn block ok" data-autofocus data-i18n>▶ Tiếp tục (Esc)</button>
+            <button id="btn-restart" class="btn block secondary" data-i18n>🔄 Chơi lại màn</button>
+            <button id="btn-quit" class="btn block ghost" data-i18n>🏠 Về trang chủ</button>
           </div>
         </div>
       </section>
@@ -108,13 +109,13 @@
           <div id="results-tour" class="series hidden" style="margin-bottom:10px"></div>
           <div id="results-online" class="online hidden"></div>
           <div class="stack">
-            <button id="btn-again" class="btn block" data-autofocus>🔄 Chơi lại (Enter)</button>
-            <button id="btn-tour-next" class="btn block ok hidden">Vòng tiếp</button>
-            <button id="btn-next-level" class="btn block ok hidden">Màn tiếp</button>
-            <button id="btn-share" class="btn block secondary">💾 Lưu ảnh kết quả</button>
+            <button id="btn-again" class="btn block" data-autofocus data-i18n>🔄 Chơi lại (Enter)</button>
+            <button id="btn-tour-next" class="btn block ok hidden" data-i18n>Vòng tiếp</button>
+            <button id="btn-next-level" class="btn block ok hidden" data-i18n>Màn tiếp</button>
+            <button id="btn-share" class="btn block secondary" data-i18n>💾 Lưu ảnh kết quả</button>
             <div class="row">
-              <button id="btn-change-level" class="btn secondary">🗺️ Đổi màn</button>
-              <button id="btn-home" class="btn secondary">🏠 Trang chủ</button>
+              <button id="btn-change-level" class="btn secondary" data-i18n>🗺️ Đổi màn</button>
+              <button id="btn-home" class="btn secondary" data-i18n>🏠 Trang chủ</button>
             </div>
           </div>
         </div>
@@ -123,8 +124,8 @@
       <!-- CAMERA -->
       <section id="screen-camera" class="overlay hidden" aria-label="Chụp mặt">
         <div class="overlay-card">
-          <h2 id="cam-title" style="font-size:20px">📷 Chụp mặt</h2>
-          <p class="subtitle">Đưa mặt vào vòng tròn rồi bấm chụp (hoặc <kbd>Space</kbd>). Ảnh chỉ lưu trên máy này.</p>
+          <h2 id="cam-title" style="font-size:20px" data-i18n>📷 Chụp mặt</h2>
+          <p class="subtitle" data-i18n>Đưa mặt vào vòng tròn rồi bấm chụp (hoặc <kbd>Space</kbd>). Ảnh chỉ lưu trên máy này.</p>
           <div id="cam-box">
             <video id="cam-video" autoplay playsinline muted></video>
             <div id="cam-guide"></div>
@@ -132,8 +133,8 @@
           </div>
           <div id="cam-error" role="alert"></div>
           <div class="stack" style="margin-top:10px">
-            <button id="btn-capture" class="btn block ok" disabled>📸 CHỤP</button>
-            <button id="btn-cam-cancel" class="btn ghost">Huỷ · dùng biểu tượng</button>
+            <button id="btn-capture" class="btn block ok" disabled data-i18n>📸 CHỤP</button>
+            <button id="btn-cam-cancel" class="btn ghost" data-i18n>Huỷ · dùng biểu tượng</button>
           </div>
         </div>
       </section>
@@ -141,66 +142,66 @@
       <!-- CHỌN EMOJI -->
       <section id="screen-emoji" class="overlay hidden" aria-label="Chọn biểu tượng">
         <div class="overlay-card">
-          <h2 style="font-size:20px">😀 Chọn biểu tượng</h2>
+          <h2 style="font-size:20px" data-i18n>😀 Chọn biểu tượng</h2>
           <div id="emoji-grid" class="emoji-grid"></div>
-          <button id="btn-emoji-cancel" class="btn ghost block" style="margin-top:10px" data-autofocus>Đóng</button>
+          <button id="btn-emoji-cancel" class="btn ghost block" style="margin-top:10px" data-autofocus data-i18n>Đóng</button>
         </div>
       </section>
 
       <!-- BẢNG XẾP HẠNG -->
       <section id="screen-board" class="overlay hidden" aria-label="Bảng xếp hạng">
         <div class="overlay-card">
-          <h2 class="title" style="font-size:24px">🏆 XẾP HẠNG</h2>
-          <p class="subtitle">Người chơi trên mọi máy. Đặt tên riêng ở trang chủ để được lên bảng.</p>
+          <h2 class="title" style="font-size:24px" data-i18n>🏆 XẾP HẠNG</h2>
+          <p class="subtitle" data-i18n>Người chơi trên mọi máy. Đặt tên riêng ở trang chủ để được lên bảng.</p>
           <div id="board-period"></div>
-          <label class="section-label" for="board-pick">Bảng</label>
+          <label class="section-label" for="board-pick" data-i18n>Bảng</label>
           <select id="board-pick" class="pick"></select>
           <div id="board-list" class="online board-list" aria-live="polite"></div>
-          <button id="btn-board-back" class="btn secondary block" data-autofocus>← Quay lại (Esc)</button>
+          <button id="btn-board-back" class="btn secondary block" data-autofocus data-i18n>← Quay lại (Esc)</button>
         </div>
       </section>
 
       <!-- LỊCH SỬ -->
       <section id="screen-history" class="overlay hidden" aria-label="Lịch sử và tiến bộ">
         <div class="overlay-card">
-          <h2 class="title" style="font-size:24px">📈 LỊCH SỬ</h2>
-          <p class="subtitle">Lưu trên thiết bị này · tối đa 100 vòng · không lưu ảnh mặt</p>
-          <label class="section-label" for="history-level">Màn chơi</label>
+          <h2 class="title" style="font-size:24px" data-i18n>📈 LỊCH SỬ</h2>
+          <p class="subtitle" data-i18n>Lưu trên thiết bị này · tối đa 100 vòng · không lưu ảnh mặt</p>
+          <label class="section-label" for="history-level" data-i18n>Màn chơi</label>
           <select id="history-level" class="pick"></select>
           <div id="history-chart" class="online" aria-live="polite"></div>
           <div id="history-list" class="board-list" aria-live="polite"></div>
-          <button id="btn-history-back" class="btn secondary block" data-autofocus>← Trang chủ (Esc)</button>
+          <button id="btn-history-back" class="btn secondary block" data-autofocus data-i18n>← Trang chủ (Esc)</button>
         </div>
       </section>
 
       <!-- THỐNG KÊ (gỡ lỗi: ?screen=stats) -->
       <section id="screen-stats" class="overlay hidden" aria-label="Thống kê độ khó">
         <div class="overlay-card">
-          <h2 class="title" style="font-size:24px">📊 THỐNG KÊ</h2>
-          <p class="subtitle">Số liệu ẩn danh từ mọi máy, không tính vòng bot.</p>
+          <h2 class="title" style="font-size:24px" data-i18n>📊 THỐNG KÊ</h2>
+          <p class="subtitle" data-i18n>Số liệu ẩn danh từ mọi máy, không tính vòng bot.</p>
           <div id="stats-list" class="board-list" aria-live="polite"></div>
-          <button id="btn-stats-back" class="btn secondary block" data-autofocus>← Trang chủ (Esc)</button>
+          <button id="btn-stats-back" class="btn secondary block" data-autofocus data-i18n>← Trang chủ (Esc)</button>
         </div>
       </section>
 
       <!-- HƯỚNG DẪN -->
       <section id="screen-help" class="overlay hidden" aria-label="Hướng dẫn">
         <div class="overlay-card">
-          <h2 style="font-size:22px">❓ Cách chơi</h2>
+          <h2 style="font-size:22px" data-i18n>❓ Cách chơi</h2>
           <ol style="padding-left:18px;font-size:14px;line-height:1.6;color:var(--text)">
-            <li>Chọn số người (1-4), mỗi người bấm vào ảnh để <b>chụp mặt</b> bằng webcam hoặc chọn biểu tượng.</li>
-            <li>Chọn màn. Màn sau mở khi có người đạt đủ số ống mục tiêu của màn trước.</li>
-            <li>Mỗi người có phím nhảy riêng: <kbd>Space</kbd>, <kbd>↑</kbd>, <kbd>I</kbd>, <kbd>X</kbd>. Bấm nút ⌨️ dưới tên mình ở trang chủ để đổi. Trên điện thoại, chạm vào cột của mình. Có tay cầm: tay cầm thứ N điều khiển người N, nút A để nhảy.</li>
-            <li>Vật phẩm trong vòng tròn vàng: 🛡️ khiên đỡ 1 lần, 🪶 bay nhẹ, 🍄 thu nhỏ, 🎈 làm đối thủ phình to.</li>
-            <li>Chế độ <b>Giải đấu</b>: chơi lần lượt tất cả các màn, cộng điểm theo thứ hạng, cuối giải có nhà vô địch.</li>
-            <li>Chế độ <b>2 đội</b> (đủ 4 người): người 1 + 2 đấu người 3 + 4. Đội còn người bay cuối cùng thắng.</li>
-            <li>Nhấn phím nhảy để bắt đầu bay. Chạm ống, đất, trần, dơi hay thiên thạch là bị loại.</li>
-            <li>Nhiều người: ai bay lâu nhất thắng vòng. Một người: cố đạt kỷ lục.</li>
-            <li><kbd>Esc</kbd> để tạm dừng (<kbd>P</kbd> cũng được, nếu không ai đang chơi nhảy bằng P). 🔊 để tắt tiếng. ⛶ để toàn màn hình.</li>
-            <li><b>🏆 Xếp hạng</b> (khi có 🌍 Online): bảng tuần reset 0h thứ Hai, bảng mọi lúc giữ mãi. Bảng <b>Tổng</b> cộng kỷ lục của bạn ở mọi màn.</li>
+            <li data-i18n>Chọn số người (1-4), mỗi người bấm vào ảnh để <b>chụp mặt</b> bằng webcam hoặc chọn biểu tượng.</li>
+            <li data-i18n>Chọn màn. Màn sau mở khi có người đạt đủ số ống mục tiêu của màn trước.</li>
+            <li data-i18n>Mỗi người có phím nhảy riêng: <kbd>Space</kbd>, <kbd>↑</kbd>, <kbd>I</kbd>, <kbd>X</kbd>. Bấm nút ⌨️ dưới tên mình ở trang chủ để đổi. Trên điện thoại, chạm vào cột của mình. Có tay cầm: tay cầm thứ N điều khiển người N, nút A để nhảy.</li>
+            <li data-i18n>Vật phẩm trong vòng tròn vàng: 🛡️ khiên đỡ 1 lần, 🪶 bay nhẹ, 🍄 thu nhỏ, 🎈 làm đối thủ phình to.</li>
+            <li data-i18n>Chế độ <b>Giải đấu</b>: chơi lần lượt tất cả các màn, cộng điểm theo thứ hạng, cuối giải có nhà vô địch.</li>
+            <li data-i18n>Chế độ <b>2 đội</b> (đủ 4 người): người 1 + 2 đấu người 3 + 4. Đội còn người bay cuối cùng thắng.</li>
+            <li data-i18n>Nhấn phím nhảy để bắt đầu bay. Chạm ống, đất, trần, dơi hay thiên thạch là bị loại.</li>
+            <li data-i18n>Nhiều người: ai bay lâu nhất thắng vòng. Một người: cố đạt kỷ lục.</li>
+            <li data-i18n><kbd>Esc</kbd> để tạm dừng (<kbd>P</kbd> cũng được, nếu không ai đang chơi nhảy bằng P). 🔊 để tắt tiếng. ⛶ để toàn màn hình.</li>
+            <li data-i18n><b>🏆 Xếp hạng</b> (khi có 🌍 Online): bảng tuần reset 0h thứ Hai, bảng mọi lúc giữ mãi. Bảng <b>Tổng</b> cộng kỷ lục của bạn ở mọi màn.</li>
           </ol>
-          <p class="subtitle">Ảnh mặt chỉ lưu trong trình duyệt của bạn (localStorage), không gửi đi đâu. Khi có 🌍 Online, chỉ tên + biểu tượng + số ống được gửi lên bảng xếp hạng chung.</p>
-          <button id="btn-help-close" class="btn block" data-autofocus>Đã hiểu</button>
+          <p class="subtitle" data-i18n>Ảnh mặt chỉ lưu trong trình duyệt của bạn (localStorage), không gửi đi đâu. Khi có 🌍 Online, chỉ tên + biểu tượng + số ống được gửi lên bảng xếp hạng chung.</p>
+          <button id="btn-help-close" class="btn block" data-autofocus data-i18n>Đã hiểu</button>
         </div>
       </section>
 
@@ -210,22 +211,23 @@
 
   <aside id="side" aria-label="Bảng thông tin">
     <div class="panel">
-      <h3>🏁 Số vòng thắng</h3>
+      <h3 data-i18n>🏁 Số vòng thắng</h3>
       <div id="side-series" class="series"></div>
     </div>
     <div class="panel">
-      <h3>🏆 Kỷ lục từng màn</h3>
+      <h3 data-i18n>🏆 Kỷ lục từng màn</h3>
       <div id="side-records" class="series"></div>
     </div>
     <div class="panel help">
-      <h3>⌨️ Phím</h3>
+      <h3 data-i18n>⌨️ Phím</h3>
       <div id="side-keys"></div>
-      Tạm dừng <kbd>Esc</kbd> · đổi phím ở trang chủ
+      <div data-i18n>Tạm dừng <kbd>Esc</kbd> · đổi phím ở trang chủ</div>
     </div>
   </aside>
 </div>
 
 <script src="web/js/core/util.js"></script>
+<script src="web/js/core/i18n.js"></script>
 <script src="web/js/core/physics.js"></script>
 <script src="web/js/core/audio.js"></script>
 <script src="web/js/core/input.js"></script>

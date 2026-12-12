@@ -2,7 +2,7 @@
 
 **Flappy Bird bằng chính khuôn mặt bạn.** 1-4 người cùng một bàn phím, 12 màn chơi, vật phẩm phá nhau, giải đấu, đấu 2 đội và bảng xếp hạng online.
 
-*Flappy Bird where the bird is your own face (webcam). Up to 4 players on one keyboard, 12 levels, power-ups, tournament and 2v2 team modes, and an online leaderboard. Plain JS, no build step.*
+*Flappy Bird where the bird is your own face (webcam). Up to 4 players on one keyboard, 12 levels, power-ups, tournament and 2v2 team modes, and an online leaderboard. Plain JS, no build step. [Play in English](https://dualface.onrender.com/?lang=en).*
 
 [![Chơi ngay](https://img.shields.io/badge/%E2%96%B6%20Ch%C6%A1i%20ngay-dualface.onrender.com-ffb703?style=for-the-badge)](https://dualface.onrender.com/)
 [![CI](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml/badge.svg)](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml)
@@ -42,6 +42,7 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
   - **Tuần này**: reset 0h thứ Hai giờ Việt Nam, người mới luôn có cơ hội lên top.
   - **Mọi lúc**: kỷ lục giữ mãi.
   - **Tổng các màn**: cộng kỷ lục của bạn ở mọi màn để tìm người giỏi nhất.
+- **Tiếng Việt / English**: đổi bằng nút 🌐 ở trang chủ, hoặc mở link có `?lang=en`.
 - **Lịch sử & tiến bộ**: 100 vòng gần nhất lưu trên máy, biểu đồ số ống của từng người (không tính vòng bot).
 
 ### 12 màn
@@ -73,11 +74,11 @@ Cần Node 22 trở lên. Không cần `npm install`.
 
 ```bash
 npm start            # game + API bảng xếp hạng: http://localhost:8080
-npm test             # 55 test: vật lý, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, API, Redis giả, lịch sử
+npm test             # 62 test: vật lý, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
 npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console
 ```
 
-Tham số URL để thử nhanh: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats` (thống kê độ khó từ `/api/stats`).
+Tham số URL để thử nhanh: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats` (thống kê độ khó từ `/api/stats`). Thêm `lang=en` hoặc `lang=vi` để chọn ngôn ngữ.
 
 ## Deploy
 
@@ -107,7 +108,7 @@ Lịch sử trận và biểu đồ tiến bộ chỉ lưu trên thiết bị hi
 ```
 index.html            điểm vào duy nhất
 web/css/style.css     giao diện
-web/js/core/          util, physics, audio, input (phím/chạm/tay cầm), storage, camera, api
+web/js/core/          util, i18n (bản dịch), physics, audio, input (phím/chạm/tay cầm), storage, camera, api
 web/js/engine/        flappy.js: engine dùng chung cho mọi màn (ống, vật phẩm, cơ chế, vẽ, bot)
 web/js/levels.js      cấu hình 12 màn
 web/js/app.js         màn hình, vòng lặp 60Hz, HUD, giải đấu, ảnh kết quả, bảng online
@@ -123,7 +124,6 @@ Thêm một màn = thêm một object vào [`web/js/levels.js`](web/js/levels.js
 
 ## Lộ trình
 
-- Tiếng Anh.
 - Chỉnh độ khó từng màn theo số liệu `/api/stats` sau khi có người chơi thật.
 - Thách đấu qua link, cài lên điện thoại như app (đang hoãn).
 

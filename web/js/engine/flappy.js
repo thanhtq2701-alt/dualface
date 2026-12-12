@@ -7,6 +7,8 @@
   const DF = root.DF || (root.DF = {});
   const P = () => DF.physics;
   const U = () => DF.util;
+  // Chỉ dùng trong draw(): update() ghi câu tiếng Việt, lúc vẽ mới dịch. Test nạp engine không cần i18n.
+  const tr = s => (DF.i18n ? DF.i18n.t(s) : s);
 
   const W = 400, H = 600, GROUND_H = 56;
   const BIRD = 40;        // đường kính mặt
@@ -441,7 +443,8 @@
         ctx.font = 'bold 26px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.lineWidth = 5; ctx.strokeStyle = '#1b1b2f'; ctx.fillStyle = '#ffd166';
         const px = mirror ? W - pp.x : pp.x;
-        ctx.strokeText(pp.text, px, pp.y); ctx.fillText(pp.text, px, pp.y);
+        const text = tr(pp.text);
+        ctx.strokeText(text, px, pp.y); ctx.fillText(text, px, pp.y);
         ctx.restore();
       });
 
@@ -451,7 +454,7 @@
         ctx.textAlign = 'center';
         ctx.font = 'bold 22px "Segoe UI", system-ui, sans-serif';
         ctx.lineWidth = 5; ctx.strokeStyle = '#1b1b2f'; ctx.fillStyle = '#fff';
-        const msg = 'Nhấn phím nhảy để bắt đầu';
+        const msg = tr('Nhấn phím nhảy để bắt đầu');
         ctx.strokeText(msg, W / 2, H * 0.72); ctx.fillText(msg, W / 2, H * 0.72);
         ctx.restore();
       }
@@ -658,7 +661,7 @@
       ctx.fillStyle = warn ? '#ffd166' : '#ffffff';
       ctx.font = 'bold 34px system-ui, sans-serif'; ctx.textAlign = 'center';
       const arrow = dir > 0 ? '⬇' : '⬆';
-      ctx.fillText(warn ? `${arrow} GIÓ ${arrow}` : arrow + ' ' + arrow + ' ' + arrow, W / 2, 60);
+      ctx.fillText(warn ? `${arrow} ${tr('GIÓ')} ${arrow}` : arrow + ' ' + arrow + ' ' + arrow, W / 2, 60);
       if (!warn) {
         ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
         for (let i = 0; i < 12; i++) {

@@ -47,6 +47,13 @@
 - Phát hiện & sửa: đang chờ phím nhảy mới mà rời trang chủ hoặc giảm số người thì phím bấm sau đó vẫn bị gán; gõ tên lúc đang chờ thì mất chữ và mất con trỏ.
 - Phát hiện & sửa: nút đổi phím chỉ cao 30px (giờ 44px); tiêu đề Lịch sử và Thống kê chui dưới nút âm thanh; phần Hướng dẫn ghi sai về phím P.
 
+## Kiểm tra v2.6 (12/12/2026)
+- `npm test`: 62/62 (thêm 7 test bản dịch: câu thiếu, câu thừa, chỗ chèn `{x}`, màn thiếu tiếng Anh, tên mặc định, chữ trên canvas).
+- Chrome headless, tiếng Việt: chữ và nhãn trợ năng trên 26 màn hình giống hệt v2.5.
+- Chrome headless, tiếng Anh: quét mọi màn hình, đủ 12 màn và kết quả của 1 người, 4 người, 2 đội, giải đấu. Không còn chữ Việt, không lỗi console.
+- Đổi ngôn ngữ bằng nút 🌐 và `?lang=`, sau khi tải lại trang, với giá trị lạ, và khi mở từ `file://`.
+- Phát hiện & sửa: ảnh kết quả vẽ lệch emoji trong hình nhỏ của danh sách (lỗi có từ trước v2.6; người chơi có ảnh mặt không bị).
+
 ## Cần chơi thử thật (chưa làm được tự động)
 - [ ] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm còn sau khi redeploy.
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
@@ -60,6 +67,8 @@
 - [ ] Màn 11 Gương: lật hình có gây chóng mặt không, bao lâu thì quen. Màn 12: khe ống khổng lồ dừng lại có đủ sớm để kịp bay vào không.
 - [ ] Chế độ 2 đội với 4 người thật: có dễ nhận ra ai cùng đội không, luật "đội còn người bay cuối cùng thắng" có dễ hiểu không.
 - [ ] Đổi phím nhảy: người mới có tự tìm ra nút ⌨️ không, phím đã đổi còn giữ sau khi tải lại trang không.
+- [ ] Bản tiếng Anh: nhờ người giỏi tiếng Anh đọc lại tên màn, mẹo và phần Hướng dẫn.
+- [ ] Nút 🌐 trên điện thoại: có dễ thấy, dễ bấm không, có bấm nhầm khi định chụp mặt không.
 - [ ] Âm lượng từng SFX, tiếng sét có giật mình quá không.
 
 ## Cách ghi nhận
