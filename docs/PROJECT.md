@@ -112,7 +112,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v2.6.2: mọi nút cao ít nhất 44px; 🔊 và ⛶ giữ hình 38px, vùng bấm 44px để không chạm HUD 4 người. (14/12/2026)
 - v2.7: màn 13 Thành phố của Thanh: nền cầu tàu của Thanh's City (`drawHarbor()`), dùng lại cơ chế khe trượt và gió. (14/12/2026)
 - v2.7.1: tách lõi giải đấu ra `core/tournament.js`, có test; người bằng điểm trong giải được ghi đồng hạng. (14/12/2026)
-- v2.8: cân bằng theo lần chơi thật đầu tiên: nhũ băng và cầu lửa nguy hiểm thật mà luôn né được, Ống khổng lồ khó hơn, gió yếu đi khoảng 10%, Hỗn loạn báo trước khi đảo, xếp lại thứ tự màn (`id` giữ nguyên). (14/12/2026)
+- v2.8: cân bằng theo lần chơi thật đầu tiên: nhũ băng và cầu lửa nguy hiểm thật mà luôn né được, Ống khổng lồ khó hơn, gió yếu đi khoảng 10%, Hỗn loạn báo trước khi đảo, xếp lại thứ tự màn (`id` giữ nguyên), màn Thành phố của Thanh đổi tên thành Thanh City. (14/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

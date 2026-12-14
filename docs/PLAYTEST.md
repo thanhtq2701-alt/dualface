@@ -96,7 +96,7 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - [ ] Điện thoại: chạm cột đúng người, không zoom khi chạm nhanh.
 - [ ] Độ khó với người mới: thứ tự màn v2.8 có tăng đều không, chỗ nào bị khựng lại.
 - [ ] Màn 3 Gương: lật hình có gây chóng mặt không, bao lâu thì quen. Màn 5 Ống khổng lồ: khe vẫn trượt khi ở trong, có theo kịp không.
-- [ ] Màn 11 Thành phố của Thanh: có phân biệt ngay được toà nhà phải né với toà nhà ở nền không, gió biển có quá khó chịu không.
+- [ ] Màn 11 Thanh City: có phân biệt ngay được toà nhà phải né với toà nhà ở nền không, gió biển có quá khó chịu không.
 - [ ] Chế độ 2 đội với 4 người thật: có dễ nhận ra ai cùng đội không, luật "đội còn người bay cuối cùng thắng" có dễ hiểu không.
 - [ ] Đổi phím nhảy: người mới có tự tìm ra nút ⌨️ không, phím đã đổi còn giữ sau khi tải lại trang không.
 - [ ] Bản tiếng Anh: nhờ người giỏi tiếng Anh đọc lại tên màn, mẹo và phần Hướng dẫn.

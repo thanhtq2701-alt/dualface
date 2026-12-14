@@ -139,11 +139,11 @@
       theme: { sky: ['#8fb8de', '#dfeeff'], pipe: '#5f9ea0', pipeDark: '#3b6d6e', ground: '#a9b7a0', groundTop: '#c7d6bd', backdrop: 'hills', pipeStyle: 'pipe' }
     },
     {
-      id: 'thanhcity', order: 11, name: 'Thành phố của Thanh', icon: '🎡', difficulty: 4,
+      id: 'thanhcity', order: 11, name: 'Thanh City', icon: '🎡', difficulty: 4,
       tagline: 'Bay dọc cầu tàu lúc chiều tím. Toà nhà trượt nhẹ, có gió biển.',
       tips: 'Khe trượt chậm nhưng không đứng yên. Thấy mũi tên vàng là gió biển sắp tới: ⬆ thì bớt nhảy, ⬇ thì nhảy dày hơn.',
       en: {
-        name: 'Thanh’s City', tagline: 'Fly along the pier at dusk. Buildings slide gently in the sea breeze.',
+        name: 'Thanh City', tagline: 'Fly along the pier at dusk. Buildings slide gently in the sea breeze.',
         tips: 'The gaps slide slowly but never stop. A yellow arrow means the sea breeze is coming: ⬆ jump less, ⬇ jump more often.'
       },
       gravity: 0.32, jump: -6.2, speed: 2.7, speedRamp: 0.03, maxSpeed: 3.8,

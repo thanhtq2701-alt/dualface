@@ -59,7 +59,7 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
 | 8 | 🌙 Mặt trăng | Trọng lực thấp, thiên thạch | ★★★★☆ |
 | 9 | 🌋 Núi lửa | Cầu lửa phun lên giữa hai ống, đúng lúc bạn bay qua | ★★★★☆ |
 | 10 | 🌬️ Gió lốc | Gió thổi lên/xuống, có cảnh báo | ★★★★☆ |
-| 11 | 🎡 Thành phố của Thanh | Cầu tàu lúc chiều tím, toà nhà trượt nhẹ, có gió biển | ★★★★☆ |
+| 11 | 🎡 Thanh City | Cầu tàu lúc chiều tím, toà nhà trượt nhẹ, có gió biển | ★★★★☆ |
 | 12 | ⛈️ Bão tố | Sét chớp che ống, gió mạnh | ★★★★★ |
 | 13 | 🌀 Hỗn loạn | Đảo trọng lực mỗi 5 ống, có báo trước một ống | ★★★★★ |
 
