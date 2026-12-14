@@ -74,18 +74,29 @@
 - Người đã qua màn 12 vào thẳng được màn 13, không phải chơi lại. Máy chủ nhận điểm và thống kê của màn mới.
 - `npm test`: 65/65. Chrome headless ở cả hai ngôn ngữ, không lỗi console.
 
+## Chơi thử thật lần 1 và kiểm tra v2.8 (14/12/2026)
+Người chơi: chủ dự án, 1 người, máy tính, đủ 13 màn trên bản live. Điểm lên bảng xếp hạng và đọc lại được qua API.
+
+Nhận xét và cách xử lý:
+- Màn có gió và Hỗn loạn rất khó nhưng hay: chỉ giảm chút xíu (gió yếu đi khoảng 10%; Hỗn loạn báo trước một ống). Số liệu: Bão tố 8/10 vòng chết trong 3 ống đầu.
+- Băng giá và Núi lửa trông nguy hiểm mà không chạm được người chơi: số liệu cũng không có lần chết nào vì nhũ băng hay cầu lửa. Nhũ băng rơi quá sớm; cầu lửa phun ở chỗ ngẫu nhiên, trúng cột người chơi thì lại không né được. Đã làm lại cả hai.
+- Gương và Ống khổng lồ dễ: đưa Gương lên màn 3, Ống khổng lồ lên màn 5 và làm khó hơn.
+
+Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉnh: 12/12 lượt 25 ống đều có lối qua, dư 4px. Save cũ không bị khoá lại màn nào.
+
 ## Cần chơi thử thật (chưa làm được tự động)
-- [ ] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm còn sau khi redeploy.
+- [x] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm được lưu. (14/12/2026)
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
 - [ ] Nút "Lưu ảnh kết quả" trên điện thoại (hộp thoại chia sẻ) và trên máy tính (tải PNG).
 - [ ] Cân bằng vật phẩm: 🎈 phình to có quá mạnh khi 4 người không, có nên giảm thời gian 300 → 200 tick.
-- [ ] Núi lửa: thời gian báo trước 55 tick (~0,9 s) có đủ để né không.
+- [ ] Núi lửa v2.8: cầu lửa có né kịp không, có quá gắt ở màn 9 không.
+- [ ] Băng giá v2.8: có phân biệt được nhũ mảnh (rơi) với nhũ to (không rơi) không.
 - [ ] Webcam: cấp quyền, cắt mặt đúng vòng tròn, chụp xong tự chuyển người kế tiếp.
 - [ ] 4 người cùng bàn phím: phím có bị "ghosting" không (bàn phím rẻ thường giới hạn 3-6 phím đồng thời).
 - [ ] Điện thoại: chạm cột đúng người, không zoom khi chạm nhanh.
-- [ ] Độ khó: màn 9-10 có quá khó cho người mới không, có cần hạ `gapMin`/`speed`.
-- [ ] Màn 11 Gương: lật hình có gây chóng mặt không, bao lâu thì quen. Màn 12: khe ống khổng lồ dừng lại có đủ sớm để kịp bay vào không.
-- [ ] Màn 13: có phân biệt ngay được toà nhà phải né với toà nhà ở nền không, gió biển có quá khó chịu không.
+- [ ] Độ khó với người mới: thứ tự màn v2.8 có tăng đều không, chỗ nào bị khựng lại.
+- [ ] Màn 3 Gương: lật hình có gây chóng mặt không, bao lâu thì quen. Màn 5 Ống khổng lồ: khe vẫn trượt khi ở trong, có theo kịp không.
+- [ ] Màn 11 Thành phố của Thanh: có phân biệt ngay được toà nhà phải né với toà nhà ở nền không, gió biển có quá khó chịu không.
 - [ ] Chế độ 2 đội với 4 người thật: có dễ nhận ra ai cùng đội không, luật "đội còn người bay cuối cùng thắng" có dễ hiểu không.
 - [ ] Đổi phím nhảy: người mới có tự tìm ra nút ⌨️ không, phím đã đổi còn giữ sau khi tải lại trang không.
 - [ ] Bản tiếng Anh: nhờ người giỏi tiếng Anh đọc lại tên màn, mẹo và phần Hướng dẫn.

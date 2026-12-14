@@ -51,17 +51,17 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
 |---|---|---|---|
 | 1 | 🌱 Đồng cỏ | Làm quen, khe rộng | ★☆☆☆☆ |
 | 2 | 🌇 Hoàng hôn | Nhanh dần, khe hẹp dần, bắt đầu có vật phẩm | ★★☆☆☆ |
-| 3 | 🌃 Thành phố đêm | Khe trượt lên xuống | ★★★☆☆ |
-| 4 | 🪨 Hang động | Nhũ đá sát nhau, dơi bay qua khe | ★★★☆☆ |
-| 5 | 🌬️ Gió lốc | Gió thổi lên/xuống, có cảnh báo | ★★★★☆ |
-| 6 | 🧊 Băng giá | Nhũ băng rơi khi bạn tới gần | ★★★★☆ |
-| 7 | 🌙 Mặt trăng | Trọng lực thấp, thiên thạch | ★★★★☆ |
-| 8 | 🌋 Núi lửa | Cầu lửa phun từ đất, có dấu báo | ★★★★★ |
-| 9 | ⛈️ Bão tố | Sét chớp che ống, gió mạnh | ★★★★★ |
-| 10 | 🌀 Hỗn loạn | Đảo trọng lực mỗi 5 ống | ★★★★★ |
-| 11 | 🪞 Gương | Lật ngược: bay từ phải sang trái, khe trượt nhẹ | ★★★★☆ |
-| 12 | 👹 Ống khổng lồ | Cứ 5 ống có một ống khổng lồ, khe chạy trốn bạn rồi đứng yên khi tới gần | ★★★★★ |
-| 13 | 🎡 Thành phố của Thanh | Cầu tàu lúc chiều tím, toà nhà trượt nhẹ, có gió biển | ★★★★☆ |
+| 3 | 🪞 Gương | Lật ngược: bay từ phải sang trái, khe trượt nhẹ | ★★☆☆☆ |
+| 4 | 🌃 Thành phố đêm | Khe trượt lên xuống | ★★★☆☆ |
+| 5 | 👹 Ống khổng lồ | Cứ 3 ống có một ống khổng lồ, khe chạy trốn bạn rồi còn trượt khi bạn ở trong | ★★★☆☆ |
+| 6 | 🪨 Hang động | Nhũ đá sát nhau, dơi bay qua khe | ★★★☆☆ |
+| 7 | 🧊 Băng giá | Nhũ băng mảnh rơi trước mặt, nhũ băng to chắn khe | ★★★☆☆ |
+| 8 | 🌙 Mặt trăng | Trọng lực thấp, thiên thạch | ★★★★☆ |
+| 9 | 🌋 Núi lửa | Cầu lửa phun lên giữa hai ống, đúng lúc bạn bay qua | ★★★★☆ |
+| 10 | 🌬️ Gió lốc | Gió thổi lên/xuống, có cảnh báo | ★★★★☆ |
+| 11 | 🎡 Thành phố của Thanh | Cầu tàu lúc chiều tím, toà nhà trượt nhẹ, có gió biển | ★★★★☆ |
+| 12 | ⛈️ Bão tố | Sét chớp che ống, gió mạnh | ★★★★★ |
+| 13 | 🌀 Hỗn loạn | Đảo trọng lực mỗi 5 ống, có báo trước một ống | ★★★★★ |
 
 ## Quyền riêng tư
 
@@ -75,7 +75,7 @@ Cần Node 22 trở lên. Không cần `npm install`.
 
 ```bash
 npm start            # game + API bảng xếp hạng: http://localhost:8080
-npm test             # 70 test: vật lý, bắt đầu vòng, giải đấu, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
+npm test             # 73 test: vật lý, bắt đầu vòng, giải đấu, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
 npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console
 ```
 

@@ -17,7 +17,7 @@ test('có đúng 13 màn, các màn mới có cơ chế riêng, màn 1 không c�
   assert.equal(DF.LEVELS.length, 13);
   assert.ok(DF.levelById('mirror').mechanics.mirror);
   assert.ok(DF.levelById('boss').mechanics.boss);
-  assert.equal(DF.nextLevel('boss').id, 'thanhcity');
+  assert.deepEqual([...DF.LEVELS].map(l => l.difficulty), [...DF.LEVELS].map(l => l.difficulty).sort((a, b) => a - b), 'độ khó không giảm theo thứ tự màn');
   assert.ok(DF.levelById('ice').mechanics.icicles);
   assert.ok(DF.levelById('volcano').mechanics.fireballs);
   assert.equal(DF.LEVELS[0].items, undefined);
@@ -114,22 +114,22 @@ test('màn Gương: chỉ lật hình, update() giống hệt màn không lật'
   assert.deepEqual(run(lvl), run(plain));
 });
 
-test('màn Boss: cứ 5 ống có một ống khổng lồ rộng hơn, khe rộng hơn, ống sau không bị dồn sát', () => {
+test('màn Boss: cứ vài ống có một ống khổng lồ rộng hơn, ống sau không bị dồn sát', () => {
   const g = game('boss', 1);
   const B = g.level.mechanics.boss;
-  for (let i = 0; i < 5; i++) { g.spawnPipe(); g.pipes[g.pipes.length - 1].x += i; }
-  const [normal, boss] = [g.pipes[3], g.pipes[4]];
+  for (let i = 0; i < B.every; i++) { g.spawnPipe(); g.pipes[g.pipes.length - 1].x += i; }
+  const [normal, boss] = g.pipes.slice(-2);
   assert.ok(!normal.boss && boss.boss);
   assert.equal(boss.w, B.w);
   assert.equal(boss.gapH, normal.gapH + B.extraGap);
   assert.ok(g.nextSpawnX >= W + 60 + B.w - g.level.pipeW, 'khoảng cách tới ống kế tiếp được cộng thêm');
 });
 
-test('ống khổng lồ: khe chạy trốn người chơi khi còn xa, tới gần thì đứng yên', () => {
+test('ống khổng lồ: khe chạy trốn người chơi khi còn xa, tới gần thì trượt chậm một chiều, chạm biên quay lại', () => {
   const g = game('boss', 1);
   const B = g.level.mechanics.boss;
   const p = g.players[0];
-  const pipe = { x: 400, w: B.w, gapY: 200, gapH: 200, baseY: 200, passed: new Set(), phase: 0, moving: false, boss: true };
+  const pipe = { x: 400, w: B.w, gapY: 200, gapH: 200, baseY: 200, passed: new Set(), phase: 0, moving: false, boss: true, slide: B.slide };
   g.pipes.push(pipe);
   p.y = 400; p.vy = 0; // người chơi ở dưới tâm khe (300) → khe chạy lên
   g.update(idle);
@@ -137,7 +137,10 @@ test('ống khổng lồ: khe chạy trốn người chơi khi còn xa, tới g�
   pipe.x = B.lockX - 1; const locked = pipe.gapY;
   p.y = 400; p.vy = 0;
   g.update(idle);
-  assert.equal(pipe.gapY, locked, 'đã tới gần thì không chạy nữa');
+  assert.equal(pipe.gapY, locked + B.slide, 'tới gần thì chỉ trượt chậm, không theo người chơi');
+  pipe.gapY = H - DF.Flappy.GROUND_H - 40 - pipe.gapH;
+  g.update(idle);
+  assert.ok(pipe.slide < 0, 'chạm biên dưới thì đổi chiều');
 });
 
 test('bot 2 người chạy ổn trên các màn có cơ chế riêng mới', () => {
@@ -146,4 +149,47 @@ test('bot 2 người chạy ổn trên các màn có cơ chế riêng mới', ()
     for (let t = 0; t < 4000 && !g.over; t++) g.update(idle);
     assert.ok(g.tick > 100, id);
   });
+});
+
+test('nhũ băng mảnh: lúc người chơi chui tới thì đang ở trong khe, phần trên đã trống; nhũ to không rơi trước mặt', () => {
+  const mk = thick => ({ x: 300, w: 62, gapY: 200, gapH: 180, baseY: 200, passed: new Set(), phase: 0, moving: false, icicle: { state: 'hang', y: 200, len: thick ? 46 : 36, vy: 0, thick } });
+  [false, true].forEach(thick => {
+    const g = game('ice', 1), p = g.players[0], pipe = mk(thick);
+    g.nextSpawnX = 9999; g.pipes.push(pipe);
+    const hold = () => { p.y = 225; p.vy = 0; p.inv = 5; g.update(idle); };
+    while (pipe.x + pipe.w / 2 - (p.x + p.w / 2) > 19) hold();
+    if (thick) {
+      assert.equal(pipe.icicle.state, 'hang');
+      while (pipe.x + pipe.w / 2 > p.x - 30) hold();
+      assert.notEqual(pipe.icicle.state, 'hang', 'mọi người qua rồi mới rơi');
+    } else {
+      assert.equal(pipe.icicle.state, 'fall');
+      assert.ok(pipe.icicle.y > 280 && pipe.icicle.y < 380, 'đang ở nửa dưới khe: ' + pipe.icicle.y);
+    }
+  });
+});
+
+test('cầu lửa: phun giữa hai ống và lên tới đỉnh đúng lúc người chơi bay tới', () => {
+  for (let s = 1; s <= 10; s++) {
+    const g = game('volcano', 1, s), p = g.players[0];
+    let f = null, best = 999;
+    for (let t = 0; t < 900; t++) {
+      p.y = 280; p.vy = 0; p.inv = 5; g.update(idle);
+      f = f || g.fireballs[0];
+      if (f && f.warn === 0 && Math.abs(f.x - (p.x + p.w / 2)) <= g.speed) best = Math.min(best, Math.abs(f.y - f.top));
+      if (f && best < 999) break;
+    }
+    assert.ok(f, 'phải có cầu lửa, seed ' + s);
+    assert.ok(best < 12, `lệch đỉnh ${best}px, seed ${s}`);
+  }
+});
+
+test('Hỗn loạn: báo trước một ống rồi mới đảo trọng lực', () => {
+  const g = game('chaos', 1), p = g.players[0], every = g.level.mechanics.flipEvery;
+  g.nextSpawnX = 9999; p.score = every - 2; g.maxScore = every - 2;
+  g.pipes.push({ x: p.x - 70, w: 62, gapY: 200, gapH: 185, baseY: 200, passed: new Set(), phase: 0, moving: false });
+  p.y = 270; p.vy = 0; g.update(idle);
+  assert.equal(p.score, every - 1);
+  assert.ok(g.popups.some(x => x.text === '⚠ SẮP ĐẢO!'));
+  assert.equal(g.gravityDir, 1);
 });
