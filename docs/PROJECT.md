@@ -105,6 +105,7 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 - v2.5: màn Gương & Ống khổng lồ (12 màn), chế độ 2 đội, đổi phím nhảy (sửa lỗi P vừa nhảy vừa tạm dừng), biểu đồ theo từng người, trang `?screen=stats`, bỏ vòng bot khỏi thống kê. (24/11/2026)
 - v2.6: giao diện tiếng Anh cho mọi màn hình, chữ trên canvas, ảnh kết quả và 12 màn; tiếng Việt vẫn là mặc định. (12/12/2026)
 - v2.6.1: bắt đầu vòng công bằng: khách mới mặc định 1 người, không nhận phím lúc đếm 3-2-1 khi chơi từ 2 người, người bấm chậm có 2 giây để vào cuộc. (14/12/2026)
+- v2.6.2: mọi nút cao ít nhất 44px; 🔊 và ⛶ giữ hình 38px, vùng bấm 44px để không chạm HUD 4 người. (14/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

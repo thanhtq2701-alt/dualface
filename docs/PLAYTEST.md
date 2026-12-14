@@ -62,6 +62,12 @@
 - `npm test`: 65/65 (thêm 3 test: vào trễ, không màn nào làm chết chim đang chờ, số người mặc định).
 - Chrome headless: bàn phím, chạm màn hình, tạm dừng lúc đếm, chơi lại, 2 đội. Không lỗi console.
 
+## Kiểm tra v2.6.2 (14/12/2026)
+- Đo mọi nút trên mọi màn hình ở cả hai ngôn ngữ: trước đó màn nào cũng có nút dưới 44px (nhỏ nhất là Icon và Ảnh, cao 30px). Giờ vùng bấm đều từ 44px trở lên, tính theo khung 400×600.
+- HUD 4 người, 2 đội, điểm hai chữ số: không chạm nút 🔊.
+- Trang chủ 1-2 người: "Chọn màn chơi" và "Chơi nhanh" vẫn thấy ngay, không phải cuộn.
+- `npm test`: 65/65. Chrome headless không lỗi console.
+
 ## Cần chơi thử thật (chưa làm được tự động)
 - [ ] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm còn sau khi redeploy.
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
@@ -77,6 +83,7 @@
 - [ ] Đổi phím nhảy: người mới có tự tìm ra nút ⌨️ không, phím đã đổi còn giữ sau khi tải lại trang không.
 - [ ] Bản tiếng Anh: nhờ người giỏi tiếng Anh đọc lại tên màn, mẹo và phần Hướng dẫn.
 - [ ] Bắt đầu vòng với 2-4 người thật: 2 giây chờ có đủ không, có ai tưởng game treo khi bấm lúc đang đếm không.
+- [ ] Nút trên điện thoại (khung game thu nhỏ nên 44px còn khoảng 41px): bấm 😀 Icon, ✖ Ảnh, 🔊, ⛶ có trúng ngay không.
 - [ ] Nút 🌐 trên điện thoại: có dễ thấy, dễ bấm không, có bấm nhầm khi định chụp mặt không.
 - [ ] Âm lượng từng SFX, tiếng sét có giật mình quá không.
 
