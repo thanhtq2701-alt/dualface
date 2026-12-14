@@ -18,6 +18,7 @@ index.html
 | `core/util.js` | clamp, rng có seed, xếp hạng (`placements`) |
 | `core/i18n.js` | bảng dịch tiếng Anh, `DF.i18n.t()`, đổi ngôn ngữ, tên mặc định theo ngôn ngữ – có test |
 | `core/physics.js` | va chạm AABB/tròn, `hitsPipe`, `fall`, `ramp` – thuần, có test |
+| `core/tournament.js` | lõi giải đấu: điểm, bảng điểm, tiến trình vòng, vô địch – thuần, có test, repo khác chép về dùng được |
 | `core/audio.js` | SFX tổng hợp WebAudio, mỗi người một cao độ nhảy |
 | `core/input.js` | 4 slot phím (đổi được, lưu trong cài đặt `keys`), cạnh nhấn theo tick, vùng chạm chia cột |
 | `core/storage.js` | localStorage: hồ sơ (tên/emoji/ảnh), kỷ lục theo màn, màn mở khoá, cài đặt, lịch sử 100 vòng |
@@ -72,8 +73,11 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 | `items {chance,kinds}` | vật phẩm giữa hai ống: `shield` (đỡ 1 lần + 45 tick bất tử), `feather` (trọng lực ×0.55, nhảy ×0.78, 360 tick), `small` (size 0.65, 420 tick), `big` (đối thủ size 1.4, 300 tick) |
 | `theme` | `sky[2], pipe, pipeDark, ground, groundTop, backdrop (hills|sunset|city|cave|stars|storm|harbor), pipeStyle (pipe|rock|building)` |
 
-### Giải đấu (`app.js`)
-`state.tournament = { index, levels, points[4], history }`. Sau mỗi vòng: nhiều người → `points += N - hạng + 1`; một người → `points += số ống`. Vòng cuối hiện vô địch. Rời về trang chủ/đổi màn sẽ huỷ giải. Gỡ lỗi: `?bots=1&players=3&tour=volcano` bắt đầu giải từ màn đó.
+### Giải đấu (`core/tournament.js` + `app.js`)
+`state.tournament` là giải do `DF.tournament.create()` tạo: người chơi = slot, vòng = id màn. Sau mỗi vòng `record()` cộng điểm: nhiều người (`scoring: 'place'`) → `N - hạng + 1`; một người (`'score'`) → số ống. `standings()` xếp hạng, bằng điểm thì đồng hạng. Vòng cuối hiện vô địch, hoặc hoà nếu `leaders()` có nhiều người.
+
+Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác thì chép file này kèm `VERSION`. Chưa có ghép cặp và lịch thi đấu: làm khi biết luật giải của Cờ Chill.
+ Rời về trang chủ/đổi màn sẽ huỷ giải. Gỡ lỗi: `?bots=1&players=3&tour=volcano` bắt đầu giải từ màn đó.
 
 ### Ảnh kết quả
 `shareResult()` vẽ canvas 720×480 (nền theo theme màn, mặt người thắng + vương miện, bảng xếp hạng), ưu tiên `navigator.share` với file (điện thoại), không có thì tải về `dualface-<level>.png`.
@@ -107,6 +111,7 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 - v2.6.1: bắt đầu vòng công bằng: khách mới mặc định 1 người, không nhận phím lúc đếm 3-2-1 khi chơi từ 2 người, người bấm chậm có 2 giây để vào cuộc. (14/12/2026)
 - v2.6.2: mọi nút cao ít nhất 44px; 🔊 và ⛶ giữ hình 38px, vùng bấm 44px để không chạm HUD 4 người. (14/12/2026)
 - v2.7: màn 13 Thành phố của Thanh: nền cầu tàu của Thanh's City (`drawHarbor()`), dùng lại cơ chế khe trượt và gió. (14/12/2026)
+- v2.7.1: tách lõi giải đấu ra `core/tournament.js`, có test; người bằng điểm trong giải được ghi đồng hạng. (14/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

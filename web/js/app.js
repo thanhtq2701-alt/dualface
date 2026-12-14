@@ -7,6 +7,7 @@
   const tr = DF.i18n.t;               // dịch câu tiếng Việt sang ngôn ngữ đang chọn
   const lv = l => DF.i18n.level(l);   // {name, tagline, tips} của màn theo ngôn ngữ
   const who = name => DF.i18n.playerName(name);
+  const T = DF.tournament;
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   const COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#a855f7'];
@@ -25,7 +26,7 @@
     demo: null,
     series: { wins: [0, 0, 0, 0], rounds: 0 },
     mode: 'single',            // 'single' | 'tour'
-    tournament: null,          // { index, levels, points[4], history[] }
+    tournament: null,          // xem core/tournament.js: người chơi = slot, vòng = id màn
     camSlot: -1,
     onlinePeriod: 'week',       // màn kết quả & màn Xếp hạng nhớ lựa chọn tuần/mọi lúc
     online: null,               // dữ liệu bảng online của vòng vừa chơi
@@ -304,18 +305,16 @@
   }
 
   function startTournament(bots = false, startId = null) {
-    state.tournament = { index: 0, levels: DF.LEVELS.slice(), points: [0, 0, 0, 0], history: [] };
-    const i = startId ? state.tournament.levels.findIndex(l => l.id === startId) : 0; // startId chỉ dùng để gỡ lỗi
-    state.tournament.index = Math.max(0, i);
-    state.level = state.tournament.levels[state.tournament.index];
+    const players = activeProfiles().map(p => p.slot), rounds = DF.LEVELS.map(l => l.id);
+    state.tournament = T.create({ players, rounds, scoring: players.length > 1 ? 'place' : 'score', start: rounds.indexOf(startId) }); // startId chỉ dùng để gỡ lỗi
+    state.level = DF.levelById(T.current(state.tournament));
     startRound(bots);
   }
   function tournamentNext() {
     const t = state.tournament;
     if (!t) return;
-    if (t.index + 1 >= t.levels.length) { state.tournament = null; state.game = null; renderHome(); show('home'); return; }
-    t.index++;
-    state.level = t.levels[t.index];
+    if (!T.advance(t)) { state.tournament = null; state.game = null; renderHome(); show('home'); return; }
+    state.level = DF.levelById(T.current(t));
     startRound(false);
   }
 
@@ -361,12 +360,7 @@
       if (DF.storage.saveRecord(l.id, r.score, r.name)) newBest = true;
     });
     if (cleared) { const next = DF.nextLevel(l.id); if (next) DF.storage.unlock(next.id); }
-    const t = state.tournament;
-    if (t) {
-      const n = results.length;
-      results.forEach(r => { t.points[r.slot] += n > 1 ? (n - r.place + 1) : r.score; });
-      t.history.push({ level: l.id, results });
-    }
+    if (state.tournament) T.record(state.tournament, results.map(r => ({ id: r.slot, place: r.place, score: r.score })));
     renderResults(results, cleared, newBest, teams);
     setTimeout(() => { show('results'); DF.audio.sfx.win(); }, 300);
     renderSide();
@@ -621,17 +615,15 @@
         `<div class="srow"><span>${tm.place === 1 ? '🏆' : '·'} ${tr(TEAM_NAMES[tm.team])}: ${tm.members.map(s => esc(state.profiles[s].name)).join(' + ')}</span><span class="w">${tr('{n} ống', { n: tm.score })}</span></div>`).join('');
     }
     if (t) {
-      const last = t.index + 1 >= t.levels.length;
-      const standings = activeProfiles().map(p => ({ p, pts: t.points[p.slot] })).sort((a, b) => b.pts - a.pts);
-      tourBox.innerHTML = `<div class="section-label">${tr('🏆 Giải đấu · vòng {i}/{n}', { i: t.index + 1, n: t.levels.length })}</div>` +
-        standings.map((s, i) => `<div class="srow" style="--c:${s.p.color}"><span class="dot"></span>${i + 1}. ${s.p.name}<span class="w">${tr('{n} đ', { n: s.pts })}</span></div>`).join('');
+      const last = T.isLast(t);
+      tourBox.innerHTML = `<div class="section-label">${tr('🏆 Giải đấu · vòng {i}/{n}', { i: t.index + 1, n: t.rounds.length })}</div>` +
+        T.standings(t).map(s => `<div class="srow" style="--c:${state.profiles[s.id].color}"><span class="dot"></span>${s.place}. ${esc(state.profiles[s.id].name)}<span class="w">${tr('{n} đ', { n: s.pts })}</span></div>`).join('');
       if (last) {
-        const champ = standings[0];
-        const tie = standings.length > 1 && standings[1].pts === champ.pts;
-        title.innerHTML = tie ? tr('🏆 Chung cuộc: hoà!') : tr('🏆 Vô địch: {name}', { name: `<span style="color:${champ.p.color}">${esc(champ.p.name)}</span>` });
+        const leaders = T.leaders(t), champ = state.profiles[leaders[0]];
+        title.innerHTML = leaders.length > 1 ? tr('🏆 Chung cuộc: hoà!') : tr('🏆 Vô địch: {name}', { name: `<span style="color:${champ.color}">${esc(champ.name)}</span>` });
         $('#btn-tour-next').textContent = tr('🏠 Kết thúc giải · về trang chủ');
       } else {
-        const nl = t.levels[t.index + 1];
+        const nl = DF.levelById(T.upcoming(t));
         $('#btn-tour-next').textContent = tr('Vòng {n}: {level} (Enter)', { n: t.index + 2, level: `${nl.icon} ${lv(nl).name}` });
       }
     }

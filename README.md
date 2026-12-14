@@ -75,7 +75,7 @@ Cần Node 22 trở lên. Không cần `npm install`.
 
 ```bash
 npm start            # game + API bảng xếp hạng: http://localhost:8080
-npm test             # 65 test: vật lý, bắt đầu vòng, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
+npm test             # 70 test: vật lý, bắt đầu vòng, giải đấu, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
 npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console
 ```
 
@@ -109,7 +109,7 @@ Lịch sử trận và biểu đồ tiến bộ chỉ lưu trên thiết bị hi
 ```
 index.html            điểm vào duy nhất
 web/css/style.css     giao diện
-web/js/core/          util, i18n (bản dịch), physics, audio, input (phím/chạm/tay cầm), storage, camera, api
+web/js/core/          util, i18n (bản dịch), physics, tournament (lõi giải đấu), audio, input (phím/chạm/tay cầm), storage, camera, api
 web/js/engine/        flappy.js: engine dùng chung cho mọi màn (ống, vật phẩm, cơ chế, vẽ, bot)
 web/js/levels.js      cấu hình 13 màn
 web/js/app.js         màn hình, vòng lặp 60Hz, HUD, giải đấu, ảnh kết quả, bảng online
