@@ -1,6 +1,6 @@
 {
   "name": "dualface",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "description": "Flappy Bird 1-4 người chơi dùng khuôn mặt thật, 12 màn, bảng xếp hạng online. Không cần build, không phụ thuộc gói ngoài.",
   "private": true,
   "type": "commonjs",

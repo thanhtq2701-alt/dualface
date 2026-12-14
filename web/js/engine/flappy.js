@@ -13,6 +13,7 @@
   const W = 400, H = 600, GROUND_H = 56;
   const BIRD = 40;        // đường kính mặt
   const HIT_PAD = 7;      // hitbox nhỏ hơn hình vẽ cho dễ chịu
+  const JOIN_TICKS = 120; // sau cú nhảy đầu tiên, người chưa nhấn còn lơ lửng tối đa 2 giây (chưa có ống nào tới)
 
   const DEFAULTS = {
     gravity: 0.32, jump: -6.2, maxVy: 9,
@@ -43,7 +44,8 @@
         team: p.team == null ? null : p.team,   // chế độ 2 đội: 0 | 1
         x: 70 + i * 34, y: H / 2, vy: 0, w: BIRD, h: BIRD, score: 0, alive: true,
         eliminatedAt: -1, tilt: 0, flap: 0,
-        size: 1, shield: false, inv: 0, feather: 0, big: 0, small: 0
+        size: 1, shield: false, inv: 0, feather: 0, big: 0, small: 0,
+        wait: 0   // số tick còn lơ lửng chờ cú nhảy đầu của chính mình
       }));
       this.reset();
     }
@@ -85,6 +87,7 @@
     get teamMode() { return this.players.every(p => p.team != null) && new Set(this.players.map(p => p.team)).size >= 2; }
 
     rand(lo, hi) { return lo + this.rng() * (hi - lo); }
+    hover(p, i) { p.y = H / 2 - 40 + i * 12 + Math.sin(this.tick / 12 + i) * 4; }
 
     spawnPipe() {
       const L = this.level, M = L.mechanics;
@@ -128,7 +131,7 @@
     }
 
     kill(p, reason) {
-      if (!p.alive || p.inv > 0) return;
+      if (!p.alive || p.inv > 0 || p.wait > 0) return;   // đang lơ lửng chờ vào thì chưa tính va chạm
       if (p.shield) {
         p.shield = false; p.inv = 45;
         this.burst(p.x + p.w / 2, p.y + p.h / 2, '#7df9ff');
@@ -192,12 +195,17 @@
       this.players.forEach(p => {
         if (!p.alive) return;
         const n = p.bot ? (this.botThink(p) ? 1 : 0) : input.pressed(p.slot);
-        if (n > 0) { this.started = true; this.jump(p); }
+        if (n > 0) {
+          // Người nhảy trước chỉ làm ống chạy, không làm người khác rơi theo
+          if (!this.started) this.players.forEach(o => { o.wait = JOIN_TICKS; });
+          this.started = true; p.wait = 0;
+          this.jump(p);
+        }
       });
 
       if (!this.started) {
         // Lơ lửng chờ bắt đầu
-        this.players.forEach((p, i) => { p.y = H / 2 - 40 + i * 12 + Math.sin(this.tick / 12 + i) * 4; });
+        this.players.forEach((p, i) => this.hover(p, i));
         return;
       }
 
@@ -228,7 +236,8 @@
 
       // Vật lý người chơi
       const groundY = H - GROUND_H;
-      this.players.forEach(p => {
+      this.players.forEach((p, i) => {
+        if (p.wait > 0) { p.wait--; this.hover(p, i); return; }
         if (!p.alive) {
           // rơi xuống khi chết
           p.vy = Math.min(p.vy + 0.5, 12); p.y += p.vy; p.tilt = Math.min(Math.PI / 2, p.tilt + 0.08);
@@ -448,8 +457,8 @@
         ctx.restore();
       });
 
-      // Gợi ý bắt đầu
-      if (!this.started) {
+      // Gợi ý bắt đầu (còn người chưa nhấn thì vẫn hiện)
+      if (!this.started || this.players.some(p => p.wait > 0)) {
         ctx.save();
         ctx.textAlign = 'center';
         ctx.font = 'bold 22px "Segoe UI", system-ui, sans-serif';

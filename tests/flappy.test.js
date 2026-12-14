@@ -45,6 +45,33 @@ test('nhấn một lần thì bắt đầu; không nhấn nữa sẽ rơi xuốn
   assert.equal(g.results()[0].deathAt, 0);
 });
 
+test('cú nhảy đầu tiên không làm người khác rơi: chưa nhấn thì lơ lửng tối đa 2 giây rồi mới rơi', () => {
+  const g = new DF.Flappy(DF.LEVELS[0], players(3), { rng: DF.util.seeded(3) });
+  // P1 bắt đầu và giữ độ cao; P2 vào trễ 1,5 giây; P3 không nhấn gì
+  const press = t => ({ pressed: s => (s === 0 ? (t === 0 || g.players[0].y > 300 ? 1 : 0) : s === 1 ? (t === 90 || (t > 90 && g.players[1].y > 300) ? 1 : 0) : 0) });
+  for (let t = 0; t < 90; t++) g.update(press(t));
+  assert.equal(g.aliveCount, 3);
+  assert.ok(g.players[1].wait > 0 && Math.abs(g.players[1].y - 272) < 8, 'P2 vẫn lơ lửng ở độ cao ban đầu');
+  g.update(press(90));
+  assert.ok(g.players[1].vy < 0 && g.players[1].wait === 0, 'P2 nhảy được ngay');
+  for (let t = 91; t < 119; t++) g.update(press(t));
+  assert.ok(g.players[2].alive, 'chưa hết 2 giây');
+  for (let t = 119; t < 170; t++) g.update(press(t));
+  assert.equal(g.players[2].alive, false);
+  assert.equal(g.players[2].deathReason, 'ground');
+  assert.equal(g.aliveCount, 2);
+});
+
+test('trong 2 giây chờ, không màn nào làm chết chim đang lơ lửng (kể cả cầu lửa)', () => {
+  DF.LEVELS.forEach(l => {
+    for (let s = 1; s <= 10; s++) {
+      const g = new DF.Flappy(l, players(4), { rng: DF.util.seeded(s) });
+      for (let t = 0; t < 119; t++) g.update({ pressed: sl => (sl === 0 && t === 0 ? 1 : 0) });
+      assert.ok(g.players.slice(1).every(p => p.alive), `${l.id} seed ${s}`);
+    }
+  });
+});
+
 test('bot qua được ít nhất vài ống ở màn 1 (kiểm tra ống & tính điểm hoạt động)', () => {
   const g = new DF.Flappy(DF.LEVELS[0], players(1, true), { rng: DF.util.seeded(3) });
   for (let i = 0; i < 6000 && !g.over; i++) g.update(idle);

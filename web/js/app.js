@@ -33,7 +33,8 @@
     historyLevel: 'all',
     keyCapture: null,           // slot đang chờ nhấn phím nhảy mới
     lastResults: null,
-    countdownTimer: null
+    countdownTimer: null,
+    counting: false             // đang đếm 3-2-1, chưa tới "BAY!"
   };
 
   /* ------------------------------------------------------------------ */
@@ -331,8 +332,9 @@
   function countdown(n, done) {
     const cd = $('#countdown');
     clearTimeout(state.countdownTimer);
+    state.counting = true;
     const step = k => {
-      if (k === 0) { cd.innerHTML = `<span>${tr('BAY!')}</span>`; DF.audio.sfx.go(); state.countdownTimer = setTimeout(() => { cd.innerHTML = ''; done(); }, 700); return; }
+      if (k === 0) { state.counting = false; cd.innerHTML = `<span>${tr('BAY!')}</span>`; DF.audio.sfx.go(); state.countdownTimer = setTimeout(() => { cd.innerHTML = ''; done(); }, 700); return; }
       cd.innerHTML = `<span>${k}</span>`; DF.audio.sfx.tick();
       state.countdownTimer = setTimeout(() => step(k - 1), 800);
     };
@@ -772,7 +774,10 @@
     if (state.screen === 'playing') DF.input.pollGamepads();
     let steps = 0;
     while (acc >= STEP && steps < 5) {
-      if (state.screen === 'playing' && state.game) { state.game.update(DF.input); }
+      if (state.screen === 'playing' && state.game) {
+        // Nhiều người: chỉ nhận phím từ "BAY!", không ai bấm sớm làm vòng chạy trước. Một người thì bấm là bay ngay.
+        state.game.update(state.counting && state.game.players.length > 1 ? noInput : DF.input);
+      }
       else if (state.screen !== 'pause' && state.screen !== 'results') { ensureDemo(); state.demo.update(noInput); }
       DF.input.flush();
       acc -= STEP; steps++;

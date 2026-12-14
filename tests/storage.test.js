@@ -46,3 +46,9 @@ test('lịch sử hỏng hoặc không phải mảng được đọc như rỗng
   const wrongShape = createStorage(new Map([['dualface.match-history', '{}']]));
   assert.equal(wrongShape.getMatchHistory().length, 0);
 });
+
+test('người mới chơi một mình theo mặc định; lựa chọn đã lưu thì giữ nguyên', () => {
+  assert.equal(createStorage().getSettings().playerCount, 1);
+  const saved = new Map([['dualface.settings', JSON.stringify({ playerCount: 3 })]]);
+  assert.equal(createStorage(saved).getSettings().playerCount, 3);
+});

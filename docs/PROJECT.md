@@ -35,6 +35,9 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 `onEvent(name, player, extra)` với `jump | score | hit | clear | wind | flip | lightning | boss | over`. `over` mang theo kết quả đã xếp hạng.
 
 ### Luật vòng
+- Bắt đầu: chim lơ lửng tới cú nhảy đầu tiên. Từ 2 người, phím chỉ có tác dụng từ lúc hiện "BAY!" (`state.counting` trong `app.js`); một người thì bấm là bay ngay.
+- Cú nhảy đầu tiên chỉ làm ống chạy. Ai chưa nhấn thì lơ lửng thêm tối đa `JOIN_TICKS` (120 tick = 2 giây, `player.wait`) và chưa tính va chạm, hết giờ thì rơi. Ống đầu tiên luôn tới sau khoảng này.
+- Khách mới mặc định 1 người chơi: để 2 người mà chỉ một người bấm thì vòng luôn kết thúc trước ống đầu tiên.
 - ≥2 người: vòng kết thúc 0,75 s sau khi còn ≤1 người sống. Xếp hạng: còn sống > chết muộn hơn > điểm cao hơn.
 - 1 người: kết thúc khi chết, mục tiêu là kỷ lục.
 - 2 đội (4 người, `team` 0/1 trên từng người): kết thúc khi còn ≤1 đội có người sống. `teamResults()` xếp hạng: đội còn sống > đội có người trụ lâu nhất > tổng ống. Không dùng trong giải đấu.
@@ -101,6 +104,7 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 - Thống kê độ khó theo màn và lịch sử trận/biểu đồ điểm cục bộ; không lưu ảnh mặt. (22/11/2026)
 - v2.5: màn Gương & Ống khổng lồ (12 màn), chế độ 2 đội, đổi phím nhảy (sửa lỗi P vừa nhảy vừa tạm dừng), biểu đồ theo từng người, trang `?screen=stats`, bỏ vòng bot khỏi thống kê. (24/11/2026)
 - v2.6: giao diện tiếng Anh cho mọi màn hình, chữ trên canvas, ảnh kết quả và 12 màn; tiếng Việt vẫn là mặc định. (12/12/2026)
+- v2.6.1: bắt đầu vòng công bằng: khách mới mặc định 1 người, không nhận phím lúc đếm 3-2-1 khi chơi từ 2 người, người bấm chậm có 2 giây để vào cuộc. (14/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
