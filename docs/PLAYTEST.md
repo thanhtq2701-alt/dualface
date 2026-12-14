@@ -68,6 +68,12 @@
 - Trang chủ 1-2 người: "Chọn màn chơi" và "Chơi nhanh" vẫn thấy ngay, không phải cuộn.
 - `npm test`: 65/65. Chrome headless không lỗi console.
 
+## Kiểm tra v2.7 (14/12/2026)
+- Màn 13 Thành phố của Thanh: bot đạt mục tiêu khoảng 40% số vòng (200 vòng), nằm giữa Băng giá (95%) và Thành phố đêm (12%).
+- Bản nháp đầu tiên vẽ vật cản cùng màu với toà nhà ở nền nên khó nhận ra. Đã đổi vật cản sang xanh đậm và làm nhạt nền.
+- Người đã qua màn 12 vào thẳng được màn 13, không phải chơi lại. Máy chủ nhận điểm và thống kê của màn mới.
+- `npm test`: 65/65. Chrome headless ở cả hai ngôn ngữ, không lỗi console.
+
 ## Cần chơi thử thật (chưa làm được tự động)
 - [ ] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm còn sau khi redeploy.
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
@@ -79,6 +85,7 @@
 - [ ] Điện thoại: chạm cột đúng người, không zoom khi chạm nhanh.
 - [ ] Độ khó: màn 9-10 có quá khó cho người mới không, có cần hạ `gapMin`/`speed`.
 - [ ] Màn 11 Gương: lật hình có gây chóng mặt không, bao lâu thì quen. Màn 12: khe ống khổng lồ dừng lại có đủ sớm để kịp bay vào không.
+- [ ] Màn 13: có phân biệt ngay được toà nhà phải né với toà nhà ở nền không, gió biển có quá khó chịu không.
 - [ ] Chế độ 2 đội với 4 người thật: có dễ nhận ra ai cùng đội không, luật "đội còn người bay cuối cùng thắng" có dễ hiểu không.
 - [ ] Đổi phím nhảy: người mới có tự tìm ra nút ⌨️ không, phím đã đổi còn giữ sau khi tải lại trang không.
 - [ ] Bản tiếng Anh: nhờ người giỏi tiếng Anh đọc lại tên màn, mẹo và phần Hướng dẫn.

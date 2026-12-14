@@ -40,6 +40,7 @@ const SHOTS = [
   ['play-volcano', '?level=volcano&bots=1&players=2', 9000],
   ['play-mirror', '?level=mirror&bots=1&players=2', 9000],
   ['play-boss', '?level=boss&bots=1&players=2', 30000],
+  ['play-thanhcity', '?level=thanhcity&bots=1&players=2', 9000],
   ['results-team', '?level=meadow&bots=1&players=4&mode=team', 40000],
   ['results-tour', '?bots=1&players=3&tour=volcano', 25000],
   ['history', '?screen=history', 1500],

@@ -13,10 +13,11 @@ function game(levelId, n = 2, seed = 1) {
   return g;
 }
 
-test('có đúng 12 màn, các màn mới có cơ chế riêng, màn 1 không có vật phẩm', () => {
-  assert.equal(DF.LEVELS.length, 12);
+test('có đúng 13 màn, các màn mới có cơ chế riêng, màn 1 không có vật phẩm', () => {
+  assert.equal(DF.LEVELS.length, 13);
   assert.ok(DF.levelById('mirror').mechanics.mirror);
   assert.ok(DF.levelById('boss').mechanics.boss);
+  assert.equal(DF.nextLevel('boss').id, 'thanhcity');
   assert.ok(DF.levelById('ice').mechanics.icicles);
   assert.ok(DF.levelById('volcano').mechanics.fireballs);
   assert.equal(DF.LEVELS[0].items, undefined);
@@ -140,7 +141,7 @@ test('ống khổng lồ: khe chạy trốn người chơi khi còn xa, tới g�
 });
 
 test('bot 2 người chạy ổn trên các màn có cơ chế riêng mới', () => {
-  ['ice', 'volcano', 'mirror', 'boss'].forEach(id => {
+  ['ice', 'volcano', 'mirror', 'boss', 'thanhcity'].forEach(id => {
     const g = new DF.Flappy(DF.levelById(id), [{ slot: 0, bot: true }, { slot: 1, bot: true }], { rng: DF.util.seeded(9) });
     for (let t = 0; t < 4000 && !g.over; t++) g.update(idle);
     assert.ok(g.tick > 100, id);

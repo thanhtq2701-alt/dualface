@@ -23,7 +23,7 @@ index.html
 | `core/storage.js` | localStorage: hồ sơ (tên/emoji/ảnh), kỷ lục theo màn, màn mở khoá, cài đặt, lịch sử 100 vòng |
 | `core/camera.js` | mở webcam, cắt vùng giữa thành ảnh vuông 128px lật gương |
 | `engine/flappy.js` | toàn bộ luật chơi: ống, khe hẹp dần, tốc độ tăng, cơ chế màn, bot, hiệu ứng, vẽ |
-| `levels.js` | 12 cấu hình màn |
+| `levels.js` | 13 cấu hình màn |
 | `app.js` | máy trạng thái, vòng lặp fixed-step 60Hz, HUD, kết quả, giải đấu, 2 đội, đổi phím, lịch sử và biểu đồ tiến bộ |
 
 Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ bot và kết quả cần thiết (tên/điểm/thứ hạng/lý do chết/pipe index). Chỉ giữ 100 vòng mới nhất trên thiết bị; không lưu ảnh mặt hoặc gửi lịch sử lên server. Biểu đồ vẽ mỗi tên người chơi một đường (tối đa 6 người chơi nhiều nhất), trục ngang là thứ tự vòng chung, bỏ vòng bot.
@@ -70,7 +70,7 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 | `mechanics.mirror` | chỉ lật hình trong `draw()` (ống tới từ bên trái); `update()` giữ nguyên nên bot/test không đổi. Chữ (tên, popup, vật phẩm) được lật lại cho đọc được |
 | `mechanics.boss {every,w,extraGap,drift,lockX}` | ống thứ `every` là ống khổng lồ rộng `w`, khe rộng thêm `extraGap`; khi `x > lockX` khe trôi `drift` px/tick ra xa tâm người chơi còn sống, rồi đứng yên. Ống sau được lùi thêm `w − pipeW` để giữ khoảng trống |
 | `items {chance,kinds}` | vật phẩm giữa hai ống: `shield` (đỡ 1 lần + 45 tick bất tử), `feather` (trọng lực ×0.55, nhảy ×0.78, 360 tick), `small` (size 0.65, 420 tick), `big` (đối thủ size 1.4, 300 tick) |
-| `theme` | `sky[2], pipe, pipeDark, ground, groundTop, backdrop (hills|sunset|city|cave|stars|storm), pipeStyle (pipe|rock|building)` |
+| `theme` | `sky[2], pipe, pipeDark, ground, groundTop, backdrop (hills|sunset|city|cave|stars|storm|harbor), pipeStyle (pipe|rock|building)` |
 
 ### Giải đấu (`app.js`)
 `state.tournament = { index, levels, points[4], history }`. Sau mỗi vòng: nhiều người → `points += N - hạng + 1`; một người → `points += số ống`. Vòng cuối hiện vô địch. Rời về trang chủ/đổi màn sẽ huỷ giải. Gỡ lỗi: `?bots=1&players=3&tour=volcano` bắt đầu giải từ màn đó.
@@ -106,6 +106,7 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 - v2.6: giao diện tiếng Anh cho mọi màn hình, chữ trên canvas, ảnh kết quả và 12 màn; tiếng Việt vẫn là mặc định. (12/12/2026)
 - v2.6.1: bắt đầu vòng công bằng: khách mới mặc định 1 người, không nhận phím lúc đếm 3-2-1 khi chơi từ 2 người, người bấm chậm có 2 giây để vào cuộc. (14/12/2026)
 - v2.6.2: mọi nút cao ít nhất 44px; 🔊 và ⛶ giữ hình 38px, vùng bấm 44px để không chạm HUD 4 người. (14/12/2026)
+- v2.7: màn 13 Thành phố của Thanh: nền cầu tàu của Thanh's City (`drawHarbor()`), dùng lại cơ chế khe trượt và gió. (14/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

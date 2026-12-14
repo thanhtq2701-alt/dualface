@@ -163,6 +163,19 @@
       gap: 180, gapMin: 145, gapShrink: 1.5, spawnDist: 250, goal: 15, items: ITEMS,
       mechanics: { boss: { every: 5, w: 150, extraGap: 25, drift: 2, lockX: 320 } },
       theme: { sky: ['#1a0b2e', '#5c1a3a'], pipe: '#7a2e3a', pipeDark: '#3f1520', ground: '#2b1020', groundTop: '#9d2f4a', backdrop: 'cave', pipeStyle: 'pipe' }
+    },
+    {
+      id: 'thanhcity', order: 13, name: 'Thành phố của Thanh', icon: '🎡', difficulty: 4,
+      tagline: 'Bay dọc cầu tàu lúc chiều tím. Toà nhà trượt nhẹ, có gió biển.',
+      tips: 'Khe trượt chậm nhưng không đứng yên. Thấy mũi tên vàng là gió biển sắp tới: ⬆ thì bớt nhảy, ⬇ thì nhảy dày hơn.',
+      en: {
+        name: 'Thanh’s City', tagline: 'Fly along the pier at dusk. Buildings slide gently in the sea breeze.',
+        tips: 'The gaps slide slowly but never stop. A yellow arrow means the sea breeze is coming: ⬆ jump less, ⬇ jump more often.'
+      },
+      gravity: 0.32, jump: -6.2, speed: 2.7, speedRamp: 0.03, maxSpeed: 3.8,
+      gap: 180, gapMin: 145, gapShrink: 2, spawnDist: 245, goal: 15, items: ITEMS,
+      mechanics: { movingPipes: { amp: 22, freq: 0.028 }, wind: { strength: 0.1, period: 320, duration: 90 } },
+      theme: { sky: ['#5a55c4', '#ffb38a'], pipe: '#17657a', pipeDark: '#0b3a49', ground: '#8a5a3c', groundTop: '#c98f5f', backdrop: 'harbor', pipeStyle: 'building' }
     }
   ];
 

@@ -501,6 +501,8 @@
             ctx.fillStyle = layer === 0 ? '#1f2545' : '#141830';
           }
         }
+      } else if (kind === 'harbor') {
+        this.drawHarbor(ctx, off);
       } else if (kind === 'cave') {
         ctx.fillStyle = 'rgba(0,0,0,0.25)';
         for (let i = 0; i < 12; i++) {
@@ -531,6 +533,38 @@
         }
       }
       ctx.restore();
+    }
+
+    /** Thanh's City: mặt trời lặn, dãy công trình (mỗi toà 10 ô cửa), biển và cầu tàu có vòng đu quay. */
+    drawHarbor(ctx, off) {
+      const g = H - GROUND_H, sea = g - 46;
+      const wrap = (x, span) => ((x % span) + span) % span;
+      ctx.fillStyle = 'rgba(255,236,179,0.9)'; ctx.beginPath(); ctx.arc(300, 190, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      for (let i = 0; i < 3; i++) this.cloud(ctx, wrap(i * 190 - off * 0.1, W + 160) - 80, 90 + (i % 2) * 55, 1 + (i % 2) * 0.3);
+      for (let i = 0; i < 9; i++) {
+        const bw = 44 + (i * 17) % 22, bh = 90 + (i * 47) % 110, x = wrap(i * 66 - off * 0.2, 594) - 70, y = sea - bh;
+        ctx.fillStyle = i % 2 ? '#9a86cc' : '#8d79c2';
+        ctx.fillRect(x, y, bw, bh);
+        if (i % 3 === 0) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + bw / 2, y - 22); ctx.lineTo(x + bw, y); ctx.closePath(); ctx.fill(); }
+        else if (i % 3 === 1) ctx.fillRect(x + bw / 2 - 2, y - 20, 4, 20);
+        for (let k = 0; k < 10; k++) { ctx.fillStyle = (k * 7 + i) % 4 ? 'rgba(255,236,190,0.5)' : 'rgba(255,255,255,0.14)'; ctx.fillRect(x + bw / 2 - 13 + (k % 2) * 16, y + 10 + (k >> 1) * 15, 9, 9); }
+      }
+      ctx.fillStyle = '#3f6fa8'; ctx.fillRect(0, sea, W, 46);
+      ctx.strokeStyle = 'rgba(255,220,180,0.55)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 12; i++) { const x = wrap(i * 41 - off * 0.45, W + 40) - 20, y = sea + 9 + (i * 13) % 28; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 14, y); ctx.stroke(); }
+      // Cầu tàu vui chơi trôi ngang, cứ một đoạn lại gặp vòng đu quay
+      const px = wrap(470 - off * 0.45, 640) - 120, cy = g - 108, r = 58;
+      ctx.fillStyle = '#4a2f3a'; ctx.fillRect(px - 90, g - 30, 180, 7);
+      for (let i = 0; i < 7; i++) ctx.fillRect(px - 84 + i * 27, g - 24, 5, 24);
+      ctx.strokeStyle = '#4a2f3a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(px - 30, g - 30); ctx.lineTo(px, cy); ctx.lineTo(px + 30, g - 30); ctx.stroke();
+      ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 8; i++) {
+        const a = this.tick * 0.006 + i * Math.PI / 4, x = px + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = ['#ef476f', '#ffd166', '#06d6a0', '#4cc9f0'][i % 4]; ctx.fillRect(x - 7, y, 14, 11);
+      }
     }
 
     cloud(ctx, x, y, s) {
