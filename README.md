@@ -74,7 +74,7 @@ Cần Node 22 trở lên. Không cần `npm install`.
 
 ```bash
 npm start            # game + API bảng xếp hạng: http://localhost:8080
-npm test             # 62 test: vật lý, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
+npm test             # 65 test: vật lý, bắt đầu vòng, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
 npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console
 ```
 

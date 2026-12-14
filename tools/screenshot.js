@@ -30,7 +30,7 @@ if (!browser) { console.error('Không tìm thấy Chrome/Edge. Đặt biến CHR
 // [tên, query, ms chờ thật, biểu thức JS đọc trạng thái]
 const STATE = `(()=>{const s=DF.app.state,g=s.game;return JSON.stringify({screen:s.screen,level:s.level&&s.level.id,tour:s.tournament&&s.tournament.index,tick:g&&g.tick,over:g&&g.over,pipes:g&&g.pipes.length,scores:g&&g.players.map(p=>p.score),alive:g&&g.aliveCount})})()`;
 const SHOTS = [
-  ['home', '', 1500],
+  ['home', '?players=2', 1500],
   ['levels', '?screen=levels', 1500],
   ['ready', '?screen=ready&level=wind', 1500],
   ['play-city', '?level=city&bots=1&players=3', 9000],

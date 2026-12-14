@@ -54,6 +54,14 @@
 - Đổi ngôn ngữ bằng nút 🌐 và `?lang=`, sau khi tải lại trang, với giá trị lạ, và khi mở từ `file://`.
 - Phát hiện & sửa: ảnh kết quả vẽ lệch emoji trong hình nhỏ của danh sách (lỗi có từ trước v2.6; người chơi có ảnh mặt không bị).
 
+## Kiểm tra v2.6.1 (14/12/2026)
+- Số liệu thật đầu tiên trên live: 2 vòng ở Đồng cỏ, cả 3 người bị loại đều rơi xuống đất trước ống đầu tiên. Nhờ đó biết ghi vào Upstash chạy được, và tìm ra ba lỗi lúc bắt đầu vòng.
+- Phát hiện & sửa: mặc định 2 người nên khách chơi một mình luôn thua sau khoảng 1,4 giây (120/120 vòng mô phỏng, 0 ống).
+- Phát hiện & sửa: cú nhảy đầu tiên làm mọi chim cùng rơi, ai bấm chậm hơn 0,65 giây là chết. Giờ bấm chậm 2,5 giây vẫn kịp.
+- Phát hiện & sửa: từ 2 người, bấm trong lúc đếm 3-2-1 làm vòng kết thúc trước khi hiện "BAY!".
+- `npm test`: 65/65 (thêm 3 test: vào trễ, không màn nào làm chết chim đang chờ, số người mặc định).
+- Chrome headless: bàn phím, chạm màn hình, tạm dừng lúc đếm, chơi lại, 2 đội. Không lỗi console.
+
 ## Cần chơi thử thật (chưa làm được tự động)
 - [ ] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm còn sau khi redeploy.
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
@@ -68,6 +76,7 @@
 - [ ] Chế độ 2 đội với 4 người thật: có dễ nhận ra ai cùng đội không, luật "đội còn người bay cuối cùng thắng" có dễ hiểu không.
 - [ ] Đổi phím nhảy: người mới có tự tìm ra nút ⌨️ không, phím đã đổi còn giữ sau khi tải lại trang không.
 - [ ] Bản tiếng Anh: nhờ người giỏi tiếng Anh đọc lại tên màn, mẹo và phần Hướng dẫn.
+- [ ] Bắt đầu vòng với 2-4 người thật: 2 giây chờ có đủ không, có ai tưởng game treo khi bấm lúc đang đếm không.
 - [ ] Nút 🌐 trên điện thoại: có dễ thấy, dễ bấm không, có bấm nhầm khi định chụp mặt không.
 - [ ] Âm lượng từng SFX, tiếng sét có giật mình quá không.
 
