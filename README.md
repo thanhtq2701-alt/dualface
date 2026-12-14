@@ -1,8 +1,8 @@
 # Dual Face 🐥
 
-**Flappy Bird bằng chính khuôn mặt bạn.** 1-4 người cùng một bàn phím, 12 màn chơi, vật phẩm phá nhau, giải đấu, đấu 2 đội và bảng xếp hạng online.
+**Flappy Bird bằng chính khuôn mặt bạn.** 1-4 người cùng một bàn phím, 13 màn chơi, vật phẩm phá nhau, giải đấu, đấu 2 đội và bảng xếp hạng online.
 
-*Flappy Bird where the bird is your own face (webcam). Up to 4 players on one keyboard, 12 levels, power-ups, tournament and 2v2 team modes, and an online leaderboard. Plain JS, no build step. [Play in English](https://dualface.onrender.com/?lang=en).*
+*Flappy Bird where the bird is your own face (webcam). Up to 4 players on one keyboard, 13 levels, power-ups, tournament and 2v2 team modes, and an online leaderboard. Plain JS, no build step. [Play in English](https://dualface.onrender.com/?lang=en).*
 
 [![Chơi ngay](https://img.shields.io/badge/%E2%96%B6%20Ch%C6%A1i%20ngay-dualface.onrender.com-ffb703?style=for-the-badge)](https://dualface.onrender.com/)
 [![CI](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml/badge.svg)](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml)
@@ -34,7 +34,7 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
 ### Chế độ & vật phẩm
 
 - **Vòng đơn**: chơi một màn, mở khoá dần như các game nhiều màn trên 234player.
-- **Giải đấu**: chơi lần lượt 12 màn, cộng điểm theo hạng mỗi vòng, cuối giải có nhà vô địch.
+- **Giải đấu**: chơi lần lượt 13 màn, cộng điểm theo hạng mỗi vòng, cuối giải có nhà vô địch.
 - **2 đội** (khi chơi 4 người): P1 + P2 đấu P3 + P4. Đội còn người bay cuối cùng thắng vòng.
 - **Vật phẩm** (từ màn 2): 🛡️ khiên đỡ một lần · 🪶 bay nhẹ · 🍄 thu nhỏ bản thân · 🎈 làm đối thủ phình to.
 - **Lưu ảnh kết quả**: ảnh PNG có mặt người thắng đội vương miện, để khoe.
@@ -45,7 +45,7 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
 - **Tiếng Việt / English**: đổi bằng nút 🌐 ở trang chủ, hoặc mở link có `?lang=en`.
 - **Lịch sử & tiến bộ**: 100 vòng gần nhất lưu trên máy, biểu đồ số ống của từng người (không tính vòng bot).
 
-### 12 màn
+### 13 màn
 
 | # | Màn | Cơ chế | Độ khó |
 |---|---|---|---|
@@ -61,6 +61,7 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
 | 10 | 🌀 Hỗn loạn | Đảo trọng lực mỗi 5 ống | ★★★★★ |
 | 11 | 🪞 Gương | Lật ngược: bay từ phải sang trái, khe trượt nhẹ | ★★★★☆ |
 | 12 | 👹 Ống khổng lồ | Cứ 5 ống có một ống khổng lồ, khe chạy trốn bạn rồi đứng yên khi tới gần | ★★★★★ |
+| 13 | 🎡 Thành phố của Thanh | Cầu tàu lúc chiều tím, toà nhà trượt nhẹ, có gió biển | ★★★★☆ |
 
 ## Quyền riêng tư
 
@@ -110,7 +111,7 @@ index.html            điểm vào duy nhất
 web/css/style.css     giao diện
 web/js/core/          util, i18n (bản dịch), physics, audio, input (phím/chạm/tay cầm), storage, camera, api
 web/js/engine/        flappy.js: engine dùng chung cho mọi màn (ống, vật phẩm, cơ chế, vẽ, bot)
-web/js/levels.js      cấu hình 12 màn
+web/js/levels.js      cấu hình 13 màn
 web/js/app.js         màn hình, vòng lặp 60Hz, HUD, giải đấu, ảnh kết quả, bảng online
 server/               index.js (tĩnh + API, Node thuần), store.js (Upstash REST hoặc bộ nhớ)
 tests/                node --test
