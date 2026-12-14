@@ -4,9 +4,10 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 
 ## Nguyên tắc
 - Bản chất sản phẩm là **Flappy + mặt người chơi**. Màn mới = biến thể Flappy (cấu hình/cơ chế trong `web/js/levels.js`), không thêm thể loại trò khác.
-- Script là classic `<script>` với namespace `window.DF` để chạy được cả từ `file://`; các file thuần logic (util, physics, engine, levels) có thêm `module.exports` để test trong Node.
+- Script là classic `<script>` với namespace `window.DF` để chạy được cả từ `file://`; các file thuần logic (util, physics, tournament, engine, levels) có thêm `module.exports` để test trong Node.
 - `DF.Flappy.update()` không được đụng DOM/canvas; mọi thứ vẽ nằm trong `draw()`. Test mô phỏng dựa vào điều này.
 - Ngôn ngữ giao diện: tiếng Việt (mặc định) và tiếng Anh. Câu tiếng Việt là khoá dịch: trong JS bọc `tr('câu')`, trong `index.html` gắn `data-i18n`, rồi thêm bản tiếng Anh vào `web/js/core/i18n.js`. Canvas chỉ dịch trong `draw()`. Không ghép câu từ nhiều mảnh, dùng `{tên}` để chèn. `tests/i18n.test.js` báo câu thiếu. Thông báo lỗi của server vẫn là tiếng Việt.
+- `web/js/core/tournament.js` là lõi giải đấu để repo khác (Cờ Chill) chép về dùng: không đưa Flappy, màn chơi, DOM hay chữ giao diện vào. Đổi cách dùng hàm hoặc dữ liệu thì tăng `VERSION`.
 - Giữ nút to (≥44px), có `focus-visible`, có phím tắt.
 - Sân chơi logic 400×600, scale bằng `transform` trên `#stage`; overlay HTML nằm trong `#stage` nên luôn khớp canvas.
 
