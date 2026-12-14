@@ -65,11 +65,11 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 | `mechanics.hazards {chance,kind}` | dơi/thiên thạch sinh cùng ống, `kind: 'bat' | 'rock'` |
 | `mechanics.wind {strength,period,duration}` | gió có cảnh báo 50 tick trước |
 | `mechanics.lightning {chance}` | mỗi tick có xác suất chớp, che ống khi flash > 0.55 |
-| `mechanics.flipEvery` | đảo trọng lực mỗi N ống |
-| `mechanics.icicles {chance}` | nhũ băng treo dưới ống trên, rơi khi có người cách ống < 80px |
-| `mechanics.fireballs {period,warn}` | cầu lửa phun từ đất tại x ngẫu nhiên, báo trước `warn` tick |
+| `mechanics.flipEvery` | đảo trọng lực mỗi N ống; báo "SẮP ĐẢO!" trước một ống, ống sau lúc đảo lùi thêm 40px |
+| `mechanics.icicles {chance}` | nhũ băng dưới ống trên, hai loại ngang nhau: mảnh rơi `ICE_LEAD` tick trước khi người bay đầu tới (bay cao), to không rơi tới khi mọi người đã qua (bay thấp) |
+| `mechanics.fireballs {chance}` | xác suất có miệng phun giữa ống này và ống kế; cầu lửa lên tới đỉnh (quanh độ cao khe vừa chui ra) đúng lúc người bay đầu tới, rồi rơi xuống |
 | `mechanics.mirror` | chỉ lật hình trong `draw()` (ống tới từ bên trái); `update()` giữ nguyên nên bot/test không đổi. Chữ (tên, popup, vật phẩm) được lật lại cho đọc được |
-| `mechanics.boss {every,w,extraGap,drift,lockX}` | ống thứ `every` là ống khổng lồ rộng `w`, khe rộng thêm `extraGap`; khi `x > lockX` khe trôi `drift` px/tick ra xa tâm người chơi còn sống, rồi đứng yên. Ống sau được lùi thêm `w − pipeW` để giữ khoảng trống |
+| `mechanics.boss {every,w,extraGap,drift,lockX,slide}` | ống thứ `every` là ống khổng lồ rộng `w`, khe rộng thêm `extraGap`; khi `x > lockX` khe trôi `drift` px/tick ra xa tâm người chơi còn sống, sau đó trượt `slide` px/tick một chiều, chạm biên thì quay lại. Ống sau được lùi thêm `w − pipeW` để giữ khoảng trống |
 | `items {chance,kinds}` | vật phẩm giữa hai ống: `shield` (đỡ 1 lần + 45 tick bất tử), `feather` (trọng lực ×0.55, nhảy ×0.78, 360 tick), `small` (size 0.65, 420 tick), `big` (đối thủ size 1.4, 300 tick) |
 | `theme` | `sky[2], pipe, pipeDark, ground, groundTop, backdrop (hills|sunset|city|cave|stars|storm|harbor), pipeStyle (pipe|rock|building)` |
 
@@ -112,6 +112,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v2.6.2: mọi nút cao ít nhất 44px; 🔊 và ⛶ giữ hình 38px, vùng bấm 44px để không chạm HUD 4 người. (14/12/2026)
 - v2.7: màn 13 Thành phố của Thanh: nền cầu tàu của Thanh's City (`drawHarbor()`), dùng lại cơ chế khe trượt và gió. (14/12/2026)
 - v2.7.1: tách lõi giải đấu ra `core/tournament.js`, có test; người bằng điểm trong giải được ghi đồng hạng. (14/12/2026)
+- v2.8: cân bằng theo lần chơi thật đầu tiên: nhũ băng và cầu lửa nguy hiểm thật mà luôn né được, Ống khổng lồ khó hơn, gió yếu đi khoảng 10%, Hỗn loạn báo trước khi đảo, xếp lại thứ tự màn (`id` giữ nguyên), màn Thành phố của Thanh đổi tên thành Thanh City. (14/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

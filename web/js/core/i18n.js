@@ -103,6 +103,7 @@
     '🍄 THU NHỎ': '🍄 SHRINK',
     '🎈 ĐỐI THỦ PHÌNH TO': '🎈 BIG RIVALS',
     '⬇ TRỌNG LỰC': '⬇ GRAVITY',
+    '⚠ SẮP ĐẢO!': '⚠ FLIP NEXT!',
     '⬆ ĐẢO NGƯỢC': '⬆ FLIPPED',
     '✔ QUA MÀN!': '✔ CLEARED!',
     'GIÓ': 'WIND',

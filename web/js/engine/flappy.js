@@ -13,6 +13,8 @@
   const W = 400, H = 600, GROUND_H = 56;
   const BIRD = 40;        // đường kính mặt
   const HIT_PAD = 7;      // hitbox nhỏ hơn hình vẽ cho dễ chịu
+  const ICE_LEAD = 28;    // nhũ băng mảnh rơi trước khi người chơi tới bấy nhiêu tick
+  const FIRE_G = 0.2;     // trọng lực của cầu lửa
   const JOIN_TICKS = 120; // sau cú nhảy đầu tiên, người chưa nhấn còn lơ lửng tối đa 2 giây (chưa có ống nào tới)
 
   const DEFAULTS = {
@@ -58,7 +60,6 @@
       this.hazards = [];      // thiên thạch / dơi: {x,y,r,vx,vy}
       this.items = [];        // vật phẩm trong khe: {x,y,kind}
       this.fireballs = [];    // cầu lửa núi lửa: {x,y,vy,warn}
-      this.fireTimer = 0;
       this.particles = [];
       this.shake = 0;
       this.flash = 0;         // chớp sét (0..1)
@@ -101,9 +102,14 @@
         passed: new Set(), phase: this.rand(0, Math.PI * 2),
         moving: !!M.movingPipes && !boss, hidden: false, boss
       };
+      if (boss) pipe.slide = (this.rng() < 0.5 ? -1 : 1) * M.boss.slide;
+      if (M.flipEvery && this.spawned % M.flipEvery === 0) this.nextSpawnX += 40;   // thêm một chút chỗ để quen chiều mới sau khi đảo
       if (boss) this.nextSpawnX += pipe.w - L.pipeW;   // giữ khoảng trống tới ống kế tiếp như bình thường
       if (boss) { this.popups.push({ text: '⚠ ỐNG KHỔNG LỒ!', x: W / 2, y: 140, life: 80 }); this.onEvent('boss', pipe); }
-      if (M.icicles && this.rng() < M.icicles.chance) pipe.icicle = { state: 'hang', y: gapY, len: 30, vy: 0 };
+      if (M.icicles && this.rng() < M.icicles.chance) {
+        const thick = this.rng() < 0.5;   // to: không rơi, phải bay thấp để chui · mảnh: rơi trước, phải bay cao
+        pipe.icicle = { state: 'hang', y: gapY, len: thick ? 46 : 36, vy: 0, thick };
+      }
       this.pipes.push(pipe);
       if (L.items && this.rng() < L.items.chance) {
         const kinds = L.items.kinds || ['shield', 'feather', 'small', 'big'];
@@ -111,6 +117,11 @@
           x: pipe.x + pipe.w + L.spawnDist / 2, y: this.rand(100, H - GROUND_H - 100),
           kind: kinds[Math.floor(this.rng() * kinds.length)], r: 15, bob: this.rand(0, 6)
         });
+      }
+      if (M.fireballs && this.rng() < M.fireballs.chance) {
+        // Miệng phun nằm giữa ống này và ống kế; đỉnh bay quanh độ cao khe vừa chui ra
+        const top = U().clamp(gapY + gap / 2 + this.rand(-90, 90), 90, H - GROUND_H - 90);
+        this.fireballs.push({ x: pipe.x + pipe.w + (L.spawnDist - pipe.w) / 2, y: H - GROUND_H, vy: 0, warn: 1, r: 16, top });
       }
       if (M.hazards) {
         // thiên thạch / dơi bay ngang qua khe với xác suất
@@ -175,6 +186,13 @@
       const next = this.pipes.find(pp => pp.x + pp.w > p.x - 4);
       let targetY = H / 2;
       if (next) targetY = next.gapY + next.gapH / 2;
+      const ic = next && next.icicle;
+      if (ic && ic.state !== 'gone') targetY = ic.thick ? next.gapY + next.gapH - 52 : next.gapY + 80;
+      const f = this.fireballs.find(b => b.x > p.x && b.x - p.x < 150 && (!next || b.x < next.x));
+      if (f && f.top != null) {
+        const over = f.top - 50, under = f.top + 110;   // bay trên hoặc dưới đỉnh cầu lửa, chọn phía gần khe kế tiếp hơn
+        if (targetY > over && targetY < under) targetY = over > 90 && (under > H - GROUND_H - 60 || targetY - over < under - targetY) ? over : under;
+      }
       const cy = p.y + p.h / 2;
       if (this.gravityDir === 1) { if (cy > targetY + 6 && p.vy > -1) return true; }
       else { if (cy < targetY - 6 && p.vy < 1) return true; }
@@ -271,7 +289,7 @@
           const amp = M.movingPipes.amp, freq = M.movingPipes.freq;
           pipe.gapY = U().clamp(pipe.baseY + Math.sin(this.tick * freq + pipe.phase) * amp, 30, H - GROUND_H - 30 - pipe.gapH);
         }
-        // Ống khổng lồ: khe chạy trốn người chơi khi còn ở xa, tới gần (x < lockX) thì đứng yên cho công bằng
+        // Ống khổng lồ: khe chạy trốn người chơi khi còn ở xa; tới gần (x < lockX) thì trượt chậm một chiều, chạm biên thì quay lại
         if (pipe.boss && pipe.x > M.boss.lockX) {
           const alive = this.players.filter(p => p.alive);
           if (alive.length) {
@@ -279,6 +297,10 @@
             const dir = pipe.gapY + pipe.gapH / 2 >= avgY ? 1 : -1;
             pipe.gapY = U().clamp(pipe.gapY + dir * M.boss.drift, 40, H - GROUND_H - 40 - pipe.gapH);
           }
+        } else if (pipe.boss && pipe.slide) {
+          const lo = 40, hi = H - GROUND_H - 40 - pipe.gapH;
+          if (pipe.gapY + pipe.slide < lo || pipe.gapY + pipe.slide > hi) pipe.slide = -pipe.slide;
+          pipe.gapY += pipe.slide;
         }
         this.players.forEach(p => {
           if (!p.alive) return;
@@ -287,6 +309,7 @@
           else if (!pipe.passed.has(p.slot) && P().passedPipe(box, pipe)) {
             pipe.passed.add(p.slot);
             p.score++;
+            if (M.flipEvery && p.score > this.maxScore && p.score % M.flipEvery === M.flipEvery - 1) this.popups.push({ text: '⚠ SẮP ĐẢO!', x: W / 2, y: 120, life: 70 });
             this.maxScore = Math.max(this.maxScore, p.score);
             this.onEvent('score', p);
             if (!this.cleared && p.score >= L.goal) { this.cleared = true; this.onEvent('clear', p); this.popups.push({ text: '✔ QUA MÀN!', x: W / 2, y: 160, life: 90 }); }
@@ -295,13 +318,16 @@
         if (pipe.x + pipe.w < -10) this.pipes.splice(i, 1);
       }
 
-      // Nhũ băng: treo dưới ống trên, rơi khi có người tới gần
+      // Nhũ băng mảnh rơi ICE_LEAD tick trước khi người bay đầu tới nơi: lúc chui qua nó đang ở nửa dưới khe.
+      // Nhũ băng to chỉ rơi khi mọi người đã qua.
       this.pipes.forEach(pipe => {
         const ic = pipe.icicle; if (!ic) return;
         const icx = pipe.x + pipe.w / 2;
         if (ic.state === 'hang') {
           ic.y = pipe.gapY;
-          if (this.players.some(p => p.alive && p.x + p.w > pipe.x - 80 && p.x < icx)) { ic.state = 'fall'; this.onEvent('icicle', pipe); }
+          const xs = this.players.filter(p => p.alive).map(p => p.x + p.w / 2);
+          const go = ic.thick ? xs.every(x => x > icx + 40) : xs.some(x => icx - 19 - x < spd * ICE_LEAD);
+          if (xs.length && go) { ic.state = 'fall'; this.onEvent('icicle', pipe); }
         } else if (ic.state === 'fall') {
           ic.vy += 0.35; ic.y += ic.vy;
           if (ic.y > H - GROUND_H) ic.state = 'gone';
@@ -312,19 +338,21 @@
         }
       });
 
-      // Cầu lửa từ mặt đất (núi lửa): báo trước rồi phóng lên
+      // Cầu lửa từ miệng phun trên mặt đất: phun đúng lúc để lên tới đỉnh khi người bay đầu tới nơi, rồi rơi xuống
       if (M.fireballs) {
-        if (this.fireTimer <= 0) {
-          this.fireTimer = M.fireballs.period + Math.floor(this.rand(0, 60));
-          this.fireballs.push({ x: this.rand(60, W - 60), y: H - GROUND_H, vy: 0, warn: M.fireballs.warn, r: 16 });
-        }
-        this.fireTimer--;
+        const lead = Math.max(...this.players.filter(p => p.alive).map(p => p.x + p.w / 2), 0);
         for (let i = this.fireballs.length - 1; i >= 0; i--) {
           const f = this.fireballs[i];
-          if (f.warn > 0) { f.warn--; if (f.warn === 0) { f.vy = -7.5; this.onEvent('fire'); } continue; }
-          f.y += f.vy; f.vy += 0.06;
+          f.x -= spd;
+          if (f.warn > 0) {
+            const v = Math.sqrt(2 * FIRE_G * (H - GROUND_H - f.top));
+            if (lead && (f.x - lead) / spd <= v / FIRE_G) { f.warn = 0; f.vy = -v; this.onEvent('fire'); }
+            if (f.x < -30) this.fireballs.splice(i, 1);
+            continue;
+          }
+          f.y += f.vy; f.vy += FIRE_G;
           this.players.forEach(p => { if (p.alive && P().circleCircle({ cx: f.x, cy: f.y, r: f.r }, this.circleOf(p))) this.kill(p, 'fire'); });
-          if (f.y < -40 || f.vy > 0) this.fireballs.splice(i, 1);
+          if (f.y > H - GROUND_H + 20 || f.x < -30) this.fireballs.splice(i, 1);
         }
       }
 
@@ -648,9 +676,10 @@
     drawIcicle(ctx, pipe) {
       const ic = pipe.icicle, x = pipe.x + pipe.w / 2;
       ctx.save();
-      ctx.fillStyle = '#dff6ff'; ctx.strokeStyle = '#7cc4e8'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x - 8, ic.y); ctx.lineTo(x + 8, ic.y); ctx.lineTo(x, ic.y + ic.len); ctx.closePath(); ctx.fill(); ctx.stroke();
-      if (ic.state === 'hang' && this.players.some(p => p.alive && p.x + p.w > pipe.x - 140)) {
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f6b9c'; ctx.lineWidth = 2.5;
+      const hw = ic.thick ? 14 : 8; if (ic.thick) ctx.fillStyle = '#4aa3d8';
+      ctx.beginPath(); ctx.moveTo(x - hw, ic.y); ctx.lineTo(x + hw, ic.y); ctx.lineTo(x, ic.y + ic.len); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (ic.state === 'hang' && !ic.thick && this.players.some(p => p.alive && p.x + p.w > pipe.x - 140)) {
         ctx.globalAlpha = Math.sin(this.tick * 0.4) > 0 ? 1 : 0.3; ctx.fillStyle = '#ffd166';
         ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', x, ic.y + ic.len + 16);
       }
