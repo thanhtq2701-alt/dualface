@@ -11,6 +11,7 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 - Cảnh nền (`drawBackdrop`) chỉ thêm chi tiết nhỏ, mờ, chậm, không giống vật cản của màn: không được làm người chơi phân tâm.
 - Giữ nút to (≥44px), có `focus-visible`, có phím tắt.
 - Sân chơi logic 400×600, scale bằng `transform` trên `#stage`; overlay HTML nằm trong `#stage` nên luôn khớp canvas.
+- `CHANGELOG.md` là nguồn cho bản tin tuần của Thanh's City: PR nào đổi thứ người chơi thấy được thì thêm một dòng tiếng Việt, viết cho người chơi, gọn để chép sang bản tin, kèm số PR. Nhóm theo ngày lên `main`, mới nhất ở trên. Chỉ ghi điều đã merge, không phóng đại, không ghi số người dùng hay hiệu quả chưa đo. Lịch sử kỹ thuật vẫn ở "Đã làm" của `docs/PROJECT.md`.
 
 ## Lệnh
 - `npm start` → server Node (tĩnh + API, `server/index.js`) cổng 8080; `npm run static` → chỉ tĩnh. `npm test` → `node --test "tests/*.test.js"`.
