@@ -20,7 +20,7 @@ index.html
 | `core/i18n.js` | bảng dịch tiếng Anh, `DF.i18n.t()`, đổi ngôn ngữ, tên mặc định theo ngôn ngữ – có test |
 | `core/physics.js` | va chạm AABB/tròn, `hitsPipe`, `fall`, `ramp` – thuần, có test |
 | `core/tournament.js` | lõi giải đấu: điểm, bảng điểm, tiến trình vòng, vô địch – thuần, có test, repo khác chép về dùng được |
-| `core/audio.js` | SFX tổng hợp WebAudio, mỗi người một cao độ nhảy |
+| `core/audio.js` | tiếng động và nhạc nền tổng hợp bằng WebAudio: mỗi màn một kiểu (`STYLES`), giai điệu sinh từ seed, `notes()` thuần có test, `render()` thu ra file để nghe thử |
 | `core/input.js` | 4 slot phím (đổi được, lưu trong cài đặt `keys`), cạnh nhấn theo tick, vùng chạm chia cột |
 | `core/storage.js` | localStorage: hồ sơ (tên/emoji/ảnh), kỷ lục theo màn, màn mở khoá, cài đặt, lịch sử 100 vòng |
 | `core/camera.js` | mở webcam, cắt vùng giữa thành ảnh vuông 128px lật gương |
@@ -32,6 +32,11 @@ Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ b
 
 ### Màn hình rộng
 Sân chơi luôn là 400×600 để ai cũng thấy như nhau (công bằng trên bảng xếp hạng). Phần trống hai bên là canvas `#ambient` phủ cả cửa sổ: mỗi khung hình `drawAmbient()` (app.js) gọi `drawScenery(ctx, w)` của màn đang hiện để vẽ trời, cảnh xa và mặt đất rộng `w`, ở nửa độ phân giải, phủ một lớp tối. `drawBackdrop()`, `drawHarbor()` và `drawGround()` nhận thêm bề ngang `w`, thêm mây và toà nhà cho đủ thay vì kéo giãn; với `w = 400` hình vẽ giống hệt trước. Bật "giảm chuyển động" thì cảnh nền chỉ vẽ lại mỗi giây một lần.
+
+### Nhạc và âm thanh
+- Không có file âm thanh: tiếng động và nhạc đều tạo bằng WebAudio. Mỗi kiểu nhạc là nhịp, giọng, thang âm và vòng hợp âm; giai điệu sinh từ seed nên lần nào nghe cũng giống nhau, vòng 16 ô nhịp, nửa sau khác nửa trước.
+- `syncMusic()` (app.js) chọn nhạc theo màn hình: menu một kiểu; từ màn Sẵn sàng tới Kết quả là nhạc của màn; tạm dừng nhỏ lại; ẩn tab thì âm thanh ngủ.
+- Nút 🎵 / 🔊 / 🔇 xoay vòng: nhạc và tiếng động → chỉ tiếng động → tắt hết. Nhạc nhỏ hơn tiếng nhảy một chút.
 
 ### Vòng lặp
 `requestAnimationFrame` + accumulator 1000/60 ms, tối đa 5 bước/khung. Tốc độ game không phụ thuộc tần số quét màn hình (bản v1 bị nhanh gấp đôi trên màn 120Hz).
@@ -59,6 +64,7 @@ Sân chơi luôn là 400×600 để ai cũng thấy như nhau (công bằng trê
 
 | Trường | Ý nghĩa |
 |---|---|
+| `music` | kiểu nhạc nền trong `DF.audio.music.STYLES` |
 | `name, tagline, tips, en` | chữ tiếng Việt, và bản tiếng Anh trong `en: {name, tagline, tips}` |
 | `gravity, jump, maxVy` | vật lý chim |
 | `speed, speedRamp, maxSpeed` | tốc độ cuộn = min(max, speed + ramp × điểm cao nhất) |
@@ -118,6 +124,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v2.7.1: tách lõi giải đấu ra `core/tournament.js`, có test; người bằng điểm trong giải được ghi đồng hạng. (14/12/2026)
 - v2.8: cân bằng theo lần chơi thật đầu tiên: nhũ băng và cầu lửa nguy hiểm thật mà luôn né được, Ống khổng lồ khó hơn, gió yếu đi khoảng 10%, Hỗn loạn báo trước khi đảo, xếp lại thứ tự màn (`id` giữ nguyên), màn Thành phố của Thanh đổi tên thành Thanh City. (14/12/2026)
 - v2.9: màn hình rộng có cảnh của màn tràn ra hai bên khung chơi; đếm 3-2-1 nhanh hơn (khoảng 2 giây thay vì 3,1). (15/12/2026)
+- v3.0: nhạc riêng từng màn (tạo bằng code), nút âm thanh ba chế độ, cảnh nền thêm chi tiết nhỏ chuyển động chậm. (15/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

@@ -8,6 +8,7 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 - `DF.Flappy.update()` không được đụng DOM/canvas; mọi thứ vẽ nằm trong `draw()`. Test mô phỏng dựa vào điều này.
 - Ngôn ngữ giao diện: tiếng Việt (mặc định) và tiếng Anh. Câu tiếng Việt là khoá dịch: trong JS bọc `tr('câu')`, trong `index.html` gắn `data-i18n`, rồi thêm bản tiếng Anh vào `web/js/core/i18n.js`. Canvas chỉ dịch trong `draw()`. Không ghép câu từ nhiều mảnh, dùng `{tên}` để chèn. `tests/i18n.test.js` báo câu thiếu. Thông báo lỗi của server vẫn là tiếng Việt.
 - `web/js/core/tournament.js` là lõi giải đấu để repo khác (Cờ Chill) chép về dùng: không đưa Flappy, màn chơi, DOM hay chữ giao diện vào. Đổi cách dùng hàm hoặc dữ liệu thì tăng `VERSION`.
+- Cảnh nền (`drawBackdrop`) chỉ thêm chi tiết nhỏ, mờ, chậm, không giống vật cản của màn: không được làm người chơi phân tâm.
 - Giữ nút to (≥44px), có `focus-visible`, có phím tắt.
 - Sân chơi logic 400×600, scale bằng `transform` trên `#stage`; overlay HTML nằm trong `#stage` nên luôn khớp canvas.
 
@@ -18,11 +19,11 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 - Ảnh README ở `docs/images/`, lấy từ `var/shots/*-stage.png` sau `npm run shot`.
 - `npm run shot` (sau `npm start`): chụp & kiểm tra lỗi console qua DevTools Protocol; tham số URL gỡ lỗi: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats`; thêm `&lang=en` để xem bản tiếng Anh (lựa chọn được nhớ, `&lang=vi` để về tiếng Việt).
 - BXH online: giữ nguyên khoá `df:v2:scores:*` và `df:v2:meta:*` vì đã có dữ liệu thật trên Upstash. Đổi cấu trúc khoá thì phải viết bước chuyển dữ liệu.
-- Thống kê ẩn danh theo màn: hash `df:v2:stats:<level>` (`plays`, `r:<reason>`, `p:<ống>`), vòng có bot không gửi. Lịch sử trận chỉ ở localStorage `dualface.match-history` (100 vòng). Ngôn ngữ là trường `lang` trong `dualface.settings`. Thêm lý do chết mới thì cập nhật `DEATH_REASONS` trong `server/index.js`.
+- Thống kê ẩn danh theo màn: hash `df:v2:stats:<level>` (`plays`, `r:<reason>`, `p:<ống>`), vòng có bot không gửi. Lịch sử trận chỉ ở localStorage `dualface.match-history` (100 vòng). Ngôn ngữ là trường `lang` trong `dualface.settings`, bật nhạc là `music` (tắt hết tiếng là `sound: false`). Thêm lý do chết mới thì cập nhật `DEATH_REASONS` trong `server/index.js`.
 - Thêm khoá Redis/localStorage hay quy ước mới thì ghi vào file này (Claude và Copilot cùng đọc).
 - Vật phẩm/cơ chế mới: thêm cờ trong `mechanics`/`items` của level, xử lý trong `Flappy.update()` + `draw()`, và thêm test trong `tests/items.test.js`.
 
 ## Khi thêm màn
-1. Thêm object vào `DF.LEVELS` với `id`, `order` liên tục, `theme` đủ `sky/pipe/pipeDark/ground/groundTop/backdrop`, và `en: {name, tagline, tips}`.
+1. Thêm object vào `DF.LEVELS` với `id`, `order` liên tục, `theme` đủ `sky/pipe/pipeDark/ground/groundTop/backdrop`, `en: {name, tagline, tips}` và `music` (một kiểu trong `DF.audio.music.STYLES`, dùng lại kiểu có sẵn cũng được).
 2. Cơ chế mới → thêm cờ trong `mechanics` và xử lý trong `Flappy.update()`/`draw()`.
 3. Chạy `npm test` (có test duyệt mọi màn với bot).

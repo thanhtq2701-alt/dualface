@@ -524,6 +524,7 @@
           const y = 70 + (i % 2) * 50;
           this.cloud(ctx, x, y, 1 + (i % 3) * 0.25);
         }
+        this.drawBirds(ctx, w, kind === 'sunset' ? 'rgba(60,30,40,0.35)' : 'rgba(40,55,70,0.3)');
         ctx.fillStyle = kind === 'sunset' ? '#b86b4b' : '#5fae5a';
         ctx.beginPath(); ctx.moveTo(0, H - GROUND_H);
         for (let x = 0; x <= w; x += 20) ctx.lineTo(x, H - GROUND_H - 40 - Math.sin((x + off * 0.3) / 60) * 25);
@@ -541,13 +542,22 @@
             const x = ((i * 85 - off * par) % (w + 120) + w + 120) % (w + 120) - 60;
             ctx.fillRect(x, H - GROUND_H - bh, bw, bh);
             ctx.fillStyle = 'rgba(255,230,120,0.5)';
-            for (let wy = 0; wy < bh - 10; wy += 18) for (let wx = 6; wx < bw - 8; wx += 14) if ((i + wx + wy) % 5 < 2) ctx.fillRect(x + wx, H - GROUND_H - bh + 8 + wy, 6, 8);
+            for (let wy = 0; wy < bh - 10; wy += 18) for (let wx = 6; wx < bw - 8; wx += 14) if ((i + wx + wy + Math.floor((this.tick + i * 97 + wx * 13 + wy * 7) / 420)) % 5 < 2) ctx.fillRect(x + wx, H - GROUND_H - bh + 8 + wy, 6, 8);
+            if (i % 3 === 0) { ctx.fillStyle = `rgba(255,80,80,${0.25 + 0.25 * Math.sin(this.tick * 0.05 + i)})`; ctx.fillRect(x + bw / 2 - 1, H - GROUND_H - bh - 3, 3, 3); ctx.fillStyle = 'rgba(255,230,120,0.5)'; }
             ctx.fillStyle = layer === 0 ? '#1f2545' : '#141830';
           }
         }
       } else if (kind === 'harbor') {
         this.drawHarbor(ctx, off, w);
       } else if (kind === 'cave') {
+        // Ánh sáng đất đá dâng lên rồi dịu xuống rất chậm ở chân trời; vài đốm lấp lánh trên trần (màn có cầu lửa thì bỏ, khỏi nhầm)
+        const T = this.level.theme, glow = ctx.createLinearGradient(0, H - GROUND_H - 140, 0, H - GROUND_H);
+        glow.addColorStop(0, 'rgba(0,0,0,0)'); glow.addColorStop(1, T.groundTop);
+        ctx.globalAlpha = 0.1 + 0.05 * Math.sin(this.tick * 0.012); ctx.fillStyle = glow; ctx.fillRect(0, H - GROUND_H - 140, w, 140); ctx.globalAlpha = 1;
+        if (!this.level.mechanics.fireballs) for (let i = 0; i < many(7, 80); i++) {
+          const x = ((i * 113 - off * 0.3) % (w + 80) + w + 80) % (w + 80) - 40, y = 18 + (i * 29) % 40;
+          ctx.fillStyle = `rgba(170,220,255,${0.12 + 0.12 * Math.sin(this.tick * 0.04 + i * 2.1)})`; ctx.fillRect(x, y, 2, 2);
+        }
         ctx.fillStyle = 'rgba(0,0,0,0.25)';
         for (let i = 0; i < many(12, 80); i++) {
           const x = ((i * 70 - off * 0.3) % (w + 80) + w + 80) % (w + 80) - 40;
@@ -558,7 +568,7 @@
         for (let i = 0; i < many(60, 0); i++) {
           const x = ((i * 97 - off * (0.05 + (i % 3) * 0.05)) % w + w) % w;
           const y = (i * 61) % (H - GROUND_H);
-          ctx.globalAlpha = 0.4 + ((i * 13) % 6) / 10;
+          ctx.globalAlpha = (0.4 + ((i * 13) % 6) / 10) * (0.75 + 0.25 * Math.sin(this.tick * 0.05 + i * 1.7));   // lấp lánh nhẹ
           ctx.fillRect(x, y, 2, 2);
         }
         ctx.globalAlpha = 1;
@@ -570,6 +580,8 @@
           const x = ((i * 120 - off * 0.4) % (w + 200) + w + 200) % (w + 200) - 100;
           this.cloud(ctx, x, 50 + (i % 2) * 40, 1.6);
         }
+        ctx.fillStyle = 'rgba(200,210,230,0.07)';   // sương trôi sát mặt đất
+        for (let i = 0; i < many(3, 300); i++) { const x = ((i * 260 - off * 0.25 - this.tick * 0.2) % (w + 300) + w + 300) % (w + 300) - 150; ctx.beginPath(); ctx.ellipse(x, H - GROUND_H - 18, 150, 26, 0, 0, Math.PI * 2); ctx.fill(); }
         ctx.strokeStyle = 'rgba(200,200,255,0.25)'; ctx.lineWidth = 1;
         for (let i = 0; i < many(40, 0); i++) {
           const x = ((i * 53 - off * 1.2) % w + w) % w, y = (i * 71 + this.tick * 6) % H;
@@ -593,9 +605,16 @@
         ctx.fillRect(x, y, bw, bh);
         if (i % 3 === 0) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + bw / 2, y - 22); ctx.lineTo(x + bw, y); ctx.closePath(); ctx.fill(); }
         else if (i % 3 === 1) ctx.fillRect(x + bw / 2 - 2, y - 20, 4, 20);
-        for (let k = 0; k < 10; k++) { ctx.fillStyle = (k * 7 + i) % 4 ? 'rgba(255,236,190,0.5)' : 'rgba(255,255,255,0.14)'; ctx.fillRect(x + bw / 2 - 13 + (k % 2) * 16, y + 10 + (k >> 1) * 15, 9, 9); }
+        for (let k = 0; k < 10; k++) { ctx.fillStyle = (k * 7 + i + Math.floor((this.tick + i * 131 + k * 53) / 480)) % 4 ? 'rgba(255,236,190,0.5)' : 'rgba(255,255,255,0.14)'; ctx.fillRect(x + bw / 2 - 13 + (k % 2) * 16, y + 10 + (k >> 1) * 15, 9, 9); }
       }
       ctx.fillStyle = '#3f6fa8'; ctx.fillRect(0, sea, w, 46);
+      // Thuyền nhỏ trôi trên biển, lắc nhẹ
+      for (let i = 0; i < Math.ceil(2 * (w + 200) / (W + 200)); i++) {
+        const bx = wrap(i * 300 + 80 - off * 0.3 - this.tick * 0.15, w + 200) - 100, by = sea + 22 + Math.sin(this.tick * 0.05 + i) * 1.5;
+        ctx.fillStyle = 'rgba(60,40,60,0.55)'; ctx.beginPath(); ctx.moveTo(bx - 16, by); ctx.lineTo(bx + 16, by); ctx.lineTo(bx + 11, by + 7); ctx.lineTo(bx - 11, by + 7); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,245,230,0.6)'; ctx.beginPath(); ctx.moveTo(bx, by - 1); ctx.lineTo(bx, by - 20); ctx.lineTo(bx + 11, by - 3); ctx.closePath(); ctx.fill();
+      }
+      this.drawBirds(ctx, w, 'rgba(60,40,70,0.3)');
       ctx.strokeStyle = 'rgba(255,220,180,0.55)'; ctx.lineWidth = 2;
       for (let i = 0; i < Math.ceil(12 * (w + 40) / (W + 40)); i++) { const x = wrap(i * 41 - off * 0.45, w + 40) - 20, y = sea + 9 + (i * 13) % 28; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 14, y); ctx.stroke(); }
       // Cầu tàu vui chơi trôi ngang, cứ một đoạn lại gặp vòng đu quay
@@ -610,6 +629,17 @@
         ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(x, y); ctx.stroke();
         ctx.fillStyle = ['#ef476f', '#ffd166', '#06d6a0', '#4cc9f0'][i % 4]; ctx.fillRect(x - 7, y, 14, 11);
       }
+    }
+
+    /** Chim xa: nhỏ, mờ, bay chậm ở phần trời cao, chỉ để cảnh có sức sống (màn có dơi không dùng). */
+    drawBirds(ctx, w, color) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      for (let i = 0; i < Math.ceil(3 * (w + 120) / (W + 120)); i++) {
+        const x = (((i * 170 - this.distance * 0.08 - this.tick * (0.12 + (i % 3) * 0.03)) % (w + 120)) + w + 120) % (w + 120) - 60;
+        const y = 40 + (i * 37) % 70 + Math.sin(this.tick * 0.02 + i) * 6, flap = 2.5 + 2 * Math.sin(this.tick * 0.15 + i * 2);
+        ctx.beginPath(); ctx.moveTo(x - 5, y - flap); ctx.lineTo(x, y); ctx.lineTo(x + 5, y - flap); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     cloud(ctx, x, y, s) {

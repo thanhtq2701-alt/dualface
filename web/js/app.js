@@ -88,6 +88,7 @@
       const first = card && card.querySelector('[data-autofocus]');
       if (first) setTimeout(() => { first.focus({ preventScroll: true }); const ov = $('#screen-' + name); if (ov) ov.scrollTop = 0; }, 30);
     }
+    syncMusic();
     if (name === 'camera') return;
     if (DF.camera.active) DF.camera.stop();
   }
@@ -102,6 +103,7 @@
     b.lang = DF.i18n.other;
     b.textContent = DF.i18n.other === 'en' ? 'English' : 'Tiếng Việt';
     renderOnlineBadge();
+    renderSoundButton();
   }
   function switchLang() {
     applyLang(DF.i18n.other); saveSettings(); renderHome();
@@ -116,6 +118,28 @@
     const b = $('#online-badge');
     b.textContent = tr('🌍 Online · tạm');
     b.title = tr('Bảng xếp hạng chung đang ở chế độ tạm: sẽ xoá khi máy chủ khởi động lại. Chỉ gửi tên, biểu tượng và số ống.');
+  }
+
+  /* ---- Âm thanh: nút 🔊 xoay vòng nhạc + tiếng động → chỉ tiếng động → tắt ---- */
+  function soundMode() { return !state.settings.sound ? 'off' : state.settings.music !== false ? 'all' : 'sfx'; }
+  function renderSoundButton() {
+    const m = soundMode(), b = $('#btn-sound');
+    const label = m === 'all' ? tr('Nhạc và tiếng động đang bật. Bấm để chỉ giữ tiếng động.')
+      : m === 'sfx' ? tr('Chỉ có tiếng động, không có nhạc. Bấm để tắt hết.') : tr('Đang tắt tiếng. Bấm để bật nhạc và tiếng động.');
+    b.textContent = { all: '🎵', sfx: '🔊', off: '🔇' }[m];
+    b.title = label; b.setAttribute('aria-label', label);
+  }
+  function cycleSound() {
+    const next = { all: 'sfx', sfx: 'off', off: 'all' }[soundMode()];
+    state.settings.sound = next !== 'off'; state.settings.music = next === 'all';
+    DF.audio.setMuted(!state.settings.sound); DF.audio.music.setEnabled(state.settings.music);
+    saveSettings(); renderSoundButton(); DF.audio.unlock();
+  }
+  /** Nhạc theo màn hình: menu một kiểu; từ lúc chọn màn tới kết quả là nhạc của màn đó; tạm dừng thì nhỏ lại. */
+  function syncMusic() {
+    const s = state.screen, inLevel = state.level && ['ready', 'playing', 'pause', 'results'].includes(s);
+    DF.audio.music.play(inLevel ? state.level.music : 'menu');
+    DF.audio.music.setLevel(s === 'pause' ? 0.3 : s === 'results' ? 0.6 : 1);
   }
 
   function avatarHtml(p, cls = 'ava') {
@@ -153,7 +177,7 @@
       box.appendChild(card);
     });
     $('#opt-unlock').checked = !!state.settings.unlockAll;
-    $('#btn-sound').textContent = DF.audio.muted ? '🔇' : '🔊';
+    renderSoundButton();
     renderSide();
   }
 
@@ -817,7 +841,7 @@
     $('#btn-board-back').addEventListener('click', () => { const back = state.boardSel.back; if (back === 'home') renderHome(); show(back); });
     $('#btn-help-close').addEventListener('click', () => show('home'));
     $('#opt-unlock').addEventListener('change', e => { state.settings.unlockAll = e.target.checked; saveSettings(); });
-    $('#btn-sound').addEventListener('click', () => { const m = DF.audio.toggle(); state.settings.sound = !m; saveSettings(); $('#btn-sound').textContent = m ? '🔇' : '🔊'; });
+    $('#btn-sound').addEventListener('click', () => { cycleSound(); DF.audio.sfx.click(); });
     $('#btn-full').addEventListener('click', () => {
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
     });
@@ -854,7 +878,7 @@
       if (state.screen === 'results' && e.code === 'Enter') { e.preventDefault(); if (state.tournament) tournamentNext(); else startRound(false); }
     });
     root.addEventListener('blur', () => { if (state.screen === 'playing') pause(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && state.screen === 'playing') pause(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && state.screen === 'playing') pause(); DF.audio.setAsleep(document.hidden); });
     root.addEventListener('resize', resize);
   }
 
@@ -863,6 +887,7 @@
     applyLang(q.get('lang') || state.settings.lang);
     if (q.get('lang')) saveSettings();
     DF.audio.setMuted(!state.settings.sound);
+    DF.audio.music.setEnabled(state.settings.music !== false);
     DF.api.health().then(h => {
       const b = $('#online-badge');
       b.classList.toggle('hidden', !h);
