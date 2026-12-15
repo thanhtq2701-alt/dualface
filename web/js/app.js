@@ -328,14 +328,15 @@
     countdown(3, () => { /* game tự chờ cú nhảy đầu tiên */ });
   }
 
+  const COUNT_MS = 550;   // mỗi nhịp 3-2-1 (cả đoạn khoảng 2 giây)
   function countdown(n, done) {
     const cd = $('#countdown');
     clearTimeout(state.countdownTimer);
     state.counting = true;
     const step = k => {
-      if (k === 0) { state.counting = false; cd.innerHTML = `<span>${tr('BAY!')}</span>`; DF.audio.sfx.go(); state.countdownTimer = setTimeout(() => { cd.innerHTML = ''; done(); }, 700); return; }
+      if (k === 0) { state.counting = false; cd.innerHTML = `<span>${tr('BAY!')}</span>`; DF.audio.sfx.go(); state.countdownTimer = setTimeout(() => { cd.innerHTML = ''; done(); }, COUNT_MS - 100); return; }
       cd.innerHTML = `<span>${k}</span>`; DF.audio.sfx.tick();
-      state.countdownTimer = setTimeout(() => step(k - 1), 800);
+      state.countdownTimer = setTimeout(() => step(k - 1), COUNT_MS);
     };
     step(n);
   }
@@ -747,6 +748,22 @@
     clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  /* Màn hình rộng: cảnh của màn đang hiện tràn ra hai bên khung chơi, mờ và tối hơn.
+   * Ống và vật cản chỉ nằm trong khung 400×600 nên không ai được lợi. Vẽ ở nửa độ phân giải cho nhẹ. */
+  const amb = $('#ambient'), actx = amb.getContext('2d');
+  const calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)');
+  let ambTick = 0;
+  function drawAmbient(g) {
+    if (calm && calm.matches && ambTick++ % 60) return;   // giảm chuyển động: gần như đứng yên
+    const w = Math.ceil(root.innerWidth / 2), h = Math.ceil(root.innerHeight / 2);
+    if (amb.width !== w || amb.height !== h) { amb.width = w; amb.height = h; }
+    const r = stage.getBoundingClientRect(), k = r.height / 600 / 2;
+    actx.setTransform(k, 0, 0, k, 0, r.top / 2);
+    g.drawScenery(actx, w / k);
+    actx.setTransform(1, 0, 0, 1, 0, 0);
+    actx.fillStyle = 'rgba(8, 10, 26, 0.45)'; actx.fillRect(0, 0, w, h);
+  }
+
   /* ------------------------------------------------------------------ */
   /* Vòng lặp                                                            */
   /* ------------------------------------------------------------------ */
@@ -775,7 +792,7 @@
       acc -= STEP; steps++;
     }
     const g = (state.screen === 'playing' || state.screen === 'pause' || state.screen === 'results') && state.game ? state.game : state.demo;
-    if (g) g.draw(ctx, now);
+    if (g) { g.draw(ctx, now); drawAmbient(g); }
     requestAnimationFrame(frame);
   }
 

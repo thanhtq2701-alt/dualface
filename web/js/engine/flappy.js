@@ -498,31 +498,47 @@
       ctx.restore();
     }
 
-    drawBackdrop(ctx, kind) {
+    /** Cảnh xa phủ bề ngang `w` (mặc định bằng sân chơi). Rộng hơn thì thêm mây, toà nhà... cho đủ, không kéo giãn. */
+    /** Chỉ cảnh nền (trời, cảnh xa, mặt đất) của màn, rộng `w`, cao như sân chơi và tràn thêm trên dưới. Dùng để lấp hai bên khung chơi trên màn hình rộng. */
+    drawScenery(ctx, w) {
+      const T = this.level.theme;
+      ctx.save();
+      if (this.level.mechanics.mirror) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, T.sky[0]); sky.addColorStop(1, T.sky[1]);
+      ctx.fillStyle = sky; ctx.fillRect(0, -H, w, 3 * H);
+      this.drawBackdrop(ctx, T.backdrop, w);
+      this.drawGround(ctx, T, w);
+      ctx.fillStyle = T.ground; ctx.fillRect(0, H, w, H);
+      ctx.restore();
+    }
+
+    drawBackdrop(ctx, kind, w = W) {
       const off = this.distance;
+      const many = (n, pad) => Math.ceil(n * (w + pad) / (W + pad));
       ctx.save();
       if (kind === 'hills' || kind === 'sunset') {
         ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        for (let i = 0; i < 4; i++) {
-          const x = ((i * 140 - off * 0.15) % (W + 160) + W + 160) % (W + 160) - 80;
+        for (let i = 0; i < many(4, 160); i++) {
+          const x = ((i * 140 - off * 0.15) % (w + 160) + w + 160) % (w + 160) - 80;
           const y = 70 + (i % 2) * 50;
           this.cloud(ctx, x, y, 1 + (i % 3) * 0.25);
         }
         ctx.fillStyle = kind === 'sunset' ? '#b86b4b' : '#5fae5a';
         ctx.beginPath(); ctx.moveTo(0, H - GROUND_H);
-        for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H - GROUND_H - 40 - Math.sin((x + off * 0.3) / 60) * 25);
-        ctx.lineTo(W, H - GROUND_H); ctx.closePath(); ctx.fill();
+        for (let x = 0; x <= w; x += 20) ctx.lineTo(x, H - GROUND_H - 40 - Math.sin((x + off * 0.3) / 60) * 25);
+        ctx.lineTo(w, H - GROUND_H); ctx.closePath(); ctx.fill();
         ctx.fillStyle = kind === 'sunset' ? '#8f4a3d' : '#3d8a46';
         ctx.beginPath(); ctx.moveTo(0, H - GROUND_H);
-        for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H - GROUND_H - 20 - Math.sin((x + off * 0.6) / 40 + 2) * 15);
-        ctx.lineTo(W, H - GROUND_H); ctx.closePath(); ctx.fill();
+        for (let x = 0; x <= w; x += 20) ctx.lineTo(x, H - GROUND_H - 20 - Math.sin((x + off * 0.6) / 40 + 2) * 15);
+        ctx.lineTo(w, H - GROUND_H); ctx.closePath(); ctx.fill();
       } else if (kind === 'city') {
         for (let layer = 0; layer < 2; layer++) {
           const par = 0.2 + layer * 0.25;
           ctx.fillStyle = layer === 0 ? '#1f2545' : '#141830';
-          for (let i = 0; i < 10; i++) {
+          for (let i = 0; i < many(10, 120); i++) {
             const bw = 50 + (i * 37) % 40, bh = 80 + (i * 53) % 160 + layer * 40;
-            const x = ((i * 85 - off * par) % (W + 120) + W + 120) % (W + 120) - 60;
+            const x = ((i * 85 - off * par) % (w + 120) + w + 120) % (w + 120) - 60;
             ctx.fillRect(x, H - GROUND_H - bh, bw, bh);
             ctx.fillStyle = 'rgba(255,230,120,0.5)';
             for (let wy = 0; wy < bh - 10; wy += 18) for (let wx = 6; wx < bw - 8; wx += 14) if ((i + wx + wy) % 5 < 2) ctx.fillRect(x + wx, H - GROUND_H - bh + 8 + wy, 6, 8);
@@ -530,33 +546,33 @@
           }
         }
       } else if (kind === 'harbor') {
-        this.drawHarbor(ctx, off);
+        this.drawHarbor(ctx, off, w);
       } else if (kind === 'cave') {
         ctx.fillStyle = 'rgba(0,0,0,0.25)';
-        for (let i = 0; i < 12; i++) {
-          const x = ((i * 70 - off * 0.3) % (W + 80) + W + 80) % (W + 80) - 40;
+        for (let i = 0; i < many(12, 80); i++) {
+          const x = ((i * 70 - off * 0.3) % (w + 80) + w + 80) % (w + 80) - 40;
           ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 18, 0); ctx.lineTo(x + 9, 40 + (i * 29) % 50); ctx.closePath(); ctx.fill();
         }
       } else if (kind === 'stars') {
         ctx.fillStyle = '#fff';
-        for (let i = 0; i < 60; i++) {
-          const x = ((i * 97 - off * (0.05 + (i % 3) * 0.05)) % W + W) % W;
+        for (let i = 0; i < many(60, 0); i++) {
+          const x = ((i * 97 - off * (0.05 + (i % 3) * 0.05)) % w + w) % w;
           const y = (i * 61) % (H - GROUND_H);
           ctx.globalAlpha = 0.4 + ((i * 13) % 6) / 10;
           ctx.fillRect(x, y, 2, 2);
         }
         ctx.globalAlpha = 1;
-        ctx.fillStyle = '#dcdcdc'; ctx.beginPath(); ctx.arc(W - 70, 90, 34, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#bdbdbd'; ctx.beginPath(); ctx.arc(W - 80, 80, 8, 0, Math.PI * 2); ctx.arc(W - 58, 100, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dcdcdc'; ctx.beginPath(); ctx.arc(w - 70, 90, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#bdbdbd'; ctx.beginPath(); ctx.arc(w - 80, 80, 8, 0, Math.PI * 2); ctx.arc(w - 58, 100, 6, 0, Math.PI * 2); ctx.fill();
       } else if (kind === 'storm') {
         ctx.fillStyle = 'rgba(40,40,60,0.6)';
-        for (let i = 0; i < 5; i++) {
-          const x = ((i * 120 - off * 0.4) % (W + 200) + W + 200) % (W + 200) - 100;
+        for (let i = 0; i < many(5, 200); i++) {
+          const x = ((i * 120 - off * 0.4) % (w + 200) + w + 200) % (w + 200) - 100;
           this.cloud(ctx, x, 50 + (i % 2) * 40, 1.6);
         }
         ctx.strokeStyle = 'rgba(200,200,255,0.25)'; ctx.lineWidth = 1;
-        for (let i = 0; i < 40; i++) {
-          const x = ((i * 53 - off * 1.2) % W + W) % W, y = (i * 71 + this.tick * 6) % H;
+        for (let i = 0; i < many(40, 0); i++) {
+          const x = ((i * 53 - off * 1.2) % w + w) % w, y = (i * 71 + this.tick * 6) % H;
           ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 12); ctx.stroke();
         }
       }
@@ -564,25 +580,26 @@
     }
 
     /** Thanh's City: mặt trời lặn, dãy công trình (mỗi toà 10 ô cửa), biển và cầu tàu có vòng đu quay. */
-    drawHarbor(ctx, off) {
+    drawHarbor(ctx, off, w = W) {
       const g = H - GROUND_H, sea = g - 46;
       const wrap = (x, span) => ((x % span) + span) % span;
-      ctx.fillStyle = 'rgba(255,236,179,0.9)'; ctx.beginPath(); ctx.arc(300, 190, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,236,179,0.9)'; ctx.beginPath(); ctx.arc(w - 100, 190, 34, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      for (let i = 0; i < 3; i++) this.cloud(ctx, wrap(i * 190 - off * 0.1, W + 160) - 80, 90 + (i % 2) * 55, 1 + (i % 2) * 0.3);
-      for (let i = 0; i < 9; i++) {
-        const bw = 44 + (i * 17) % 22, bh = 90 + (i * 47) % 110, x = wrap(i * 66 - off * 0.2, 594) - 70, y = sea - bh;
+      for (let i = 0; i < Math.ceil(3 * (w + 160) / (W + 160)); i++) this.cloud(ctx, wrap(i * 190 - off * 0.1, w + 160) - 80, 90 + (i % 2) * 55, 1 + (i % 2) * 0.3);
+      const nb = Math.ceil((w + 140) / 66);
+      for (let i = 0; i < nb; i++) {
+        const bw = 44 + (i * 17) % 22, bh = 90 + (i * 47) % 110, x = wrap(i * 66 - off * 0.2, nb * 66) - 70, y = sea - bh;
         ctx.fillStyle = i % 2 ? '#9a86cc' : '#8d79c2';
         ctx.fillRect(x, y, bw, bh);
         if (i % 3 === 0) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + bw / 2, y - 22); ctx.lineTo(x + bw, y); ctx.closePath(); ctx.fill(); }
         else if (i % 3 === 1) ctx.fillRect(x + bw / 2 - 2, y - 20, 4, 20);
         for (let k = 0; k < 10; k++) { ctx.fillStyle = (k * 7 + i) % 4 ? 'rgba(255,236,190,0.5)' : 'rgba(255,255,255,0.14)'; ctx.fillRect(x + bw / 2 - 13 + (k % 2) * 16, y + 10 + (k >> 1) * 15, 9, 9); }
       }
-      ctx.fillStyle = '#3f6fa8'; ctx.fillRect(0, sea, W, 46);
+      ctx.fillStyle = '#3f6fa8'; ctx.fillRect(0, sea, w, 46);
       ctx.strokeStyle = 'rgba(255,220,180,0.55)'; ctx.lineWidth = 2;
-      for (let i = 0; i < 12; i++) { const x = wrap(i * 41 - off * 0.45, W + 40) - 20, y = sea + 9 + (i * 13) % 28; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 14, y); ctx.stroke(); }
+      for (let i = 0; i < Math.ceil(12 * (w + 40) / (W + 40)); i++) { const x = wrap(i * 41 - off * 0.45, w + 40) - 20, y = sea + 9 + (i * 13) % 28; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 14, y); ctx.stroke(); }
       // Cầu tàu vui chơi trôi ngang, cứ một đoạn lại gặp vòng đu quay
-      const px = wrap(470 - off * 0.45, 640) - 120, cy = g - 108, r = 58;
+      const px = wrap(470 - off * 0.45, Math.max(640, w + 240)) - 120, cy = g - 108, r = 58;
       ctx.fillStyle = '#4a2f3a'; ctx.fillRect(px - 90, g - 30, 180, 7);
       for (let i = 0; i < 7; i++) ctx.fillRect(px - 84 + i * 27, g - 24, 5, 24);
       ctx.strokeStyle = '#4a2f3a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(px - 30, g - 30); ctx.lineTo(px, cy); ctx.lineTo(px + 30, g - 30); ctx.stroke();
@@ -714,15 +731,15 @@
       ctx.restore();
     }
 
-    drawGround(ctx, T) {
+    drawGround(ctx, T, w = W) {
       const y = H - GROUND_H;
-      ctx.fillStyle = T.ground; ctx.fillRect(0, y, W, GROUND_H);
+      ctx.fillStyle = T.ground; ctx.fillRect(0, y, w, GROUND_H);
       ctx.fillStyle = T.groundTop;
       const off = this.distance % 24;
-      for (let x = -24; x < W + 24; x += 24) {
+      for (let x = -24; x < w + 24; x += 24) {
         ctx.beginPath(); ctx.moveTo(x - off, y); ctx.lineTo(x - off + 12, y); ctx.lineTo(x - off + 6, y + 10); ctx.closePath(); ctx.fill();
       }
-      ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(0, y, W, 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(0, y, w, 3);
     }
 
     drawWind(ctx) {

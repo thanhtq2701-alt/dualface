@@ -7,6 +7,7 @@ Flappy Bird nhiều người chơi trên một máy, mỗi người là chính k
 
 ```
 index.html
+ ├─ <canvas #ambient>         cảnh nền tràn cửa sổ: DF.Flappy.drawScenery(), mờ và tối hơn
  └─ #stage (400×600, scale bằng transform)
      ├─ <canvas #game>          DF.Flappy.draw()
      ├─ #hud, #countdown        cập nhật bởi app.js theo sự kiện engine
@@ -28,6 +29,9 @@ index.html
 | `app.js` | máy trạng thái, vòng lặp fixed-step 60Hz, HUD, kết quả, giải đấu, 2 đội, đổi phím, lịch sử và biểu đồ tiến bộ |
 
 Lịch sử dùng khoá `dualface.match-history`, lưu thời gian, màn, cờ bot và kết quả cần thiết (tên/điểm/thứ hạng/lý do chết/pipe index). Chỉ giữ 100 vòng mới nhất trên thiết bị; không lưu ảnh mặt hoặc gửi lịch sử lên server. Biểu đồ vẽ mỗi tên người chơi một đường (tối đa 6 người chơi nhiều nhất), trục ngang là thứ tự vòng chung, bỏ vòng bot.
+
+### Màn hình rộng
+Sân chơi luôn là 400×600 để ai cũng thấy như nhau (công bằng trên bảng xếp hạng). Phần trống hai bên là canvas `#ambient` phủ cả cửa sổ: mỗi khung hình `drawAmbient()` (app.js) gọi `drawScenery(ctx, w)` của màn đang hiện để vẽ trời, cảnh xa và mặt đất rộng `w`, ở nửa độ phân giải, phủ một lớp tối. `drawBackdrop()`, `drawHarbor()` và `drawGround()` nhận thêm bề ngang `w`, thêm mây và toà nhà cho đủ thay vì kéo giãn; với `w = 400` hình vẽ giống hệt trước. Bật "giảm chuyển động" thì cảnh nền chỉ vẽ lại mỗi giây một lần.
 
 ### Vòng lặp
 `requestAnimationFrame` + accumulator 1000/60 ms, tối đa 5 bước/khung. Tốc độ game không phụ thuộc tần số quét màn hình (bản v1 bị nhanh gấp đôi trên màn 120Hz).
@@ -113,6 +117,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v2.7: màn 13 Thành phố của Thanh: nền cầu tàu của Thanh's City (`drawHarbor()`), dùng lại cơ chế khe trượt và gió. (14/12/2026)
 - v2.7.1: tách lõi giải đấu ra `core/tournament.js`, có test; người bằng điểm trong giải được ghi đồng hạng. (14/12/2026)
 - v2.8: cân bằng theo lần chơi thật đầu tiên: nhũ băng và cầu lửa nguy hiểm thật mà luôn né được, Ống khổng lồ khó hơn, gió yếu đi khoảng 10%, Hỗn loạn báo trước khi đảo, xếp lại thứ tự màn (`id` giữ nguyên), màn Thành phố của Thanh đổi tên thành Thanh City. (14/12/2026)
+- v2.9: màn hình rộng có cảnh của màn tràn ra hai bên khung chơi; đếm 3-2-1 nhanh hơn (khoảng 2 giây thay vì 3,1). (15/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
