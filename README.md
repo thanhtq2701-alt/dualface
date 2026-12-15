@@ -42,6 +42,7 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
   - **Tuần này**: reset 0h thứ Hai giờ Việt Nam, người mới luôn có cơ hội lên top.
   - **Mọi lúc**: kỷ lục giữ mãi.
   - **Tổng các màn**: cộng kỷ lục của bạn ở mọi màn để tìm người giỏi nhất.
+- **Nhạc riêng từng màn**: tạo bằng code (WebAudio), không cần file. Nút 🎵 đổi lần lượt: nhạc và tiếng động → chỉ tiếng động → tắt hết.
 - **Màn hình rộng**: khung chơi giữ 400×600 cho công bằng, cảnh của màn tràn ra hai bên.
 - **Tiếng Việt / English**: đổi bằng nút 🌐 ở trang chủ, hoặc mở link có `?lang=en`.
 - **Lịch sử & tiến bộ**: 100 vòng gần nhất lưu trên máy, biểu đồ số ống của từng người (không tính vòng bot).
@@ -76,7 +77,7 @@ Cần Node 22 trở lên. Không cần `npm install`.
 
 ```bash
 npm start            # game + API bảng xếp hạng: http://localhost:8080
-npm test             # 73 test: vật lý, bắt đầu vòng, giải đấu, từng màn với bot, vật phẩm, cơ chế màn, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
+npm test             # 77 test: vật lý, bắt đầu vòng, giải đấu, từng màn với bot, vật phẩm, cơ chế màn, nhạc, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
 npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console
 ```
 
@@ -110,7 +111,7 @@ Lịch sử trận và biểu đồ tiến bộ chỉ lưu trên thiết bị hi
 ```
 index.html            điểm vào duy nhất
 web/css/style.css     giao diện
-web/js/core/          util, i18n (bản dịch), physics, tournament (lõi giải đấu), audio, input (phím/chạm/tay cầm), storage, camera, api
+web/js/core/          util, i18n (bản dịch), physics, tournament (lõi giải đấu), audio (tiếng động và nhạc), input (phím/chạm/tay cầm), storage, camera, api
 web/js/engine/        flappy.js: engine dùng chung cho mọi màn (ống, vật phẩm, cơ chế, vẽ, bot)
 web/js/levels.js      cấu hình 13 màn
 web/js/app.js         màn hình, vòng lặp 60Hz, HUD, giải đấu, ảnh kết quả, bảng online

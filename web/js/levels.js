@@ -1,5 +1,6 @@
 /* DualFace - danh sách màn chơi. Mỗi màn = cấu hình cho DF.Flappy.
  * Mở khoá: màn kế tiếp mở khi có người đạt `goal` ống ở màn hiện tại (hoặc bật "mở tất cả" trong cài đặt).
+ * music: kiểu nhạc nền trong DF.audio.music.STYLES (màn mới dùng lại kiểu có sẵn cũng được).
  * name/tagline/tips là tiếng Việt, `en` là bản tiếng Anh (chọn qua DF.i18n.level).
  * items: { chance, kinds } – xác suất xuất hiện vật phẩm giữa hai ống (khiên 🛡️, lông vũ 🪶, thu nhỏ 🍄, phình to đối thủ 🎈).
  */
@@ -11,7 +12,7 @@
 
   DF.LEVELS = [
     {
-      id: 'meadow', order: 1, name: 'Đồng cỏ', icon: '🌱', difficulty: 1,
+      id: 'meadow', order: 1, name: 'Đồng cỏ', icon: '🌱', difficulty: 1, music: 'meadow',
       tagline: 'Màn làm quen. Ống đứng yên, khe rộng.',
       tips: 'Nhấn nhẹ, đều tay. Đừng giữ phím. Màn này chưa có vật phẩm.',
       en: {
@@ -23,7 +24,7 @@
       theme: { sky: ['#6fd3e6', '#c9f0f7'], pipe: '#7bc043', pipeDark: '#4e8a2a', ground: '#d9c87a', groundTop: '#8bc34a', backdrop: 'hills', pipeStyle: 'pipe' }
     },
     {
-      id: 'sunset', order: 2, name: 'Hoàng hôn', icon: '🌇', difficulty: 2,
+      id: 'sunset', order: 2, name: 'Hoàng hôn', icon: '🌇', difficulty: 2, music: 'sunset',
       tagline: 'Nhanh hơn, khe hẹp dần. Bắt đầu có vật phẩm.',
       tips: 'Vòng tròn vàng là vật phẩm: 🛡️ đỡ 1 lần, 🪶 bay nhẹ, 🍄 thu nhỏ, 🎈 phình to đối thủ.',
       en: {
@@ -35,7 +36,7 @@
       theme: { sky: ['#ff8c42', '#ffd166'], pipe: '#d9534f', pipeDark: '#9c2f2c', ground: '#c98b5a', groundTop: '#e3a76d', backdrop: 'sunset', pipeStyle: 'pipe' }
     },
     {
-      id: 'mirror', order: 3, name: 'Gương', icon: '🪞', difficulty: 2,
+      id: 'mirror', order: 3, name: 'Gương', icon: '🪞', difficulty: 2, music: 'mirror',
       tagline: 'Thế giới lật ngược: bay từ phải sang trái.',
       tips: 'Ống tới từ bên trái. Nhìn sang trái trước khi nhảy, mắt sẽ quen sau vài ống.',
       en: {
@@ -48,7 +49,7 @@
       theme: { sky: ['#c3b1e1', '#f1e9ff'], pipe: '#b8c4d6', pipeDark: '#7d8aa3', ground: '#a99bc9', groundTop: '#d6ccf0', backdrop: 'hills', pipeStyle: 'pipe' }
     },
     {
-      id: 'city', order: 4, name: 'Thành phố đêm', icon: '🌃', difficulty: 3,
+      id: 'city', order: 4, name: 'Thành phố đêm', icon: '🌃', difficulty: 3, music: 'city',
       tagline: 'Các toà nhà trượt lên xuống. Canh nhịp!',
       tips: 'Khe di chuyển theo hình sin, nhìn hướng đang trượt trước khi lao vào.',
       en: {
@@ -61,7 +62,7 @@
       theme: { sky: ['#0f1535', '#2b2f6b'], pipe: '#3a3f73', pipeDark: '#23264a', ground: '#2d2d3a', groundTop: '#4a4a63', backdrop: 'city', pipeStyle: 'building' }
     },
     {
-      id: 'boss', order: 5, name: 'Ống khổng lồ', icon: '👹', difficulty: 3,
+      id: 'boss', order: 5, name: 'Ống khổng lồ', icon: '👹', difficulty: 3, music: 'boss',
       tagline: 'Cứ 3 ống có một ống khổng lồ. Khe của nó chạy trốn rồi còn trượt.',
       tips: 'Khe chạy ngược hướng bạn khi còn ở xa, tới gần thì trượt chậm một chiều. Xem nó đang trượt lên hay xuống rồi bay theo suốt đường hầm.',
       en: {
@@ -74,7 +75,7 @@
       theme: { sky: ['#1a0b2e', '#5c1a3a'], pipe: '#7a2e3a', pipeDark: '#3f1520', ground: '#2b1020', groundTop: '#9d2f4a', backdrop: 'cave', pipeStyle: 'pipe' }
     },
     {
-      id: 'cave', order: 6, name: 'Hang động', icon: '🪨', difficulty: 3,
+      id: 'cave', order: 6, name: 'Hang động', icon: '🪨', difficulty: 3, music: 'cave',
       tagline: 'Nhũ đá sát nhau, có dơi bay qua khe.',
       tips: 'Dơi bay lượn sóng. Đợi nó đi qua rồi mới chui.',
       en: {
@@ -87,7 +88,7 @@
       theme: { sky: ['#2a1f1a', '#4a3528'], pipe: '#7a6553', pipeDark: '#3f3129', ground: '#3b2d24', groundTop: '#5c4636', backdrop: 'cave', pipeStyle: 'rock' }
     },
     {
-      id: 'ice', order: 7, name: 'Băng giá', icon: '🧊', difficulty: 3,
+      id: 'ice', order: 7, name: 'Băng giá', icon: '🧊', difficulty: 3, music: 'ice',
       tagline: 'Nhũ băng mảnh rơi ngay trước mặt, nhũ băng to thì chắn khe.',
       tips: 'Nhũ mảnh có dấu ! sẽ rơi trước khi bạn tới: bay cao. Nhũ to màu xanh không rơi: bay thấp để chui qua.',
       en: {
@@ -100,7 +101,7 @@
       theme: { sky: ['#9fd8ef', '#eaf8ff'], pipe: '#bfe8f7', pipeDark: '#6fb5d6', ground: '#dfe9ee', groundTop: '#ffffff', backdrop: 'hills', pipeStyle: 'rock' }
     },
     {
-      id: 'moon', order: 8, name: 'Mặt trăng', icon: '🌙', difficulty: 4,
+      id: 'moon', order: 8, name: 'Mặt trăng', icon: '🌙', difficulty: 4, music: 'moon',
       tagline: 'Trọng lực thấp, bay nhanh, thiên thạch trôi.',
       tips: 'Rơi chậm nhưng nhảy cũng bay xa. Nhấn thưa thôi.',
       en: {
@@ -113,7 +114,7 @@
       theme: { sky: ['#05060f', '#1b1f3a'], pipe: '#9aa5b1', pipeDark: '#5d6773', ground: '#8a8f99', groundTop: '#b3b8c2', backdrop: 'stars', pipeStyle: 'rock' }
     },
     {
-      id: 'volcano', order: 9, name: 'Núi lửa', icon: '🌋', difficulty: 4,
+      id: 'volcano', order: 9, name: 'Núi lửa', icon: '🌋', difficulty: 4, music: 'volcano',
       tagline: 'Cầu lửa phun lên giữa hai ống, đúng lúc bạn bay qua.',
       tips: 'Tam giác cam nhấp nháy là miệng phun. Cầu lửa bay lên rồi rơi xuống: nhìn đỉnh của nó để chọn bay trên hay bay dưới.',
       en: {
@@ -126,7 +127,7 @@
       theme: { sky: ['#2b0a0a', '#8a2a1a'], pipe: '#4a2c2a', pipeDark: '#2a1716', ground: '#5a1e12', groundTop: '#ff6b35', backdrop: 'cave', pipeStyle: 'rock' }
     },
     {
-      id: 'wind', order: 10, name: 'Gió lốc', icon: '🌬️', difficulty: 4,
+      id: 'wind', order: 10, name: 'Gió lốc', icon: '🌬️', difficulty: 4, music: 'wind',
       tagline: 'Gió thổi lên/xuống bất chợt, có báo trước.',
       tips: 'Thấy mũi tên vàng nhấp nháy là gió sắp tới: ⬆ thì bớt nhảy, ⬇ thì nhảy dày hơn.',
       en: {
@@ -139,7 +140,7 @@
       theme: { sky: ['#8fb8de', '#dfeeff'], pipe: '#5f9ea0', pipeDark: '#3b6d6e', ground: '#a9b7a0', groundTop: '#c7d6bd', backdrop: 'hills', pipeStyle: 'pipe' }
     },
     {
-      id: 'thanhcity', order: 11, name: 'Thanh City', icon: '🎡', difficulty: 4,
+      id: 'thanhcity', order: 11, name: 'Thanh City', icon: '🎡', difficulty: 4, music: 'thanhcity',
       tagline: 'Bay dọc cầu tàu lúc chiều tím. Toà nhà trượt nhẹ, có gió biển.',
       tips: 'Khe trượt chậm nhưng không đứng yên. Thấy mũi tên vàng là gió biển sắp tới: ⬆ thì bớt nhảy, ⬇ thì nhảy dày hơn.',
       en: {
@@ -152,7 +153,7 @@
       theme: { sky: ['#5a55c4', '#ffb38a'], pipe: '#17657a', pipeDark: '#0b3a49', ground: '#8a5a3c', groundTop: '#c98f5f', backdrop: 'harbor', pipeStyle: 'building' }
     },
     {
-      id: 'storm', order: 12, name: 'Bão tố', icon: '⛈️', difficulty: 5,
+      id: 'storm', order: 12, name: 'Bão tố', icon: '⛈️', difficulty: 5, music: 'storm',
       tagline: 'Sét chớp che mất ống trong tích tắc. Gió mạnh.',
       tips: 'Ghi nhớ vị trí khe trước khi chớp. Nghe tiếng sét là chớp sắp xong.',
       en: {
@@ -165,7 +166,7 @@
       theme: { sky: ['#1c1f2b', '#3a4058'], pipe: '#4f5b66', pipeDark: '#2f363d', ground: '#3d4350', groundTop: '#5a6273', backdrop: 'storm', pipeStyle: 'pipe' }
     },
     {
-      id: 'chaos', order: 13, name: 'Hỗn loạn', icon: '🌀', difficulty: 5,
+      id: 'chaos', order: 13, name: 'Hỗn loạn', icon: '🌀', difficulty: 5, music: 'chaos',
       tagline: 'Cứ 5 ống đảo trọng lực một lần. Ống còn trượt.',
       tips: 'Thấy chữ SẮP ĐẢO là qua ống kế tiếp trọng lực sẽ đảo: phím nhảy đẩy bạn XUỐNG. Trần cũng gây chết.',
       en: {

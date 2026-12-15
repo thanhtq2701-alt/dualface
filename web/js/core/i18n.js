@@ -21,6 +21,9 @@
     'Bật/tắt âm thanh': 'Sound on/off',
     'Bật tắt âm thanh': 'Sound on or off',
     'Toàn màn hình': 'Full screen',
+    'Nhạc và tiếng động đang bật. Bấm để chỉ giữ tiếng động.': 'Music and sound effects are on. Click to keep only sound effects.',
+    'Chỉ có tiếng động, không có nhạc. Bấm để tắt hết.': 'Sound effects only, no music. Click to mute everything.',
+    'Đang tắt tiếng. Bấm để bật nhạc và tiếng động.': 'Muted. Click to turn music and sound effects on.',
 
     /* ---- Trang chủ ---- */
     'Trang chủ': 'Home',
@@ -226,7 +229,7 @@
     'Chế độ <b>2 đội</b> (đủ 4 người): người 1 + 2 đấu người 3 + 4. Đội còn người bay cuối cùng thắng.': '<b>Teams</b> mode (4 players): players 1 + 2 against players 3 + 4. The last team with someone still flying wins.',
     'Nhấn phím nhảy để bắt đầu bay. Chạm ống, đất, trần, dơi hay thiên thạch là bị loại.': 'Press your jump key to start flying. Touch a pipe, the ground, the ceiling, a bat or a meteor and you are out.',
     'Nhiều người: ai bay lâu nhất thắng vòng. Một người: cố đạt kỷ lục.': 'Multiplayer: whoever flies the longest wins the round. Solo: go for the record.',
-    '<kbd>Esc</kbd> để tạm dừng (<kbd>P</kbd> cũng được, nếu không ai đang chơi nhảy bằng P). 🔊 để tắt tiếng. ⛶ để toàn màn hình.': '<kbd>Esc</kbd> pauses the game (<kbd>P</kbd> works too, unless someone playing jumps with P). 🔊 mutes the sound. ⛶ goes full screen.',
+    '<kbd>Esc</kbd> để tạm dừng (<kbd>P</kbd> cũng được, nếu không ai đang chơi nhảy bằng P). Nút 🎵 đổi lần lượt: nhạc và tiếng động, chỉ tiếng động (🔊), tắt hết (🔇). ⛶ để toàn màn hình.': '<kbd>Esc</kbd> pauses the game (<kbd>P</kbd> works too, unless someone playing jumps with P). The 🎵 button cycles through music and sound effects, sound effects only (🔊), and mute (🔇). ⛶ goes full screen.',
     '<b>🏆 Xếp hạng</b> (khi có 🌍 Online): bảng tuần reset 0h thứ Hai, bảng mọi lúc giữ mãi. Bảng <b>Tổng</b> cộng kỷ lục của bạn ở mọi màn.': '<b>🏆 Leaderboard</b> (when you see 🌍 Online): the weekly board resets on Monday at 00:00 Vietnam time, the all-time board is kept forever. The <b>Total</b> board adds up your best on every level.',
     'Ảnh mặt chỉ lưu trong trình duyệt của bạn (localStorage), không gửi đi đâu. Khi có 🌍 Online, chỉ tên + biểu tượng + số ống được gửi lên bảng xếp hạng chung.': 'Face photos are stored only in your browser (localStorage) and are never sent anywhere. When you see 🌍 Online, only your name, icon and pipe count go to the shared leaderboard.',
     'Đã hiểu': 'Got it',

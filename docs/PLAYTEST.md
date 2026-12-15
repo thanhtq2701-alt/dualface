@@ -89,6 +89,12 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Khung chơi vẽ giống từng pixel bản v2.8 ở cả 13 màn. Điện thoại: dải trống trên dưới khung có màu trời và đất.
 - Cảnh nền tốn khoảng 6 ms mỗi khung hình khi Chrome không dùng card đồ hoạ.
 
+## Kiểm tra v3.0 (15/12/2026)
+- Chủ dự án muốn cảnh sống động hơn nhưng không làm phân tâm khỏi màn chơi, và nhạc riêng từng màn.
+- Cảnh nền: trong 1,5 giây chưa tới 2% điểm ảnh thay đổi (chim nhỏ mờ trên cao, đèn cửa sổ, sao, sương, thuyền). Màn có dơi không có chim, màn có cầu lửa không có đốm sáng.
+- Nhạc: thu 14 kiểu ra file, đỉnh 0,07–0,10 so với 0,08 của tiếng nhảy, rồi hạ thêm 20%. Nút âm thanh xoay đúng ba chế độ và được nhớ.
+- `npm test`: 77/77 (thêm 4 test nhạc). Chrome headless hai ngôn ngữ, không lỗi console.
+
 ## Cần chơi thử thật (chưa làm được tự động)
 - [x] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm được lưu. (14/12/2026)
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
@@ -110,6 +116,7 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - [ ] Máy tính yếu hoặc laptop chạy pin: cảnh nền hai bên có làm game giật không.
 - [ ] Nút 🌐 trên điện thoại: có dễ thấy, dễ bấm không, có bấm nhầm khi định chụp mặt không.
 - [ ] Âm lượng từng SFX, tiếng sét có giật mình quá không.
+- [ ] Nhạc từng màn: có hợp không khí, nghe 5 phút có mệt không, có át tiếng nhảy không.
 
 ## Cách ghi nhận
 Mỗi buổi chơi thử: ghi số người, thiết bị, màn, cảm nhận độ khó (1-5), lỗi gặp. Thêm vào cuối file này.
