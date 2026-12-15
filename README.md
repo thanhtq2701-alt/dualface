@@ -42,6 +42,7 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
   - **Tuần này**: reset 0h thứ Hai giờ Việt Nam, người mới luôn có cơ hội lên top.
   - **Mọi lúc**: kỷ lục giữ mãi.
   - **Tổng các màn**: cộng kỷ lục của bạn ở mọi màn để tìm người giỏi nhất.
+- **Màn hình rộng**: khung chơi giữ 400×600 cho công bằng, cảnh của màn tràn ra hai bên.
 - **Tiếng Việt / English**: đổi bằng nút 🌐 ở trang chủ, hoặc mở link có `?lang=en`.
 - **Lịch sử & tiến bộ**: 100 vòng gần nhất lưu trên máy, biểu đồ số ống của từng người (không tính vòng bot).
 

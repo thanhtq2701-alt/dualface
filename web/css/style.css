@@ -33,6 +33,9 @@ input { font: inherit; }
 .hidden { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
+/* Cảnh nền tràn màn hình (vẽ trong app.js), nằm sau khung chơi */
+#ambient { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
 #app {
   height: 100%;
   display: flex;
@@ -90,7 +93,7 @@ input { font: inherit; }
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
   font-size: 120px; font-weight: 900; color: #fff; text-shadow: 0 6px 0 #1b1b2f, 0 0 30px rgba(0,0,0,.5);
 }
-#countdown span { animation: pop .9s ease-out; display: block; }
+#countdown span { animation: pop .6s ease-out; display: block; }
 @keyframes pop { 0% { transform: scale(1.6); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(.9); opacity: 0; } }
 
 /* ---- Overlay chung ---- */

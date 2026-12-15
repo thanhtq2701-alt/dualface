@@ -84,6 +84,11 @@ Nhận xét và cách xử lý:
 
 Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉnh: 12/12 lượt 25 ống đều có lối qua, dư 4px. Save cũ không bị khoá lại màn nào.
 
+## Kiểm tra v2.9 (15/12/2026)
+- Chủ dự án xem bản thử trên máy tính 1920×1080: giữ nguyên cảnh nền hai bên; thấy đoạn bắt đầu hơi dài nên rút đếm 3-2-1 từ 3,1 xuống khoảng 2 giây.
+- Khung chơi vẽ giống từng pixel bản v2.8 ở cả 13 màn. Điện thoại: dải trống trên dưới khung có màu trời và đất.
+- Cảnh nền tốn khoảng 6 ms mỗi khung hình khi Chrome không dùng card đồ hoạ.
+
 ## Cần chơi thử thật (chưa làm được tự động)
 - [x] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm được lưu. (14/12/2026)
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
@@ -102,6 +107,7 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - [ ] Bản tiếng Anh: nhờ người giỏi tiếng Anh đọc lại tên màn, mẹo và phần Hướng dẫn.
 - [ ] Bắt đầu vòng với 2-4 người thật: 2 giây chờ có đủ không, có ai tưởng game treo khi bấm lúc đang đếm không.
 - [ ] Nút trên điện thoại (khung game thu nhỏ nên 44px còn khoảng 41px): bấm 😀 Icon, ✖ Ảnh, 🔊, ⛶ có trúng ngay không.
+- [ ] Máy tính yếu hoặc laptop chạy pin: cảnh nền hai bên có làm game giật không.
 - [ ] Nút 🌐 trên điện thoại: có dễ thấy, dễ bấm không, có bấm nhầm khi định chụp mặt không.
 - [ ] Âm lượng từng SFX, tiếng sét có giật mình quá không.
 
