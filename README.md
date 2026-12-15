@@ -16,6 +16,8 @@
 
 > Bản tĩnh không có bảng xếp hạng online: [thanhtq2701-alt.github.io/dualface](https://thanhtq2701-alt.github.io/dualface/)
 
+Một công trình của Thanh's City: [Cầu tàu vui chơi](https://thanhcity.onrender.com/#khu-vui-choi).
+
 ## Cách chơi
 
 1. Chọn số người, mỗi người **bấm vào ảnh để chụp mặt** bằng webcam (hoặc chọn emoji).
