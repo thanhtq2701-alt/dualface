@@ -11,7 +11,18 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 - Cảnh nền (`drawBackdrop`) chỉ thêm chi tiết nhỏ, mờ, chậm, không giống vật cản của màn: không được làm người chơi phân tâm.
 - Giữ nút to (≥44px), có `focus-visible`, có phím tắt.
 - Sân chơi logic 400×600, scale bằng `transform` trên `#stage`; overlay HTML nằm trong `#stage` nên luôn khớp canvas.
-- `CHANGELOG.md` là nguồn cho bản tin tuần của Thanh's City: PR nào đổi thứ người chơi thấy được thì thêm một dòng tiếng Việt, viết cho người chơi, gọn để chép sang bản tin, kèm số PR. Nhóm theo ngày lên `main`, mới nhất ở trên. Chỉ ghi điều đã merge, không phóng đại, không ghi số người dùng hay hiệu quả chưa đo. Lịch sử kỹ thuật vẫn ở "Đã làm" của `docs/PROJECT.md`.
+
+## Thanh's City
+- Dual Face là công trình **Cầu tàu vui chơi** (mã `khu-vui-choi`) của Thanh's City: https://thanhcity.onrender.com/#khu-vui-choi. Câu giới thiệu trên thành phố: "Flappy Bird bằng khuôn mặt bạn". Thành phố chỉ dẫn link tới đây, không dùng chung đăng nhập, cơ sở dữ liệu hay theo dõi người dùng.
+- Biển dẫn: `#city-sign` cuối trang chủ (`index.html`), vẽ bằng `renderCitySign()` trong `web/js/app.js`. Danh sách sản phẩm nằm ở một hằng số duy nhất `CITY_SIGN` trong cùng file, chỉ sửa ở đó; sau này thay bằng danh sách chung của thành phố. Chỉ là link mở tab mới: không cookie, không lưu gì, không gọi mạng thêm. Chỉ hiện ở trang chủ, nằm dưới mọi nút.
+- `CHANGELOG.md` là nguồn cho bản tin tuần của thành phố: PR nào đổi thứ người chơi thấy được thì thêm một dòng tiếng Việt, viết cho người chơi, gọn để chép sang bản tin, kèm số PR. Nhóm theo ngày lên `main`, mới nhất ở trên. Chỉ ghi điều đã merge, không phóng đại, không ghi số người dùng hay hiệu quả chưa đo. Lịch sử kỹ thuật vẫn ở "Đã làm" của `docs/PROJECT.md`.
+- Khi được xin "tư liệu bản tin": chỉ liệt kê sự thật lấy từ `CHANGELOG.md` và git log. Repo không viết bản tin và không sửa repo thành phố.
+- Đổi tên, địa chỉ, phạm vi hay câu giới thiệu trên thành phố: báo chủ thành phố để hai bên đổi cùng lúc, không tự đổi một phía.
+
+### Hướng phát triển
+- Dual Face đang chạy và làm tiếp theo kế hoạch riêng. Việc lớn thì đề xuất trước, chờ chủ dự án duyệt. Có lúc tạm dừng theo lịch của Thanh; khi đó chỉ sửa khi trang hỏng.
+- Việc tiếp theo giữ như "Ý tưởng tiếp theo" trong `docs/PROJECT.md` (thách đấu qua link đang hoãn, cài lên điện thoại như app, chỉnh độ khó theo `/api/stats` khi có người chơi thật) và danh sách "Cần chơi thử thật" trong `docs/PLAYTEST.md`.
+- Lõi giải đấu `web/js/core/tournament.js` giữ sạch như mục Nguyên tắc, nhưng chưa làm thêm gì cho Cờ Chill. Bộ máy dùng chung hoãn tới khi Cờ Chill thật sự cần giải đấu; không tách mã chỉ vì "sau này dùng chung".
 
 ## Lệnh
 - `npm start` → server Node (tĩnh + API, `server/index.js`) cổng 8080; `npm run static` → chỉ tĩnh. `npm test` → `node --test "tests/*.test.js"`.
