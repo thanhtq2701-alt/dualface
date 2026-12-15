@@ -16,6 +16,21 @@
   // Hai bảng dưới là khoá dịch: luôn dùng qua tr()
   const TEAM_NAMES = ['Đội A', 'Đội B'];
   const DEATH_NAMES = { pipe: 'ống', ground: 'mặt đất', ceiling: 'trần', icicle: 'nhũ băng', fire: 'cầu lửa', hazard: 'chướng ngại', alive: 'còn sống' };
+  // Biển dẫn về Thanh's City ở cuối trang chủ. Đây là danh sách duy nhất trong mã; sau này thay bằng danh sách chung của thành phố.
+  // Tên thành phố, công trình và sản phẩm không dịch. Đổi tên, địa chỉ hay thứ tự thì báo Thanh trước (xem CLAUDE.md).
+  const CITY_SIGN = {
+    city: "Thanh's City",
+    place: 'Cầu tàu vui chơi',
+    url: 'https://thanhcity.onrender.com/#khu-vui-choi',
+    others: [
+      { name: 'Cờ Chill', url: 'https://cochill.vn/' },
+      { name: 'Science Lab', url: 'https://science-phenomenons.onrender.com/' },
+      { name: 'Quote Sim', url: 'https://quote-sim.onrender.com/' },
+      { name: 'The Oval', url: 'https://fleet-council.onrender.com/' }
+    ]
+  };
+  // Logo thành phố, giữ y nguyên như các repo khác
+  const CITY_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><defs><linearGradient id="tc-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36CFC0"/><stop offset="1" stop-color="#2A66D9"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#tc-logo)"/><circle cx="31.5" cy="16.5" r="6" fill="#FFC65A"/><path d="M10 36V26h6v10M18 36V19.5h7V36M27 36V24h6v12M35 36v-7h4.5v7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 36h32" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
   const state = {
     screen: 'home',
@@ -104,6 +119,16 @@
     b.textContent = DF.i18n.other === 'en' ? 'English' : 'Tiếng Việt';
     renderOnlineBadge();
     renderSoundButton();
+    renderCitySign();
+  }
+  /** Biển dẫn về thành phố: chỉ là liên kết mở tab mới, không gọi mạng, không lưu gì. */
+  function renderCitySign() {
+    const c = CITY_SIGN;
+    const link = (url, html, cls = '') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${html}</a>`;
+    $('#city-sign').innerHTML =
+      `<div>${link(c.url, CITY_LOGO + `<span>${tr('Một công trình của {city} · {place}', { city: esc(c.city), place: esc(c.place) })}</span>`, 'home')}</div>` +
+      `<div class="others"><span>${tr('Trong {city} còn có:', { city: esc(c.city) })}</span>` +
+      c.others.map(p => link(p.url, esc(p.name))).join('') + '</div>';
   }
   function switchLang() {
     applyLang(DF.i18n.other); saveSettings(); renderHome();

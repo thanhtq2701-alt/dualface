@@ -259,6 +259,14 @@ input { font: inherit; }
 }
 #btn-lang::before { content: "🌐"; content: "🌐" / ""; display: block; font-size: 16px; line-height: 1.15; }
 #btn-lang:hover { background: rgba(10,12,30,.95); }
+/* Biển dẫn về Thanh's City: cuối trang chủ, chữ nhỏ và nhạt như chân trang; mỗi liên kết có vùng bấm 44px */
+.city-sign { margin-top: 12px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; line-height: 1.3; color: var(--muted); text-align: center; }
+.city-sign a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--muted); text-underline-offset: 2px; }
+.city-sign a:hover { color: var(--text); }
+.city-sign a:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
+.city-sign svg { flex: none; }
+.city-sign .others { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+.city-sign .others > span { width: 100%; }
 
 .toast {
   position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%);

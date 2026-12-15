@@ -46,6 +46,8 @@
     'Chọn biểu tượng thay cho mặt': 'Use an icon instead of a face',
     'Bỏ ảnh mặt': 'Remove the face photo',
     '✖ Ảnh': '✖ Photo',
+    'Một công trình của {city} · {place}': 'Part of {city} · {place}',
+    'Trong {city} còn có:': 'Also in {city}:',
 
     /* ---- Đổi phím nhảy ---- */
     'Bấm rồi nhấn phím mới để đổi phím nhảy': 'Click, then press a new key to change the jump key',

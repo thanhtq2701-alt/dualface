@@ -42,7 +42,7 @@ test('index.html: mọi câu tiếng Việt đều được đánh dấu và có
 });
 
 test('mã JS: mọi câu tiếng Việt đều là khoá dịch, không viết thẳng trong template', () => {
-  const allowed = /^Bạn \d$|^Tiếng Việt$/;                // tên mặc định đổi qua playerName(); nhãn nút đổi ngôn ngữ
+  const allowed = /^Bạn \d$|^Tiếng Việt$|^Cờ Chill$|^Cầu tàu vui chơi$/;   // tên mặc định đổi qua playerName(); nhãn nút đổi ngôn ngữ; tên riêng trên biển Thanh's City
   const parts = [' trái', ' phải', 'Không tải được ảnh'];  // ghép thành "Shift trái"...; lỗi nội bộ không hiện ra
   JS_FILES.forEach(f => {
     const code = read(f);
