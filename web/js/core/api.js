@@ -50,8 +50,13 @@
     recordStats(level, players, deaths) {
       return call('/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level, players, deaths }) });
     },
-    submit(level, name, score, emoji) {
-      return call('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level, pid, name, score, emoji }) });
+    /** Xin vé lúc vòng bắt đầu (server ghi giờ bắt đầu); trả về chuỗi vé hoặc null. */
+    async startRound(level, players) {
+      const r = await call('/api/round', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level, players }) });
+      return (r && r.token) || null;
+    },
+    submit(level, name, score, emoji, token) {
+      return call('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level, pid, name, score, emoji, token }) });
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

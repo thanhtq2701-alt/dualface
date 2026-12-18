@@ -26,7 +26,7 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 
 ## Lệnh
 - `npm start` → server Node (tĩnh + API, `server/index.js`) cổng 8080; `npm run static` → chỉ tĩnh. `npm test` → `node --test "tests/*.test.js"`.
-- Deploy: chạy thật tại https://dualface.onrender.com (Render Blueprint `render.yaml`, tự deploy khi push main). BXH lưu trên Upstash, dùng chung database với repo Hackathon (khoá khác: `df:v2:*` vs `fc:`/`room:`); 2 biến Upstash đặt trong Environment của service, không nằm trong repo. Thiếu biến thì server tự về bộ nhớ tạm và game ghi "tạm". GitHub Pages deploy bản tĩnh từ nhánh main. Không gửi ảnh mặt lên server.
+- Deploy: chạy thật tại https://dualface.onrender.com (Render Blueprint `render.yaml`, tự deploy khi push main). BXH lưu trên Upstash, dùng chung database với repo Hackathon (khoá khác: `df:v2:*` vs `fc:`/`room:`); 2 biến Upstash đặt trong Environment của service, không nằm trong repo. Thiếu biến thì server tự về bộ nhớ tạm và game ghi "tạm". Biến `SCORE_SECRET` (Render tự sinh qua `render.yaml`) là khoá ký vé vòng chơi; thiếu thì server tạo khoá ngẫu nhiên mỗi lần khởi động. GitHub Pages deploy bản tĩnh từ nhánh main. Không gửi ảnh mặt lên server.
 - `npm test` dùng mẫu `"tests/*.test.js"` vì Node 22 không nhận tham số thư mục. CI chạy Node 22 và 24.
 - Ảnh README ở `docs/images/`, lấy từ `var/shots/*-stage.png` sau `npm run shot`.
 - `npm run shot` (sau `npm start`): chụp & kiểm tra lỗi console qua DevTools Protocol; tham số URL gỡ lỗi: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats`; thêm `&lang=en` để xem bản tiếng Anh (lựa chọn được nhớ, `&lang=vi` để về tiếng Việt).

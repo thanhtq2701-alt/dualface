@@ -372,6 +372,8 @@
     DF.audio.unlock();
     DF.input.setPlayerCount(state.settings.playerCount);
     state.game = new DF.Flappy(state.level, makePlayers(bots), { onEvent: onGameEvent });
+    // Vé của vòng này: server chỉ nhận điểm khi đã đủ thời gian bay qua chừng ấy ống
+    state.roundToken = DF.api.startRound(state.level.id, state.game.players.length);
     buildHud(state.game);
     show('playing');
     countdown(3, () => { /* game tự chờ cú nhảy đầu tiên */ });
@@ -428,6 +430,7 @@
 
   /* ---- Bảng xếp hạng online ---- */
   async function submitOnline(results) {
+    const roundToken = state.roundToken;
     const box = $('#results-online');
     if (!DF.api.available) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
@@ -435,11 +438,12 @@
     const l = state.level;
     let data = null;
     const unnamed = [], newBests = [];
+    const token = await roundToken;
     for (const r of results) {
       if (r.score < 1) continue;
       const prof = state.profiles[r.slot];
       if (!DF.api.canSubmit(prof.name)) { unnamed.push(prof.name); continue; }
-      const res = await DF.api.submit(l.id, prof.name, r.score, prof.emoji);
+      const res = await DF.api.submit(l.id, prof.name, r.score, prof.emoji, token);
       if (res && res.top) data = res;
       if (res && res.weekImproved) newBests.push(prof.name);
     }

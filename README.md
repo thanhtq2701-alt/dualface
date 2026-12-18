@@ -102,11 +102,14 @@ Lịch sử trận và biểu đồ tiến bộ chỉ lưu trên thiết bị hi
 | GET | `/api/health` | `{ok, store}`, `store` là `upstash` hoặc `memory` |
 | GET | `/api/scores?board=<màn\|total>&period=<all\|week>&pid=<mã máy>` | top 10; dòng của máy này có `me: true`; kèm `week`, `resetsAt` |
 | GET | `/api/bests?pid=<mã máy>` | kỷ lục mọi lúc cao nhất từng màn |
-| POST | `/api/scores` | `{level, pid, name, score, emoji}`, ghi khi cao hơn kỷ lục cũ (mọi lúc và tuần), trả `top` + `topWeek` |
+| POST | `/api/round` | `{level, players}` lúc vòng bắt đầu, trả `{token}`: vé có chữ ký của server, ghi giờ bắt đầu |
+| POST | `/api/scores` | `{level, pid, name, score, emoji, token}`, ghi khi cao hơn kỷ lục cũ (mọi lúc và tuần), trả `top` + `topWeek` |
 | POST | `/api/stats` | `{level, players, deaths:[{at, reason}]}`, ghi một lượt chơi và kết quả từng người; không gửi pid, tên hoặc ảnh |
 | GET | `/api/stats` | `{stats: {<màn>: {plays, reasons, pipes}}}`; thống kê tổng hợp của mọi màn |
 
-`reason` là `pipe`, `ground`, `ceiling`, `icicle`, `fire`, `hazard` hoặc `alive`; `at` là số ống đã qua khi chết (người sống dùng điểm hiện tại). Index 30 trở lên được gộp thành bucket `30+`. Vòng có bot không được gửi. Tên bảng xếp hạng tối đa 10 ký tự, tên mặc định như "Bạn 1" bị từ chối. Giới hạn 60 yêu cầu mỗi phút mỗi IP.
+`reason` là `pipe`, `ground`, `ceiling`, `icicle`, `fire`, `hazard` hoặc `alive`; `at` là số ống đã qua khi chết (người sống dùng điểm hiện tại). Index 30 trở lên được gộp thành bucket `30+`. Vòng có bot không được gửi. Tên bảng xếp hạng tối đa 10 ký tự, tên mặc định như "Bạn 1" bị từ chối. Giới hạn 60 yêu cầu mỗi phút mỗi IP; riêng xin vé 60 lần và gửi điểm 100 lần mỗi 10 phút.
+
+Điểm chỉ được nhận khi kèm vé đúng màn, còn hạn (2 giờ), mỗi tên dùng vé một lần (tối đa bằng số người của vòng), và từ lúc xin vé đã đủ thời gian bay qua chừng ấy ống ở tốc độ tối đa của màn (`spawnDist / maxSpeed`, nới 20%). Sai thì trả 400 `round` hoặc `time`. Cách này không chặn được 100% vì game chạy ở trình duyệt, nhưng gửi điểm thẳng từ console không còn lên bảng.
 
 ## Cấu trúc
 
