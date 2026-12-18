@@ -7,21 +7,29 @@
  *                                                      -> { board, period, week, resetsAt, top: [{name, score, emoji, at, me}] }
  *        (tham số cũ `level=` vẫn nhận, coi như board)
  *   GET  /api/bests?pid=<máy>                          -> { bests: { <màn>: {name, score, me} } }
- *   POST /api/scores {level, pid, name, score, emoji}  -> { improved, best, weekImproved, weekBest, top, topWeek }
+ *   POST /api/round {level, players}                   -> { token }  (vé của một vòng, xin lúc vòng bắt đầu)
+ *   POST /api/scores {level, pid, name, score, emoji, token} -> { improved, best, weekImproved, weekBest, top, topWeek }
  *   POST /api/stats {level, players, deaths:[{at, reason}]} -> ghi thống kê ẩn danh
  *   GET  /api/stats                                    -> thống kê của mọi màn
  *
  * pid = mã ngẫu nhiên mỗi trình duyệt tự tạo. Kỷ lục lưu theo pid + tên, nên người khác máy
  * trùng tên không ghi đè được. pid không bao giờ trả ra ngoài; client chỉ nhận cờ `me`.
+ *
+ * Chống gửi điểm giả: điểm phải kèm vé do server ký (HMAC, khoá SCORE_SECRET) lúc vòng bắt đầu.
+ * Vé đúng màn, còn hạn, mỗi tên dùng một lần, và thời gian từ lúc phát vé phải đủ để bay qua
+ * chừng ấy ống ở tốc độ tối đa. Không chặn được 100% (game chạy ở trình duyệt) nhưng gửi điểm
+ * từ console không còn được ngay.
  */
 'use strict';
 const http = require('http');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { createStore, weekId, weekResetsAt } = require('./store');
 
 const ROOT = path.resolve(__dirname, '..');
 const LEVELS = require(path.join(ROOT, 'web/js/levels.js'));
+const { DEFAULTS } = require(path.join(ROOT, 'web/js/engine/flappy.js'));
 const LEVEL_IDS = new Set(LEVELS.map(l => l.id));
 const BOARDS = new Set([...LEVEL_IDS, 'total']);
 const PERIODS = new Set(['all', 'week']);
@@ -83,6 +91,46 @@ function validateStats(b) {
   return null;
 }
 
+const ROUND_TTL = 2 * 3600 * 1000;   // vé hết hạn sau 2 giờ
+const TOKEN_RE = /^([a-z0-9]+)\.([1-4])\.(\d{10,15})\.([a-f0-9]{16})\.([a-f0-9]{64})$/;
+
+/** Thời gian tối thiểu (ms) để qua `score` ống: mỗi ống cách nhau ít nhất spawnDist px, game chạy 60 tick/giây
+ *  và không nhanh hơn maxSpeed px/tick. Nới 20% cho trễ mạng lúc xin vé. */
+function minRoundMs(level, score) {
+  const l = LEVELS.find(x => x.id === level) || {};
+  const spawnDist = l.spawnDist || DEFAULTS.spawnDist, maxSpeed = l.maxSpeed || DEFAULTS.maxSpeed;
+  return score * spawnDist / maxSpeed / 60 * 1000 * 0.8;
+}
+
+/** Vé vòng chơi: "màn.số người.lúc phát.mã ngẫu nhiên.chữ ký". Vé đã dùng nhớ trong bộ nhớ, không lưu Redis. */
+function makeRounds(secret, now) {
+  const used = new Map();   // mã ngẫu nhiên -> { names: Set, exp }
+  const sign = data => crypto.createHmac('sha256', secret).update(data).digest('hex');
+  return {
+    issue(level, players) {
+      const data = `${level}.${players}.${now()}.${crypto.randomBytes(8).toString('hex')}`;
+      return `${data}.${sign(data)}`;
+    },
+    /** Trả mã lỗi ('round' | 'time') hoặc null; hợp lệ thì ghi nhận tên này đã dùng vé. */
+    use(token, level, name, score) {
+      const m = typeof token === 'string' && TOKEN_RE.exec(token);
+      if (!m) return 'round';
+      const [, lv, players, at, nonce, sig] = m;
+      if (!crypto.timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(sign(`${lv}.${players}.${at}.${nonce}`), 'hex'))) return 'round';
+      if (lv !== level) return 'round';
+      const t = now(), age = t - Number(at);
+      if (age < 0 || age > ROUND_TTL) return 'round';
+      if (age < minRoundMs(level, score)) return 'time';
+      for (const [k, u] of used) if (u.exp < t) used.delete(k);
+      const u = used.get(nonce) || { names: new Set(), exp: Number(at) + ROUND_TTL };
+      if (u.names.has(name) || u.names.size >= Number(players)) return 'round';
+      u.names.add(name);
+      used.set(nonce, u);
+      return null;
+    }
+  };
+}
+
 /** Giới hạn tần suất đơn giản theo IP (trong bộ nhớ). */
 function makeLimiter(max = 60, windowMs = 60000) {
   const hits = new Map();
@@ -99,6 +147,9 @@ function makeLimiter(max = 60, windowMs = 60000) {
 function createServer(opts = {}) {
   const store = opts.store || createStore();
   const allow = makeLimiter();
+  // Riêng phát vé và gửi điểm: chặt hơn, đủ cho 4 người chơi liên tục
+  const allowRound = makeLimiter(60, 600000), allowScore = makeLimiter(100, 600000);
+  const rounds = makeRounds(opts.secret || process.env.SCORE_SECRET || crypto.randomBytes(32).toString('hex'), opts.now || Date.now);
   // Bỏ key nội bộ, chỉ báo `me` cho đúng máy đang hỏi
   const pub = (e, pid) => ({ name: e.name, score: e.score, emoji: e.emoji, at: e.at, me: !!pid && e.key.startsWith(pid + ':') });
   const pidOf = url => { const p = url.searchParams.get('pid'); return p && PID_RE.test(p) ? p : null; };
@@ -139,12 +190,23 @@ function createServer(opts = {}) {
           await store.recordStats(body.level, body.deaths);
           return json(res, 200, { ok: true });
         }
+        if (req.method === 'POST' && url.pathname === '/api/round') {
+          if (!allowRound(ip)) return json(res, 429, { error: 'Chậm lại một chút nhé' });
+          let body;
+          try { body = JSON.parse(await readBody(req)); } catch (e) { return json(res, 400, { error: 'json' }); }
+          if (!body || !LEVEL_IDS.has(body.level)) return json(res, 400, { error: 'level' });
+          if (!Number.isInteger(body.players) || body.players < 1 || body.players > 4) return json(res, 400, { error: 'players' });
+          return json(res, 200, { token: rounds.issue(body.level, body.players) });
+        }
         if (req.method === 'POST' && url.pathname === '/api/scores') {
+          if (!allowScore(ip)) return json(res, 429, { error: 'Chậm lại một chút nhé' });
           let body;
           try { body = JSON.parse(await readBody(req)); } catch (e) { return json(res, 400, { error: 'json' }); }
           const err = validate(body);
           if (err) return json(res, 400, { error: err });
           const name = cleanName(body.name);
+          const bad = rounds.use(body.token, body.level, name, body.score);
+          if (bad) return json(res, 400, { error: bad });
           const r = await store.submit(body.level, `${body.pid}:${name}`, name, body.score, body.emoji || '🙂');
           const [top, topWeek] = await Promise.all([store.top(body.level, 'all'), store.top(body.level, 'week')]);
           return json(res, 200, { ...r, top: top.map(e => pub(e, body.pid)), topWeek: topWeek.map(e => pub(e, body.pid)), resetsAt: weekResetsAt() });
@@ -175,6 +237,7 @@ function createServer(opts = {}) {
 if (require.main === module) {
   const PORT = +(process.env.PORT || 8080);
   const store = createStore();
+  if (!process.env.SCORE_SECRET) console.warn('Chưa đặt SCORE_SECRET: khoá ký vé đổi mỗi lần khởi động, vòng đang chơi lúc deploy sẽ không gửi được điểm.');
   // Dựng bảng tổng một lần từ kỷ lục từng màn có từ trước; lỗi thì vẫn chạy game bình thường
   store.rebuildTotal([...LEVEL_IDS])
     .then(done => { if (done) console.log('Đã dựng bảng tổng từ dữ liệu cũ'); })
@@ -182,4 +245,4 @@ if (require.main === module) {
     .finally(() => createServer({ store }).listen(PORT, () => console.log(`Dual Face tại http://localhost:${PORT}/  (kho điểm: ${store.kind})`)));
 }
 
-module.exports = { createServer, validate, validateStats, cleanName };
+module.exports = { createServer, validate, validateStats, cleanName, minRoundMs };

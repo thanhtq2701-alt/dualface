@@ -2,6 +2,10 @@
 
 Những thay đổi người chơi thấy được trong Dual Face, mới nhất ở trên. Ngày là ngày lên nhánh `main` (cũng là ngày lên https://dualface.onrender.com). Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 12/12/2026: `docs/PROJECT.md`, mục "Đã làm".
 
+## 18/12/2026
+
+- Bảng xếp hạng online chỉ nhận điểm từ vòng chơi thật; điểm gửi thẳng tới máy chủ bị từ chối. (#14)
+
 ## 15/12/2026
 
 - Cuối trang chủ có biển dẫn về Thanh's City (Cầu tàu vui chơi) và liên kết sang Cờ Chill, Science Lab, Quote Sim, The Oval. (#11)

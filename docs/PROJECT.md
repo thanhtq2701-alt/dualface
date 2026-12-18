@@ -126,6 +126,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v2.9: màn hình rộng có cảnh của màn tràn ra hai bên khung chơi; đếm 3-2-1 nhanh hơn (khoảng 2 giây thay vì 3,1). (15/12/2026)
 - v3.0: nhạc riêng từng màn (tạo bằng code), nút âm thanh ba chế độ, cảnh nền thêm chi tiết nhỏ chuyển động chậm. (15/12/2026)
 - v3.0.1: biển dẫn về Thanh's City ở cuối trang chủ (logo, liên kết tới Cầu tàu vui chơi và bốn sản phẩm khác, mở tab mới); danh sách nằm ở hằng số `CITY_SIGN` trong `app.js`. (15/12/2026)
+- v3.0.2: chặn gửi điểm giả. Mỗi vòng xin vé `POST /api/round` (HMAC, khoá `SCORE_SECRET`); `POST /api/scores` bắt buộc có vé đúng màn, còn hạn, mỗi tên một lần, và đủ thời gian chơi thật cho số ống; giới hạn xin vé và gửi điểm theo IP. (18/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

@@ -95,7 +95,13 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Nhạc: thu 14 kiểu ra file, đỉnh 0,07–0,10 so với 0,08 của tiếng nhảy, rồi hạ thêm 20%. Nút âm thanh xoay đúng ba chế độ và được nhớ.
 - `npm test`: 77/77 (thêm 4 test nhạc). Chrome headless hai ngôn ngữ, không lỗi console.
 
+## Kiểm tra v3.0.2 (18/12/2026)
+- Người chơi thử gửi được điểm 999 cho mọi màn bằng một đoạn code dán vào console; bảng xếp hạng thật bị phủ điểm giả.
+- Sau sửa: gửi điểm không có vé trả 400 `round`; vé giả, vé màn khác, vé dùng lại, vé quá 2 giờ đều bị từ chối; gửi sớm hơn thời gian tối thiểu trả `time` (999 ống ở Đồng cỏ cần khoảng 16,6 phút).
+- `npm test`: 79/79. `npm run shot` với server chạy trên máy: mỗi vòng xin vé, không lỗi console.
+
 ## Cần chơi thử thật (chưa làm được tự động)
+- [ ] Sau khi lên Render: chơi một vòng với tên riêng, điểm lên bảng online như trước; `SCORE_SECRET` có trong Environment.
 - [x] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm được lưu. (14/12/2026)
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
 - [ ] Nút "Lưu ảnh kết quả" trên điện thoại (hộp thoại chia sẻ) và trên máy tính (tải PNG).

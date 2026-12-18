@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createServer, validate, validateStats, cleanName } = require('../server/index.js');
+const { createServer, validate, validateStats, cleanName, minRoundMs } = require('../server/index.js');
 const { memoryStore, upstashStore, weekId, weekResetsAt, KEYS } = require('../server/store.js');
 
 const PID_A = 'aaaaaaaaaaaa1111', PID_B = 'bbbbbbbbbbbb2222';
@@ -9,13 +9,23 @@ const PID_A = 'aaaaaaaaaaaa1111', PID_B = 'bbbbbbbbbbbb2222';
 const T_W47 = Date.UTC(2026, 10, 21, 5, 0);
 const T_W48 = Date.UTC(2026, 10, 23, 5, 0);
 
+// Đồng hồ giả của server (chỉ dùng cho vé vòng chơi); test tự cho thời gian trôi
+let clock = Date.now();
+const wait = ms => { clock += ms; };
+
 async function withServer(store, fn) {
-  const srv = createServer({ store });
+  const srv = createServer({ store, secret: 'test-secret', now: () => clock });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;
   try { await fn(base); } finally { await new Promise(r => srv.close(r)); }
 }
-const post = (base, body) => fetch(base + '/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const postJson = (base, path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const roundToken = async (base, level, players = 1) => (await (await postJson(base, '/api/round', { level, players })).json()).token;
+/** Gửi điểm như một vòng chơi thật: xin vé, chờ 20 phút (đủ cho 999 ống ở mọi màn), rồi gửi. */
+const post = async (base, body) => {
+  if (!('token' in body)) { body = { ...body, token: await roundToken(base, body.level) }; wait(20 * 60 * 1000); }
+  return postJson(base, '/api/scores', body);
+};
 const postStats = (base, body) => fetch(base + '/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const get = async (base, q) => (await fetch(base + q)).json();
 
@@ -238,6 +248,45 @@ test('API: gửi điểm trả top mọi lúc + tuần; trùng tên khác máy l
     assert.equal((await fetch(base + '/api/scores?board=total&period=month')).status, 400);
     assert.equal((await post(base, { level: 'meadow', pid: PID_A, name: 'Bạn 1', score: 9 })).status, 400);
     assert.equal((await fetch(base + '/api/scores', { method: 'POST', body: '{oops' })).status, 400);
+  });
+});
+
+test('minRoundMs: thời gian tối thiểu tăng theo số ống, theo spawnDist/maxSpeed của màn', () => {
+  assert.equal(minRoundMs('meadow', 10), 10 * 240 / 3.2 / 60 * 1000 * 0.8);
+  assert.ok(minRoundMs('meadow', 999) > 15 * 60 * 1000, '999 ống ở Đồng cỏ cần hơn 15 phút');
+  assert.ok(minRoundMs('meadow', 999) < 20 * 60 * 1000, 'helper post() chờ 20 phút là đủ');
+});
+
+test('API vé vòng chơi: thiếu/giả/sai màn/quá nhanh/dùng lại/hết hạn đều bị từ chối', async () => {
+  await withServer(memoryStore(), async base => {
+    const body = { level: 'meadow', pid: PID_A, name: 'An', score: 10, emoji: '😎' };
+    const error = async r => [r.status, (await r.json()).error];
+
+    assert.deepEqual(await error(await postJson(base, '/api/round', { level: 'nope', players: 1 })), [400, 'level']);
+    assert.deepEqual(await error(await postJson(base, '/api/round', { level: 'meadow', players: 5 })), [400, 'players']);
+    assert.deepEqual(await error(await post(base, { ...body, token: undefined })), [400, 'round'], 'gửi kiểu console như cũ: không có vé');
+
+    let token = await roundToken(base, 'meadow');
+    assert.match(token, /^meadow\.1\.\d+\.[a-f0-9]{16}\.[a-f0-9]{64}$/);
+    wait(minRoundMs('meadow', 10) - 1000);
+    assert.deepEqual(await error(await post(base, { ...body, token })), [400, 'time'], 'chưa đủ thời gian bay qua 10 ống');
+    assert.deepEqual(await error(await post(base, { ...body, token: token.replace(/^meadow/, 'sunset') })), [400, 'round'], 'sửa màn thì sai chữ ký');
+    const forged = token.slice(0, -1) + (token.endsWith('0') ? '1' : '0');
+    assert.deepEqual(await error(await post(base, { ...body, token: forged })), [400, 'round'], 'chữ ký giả');
+    assert.deepEqual(await error(await post(base, { ...body, level: 'cave', token })), [400, 'round'], 'vé màn khác');
+    wait(2000);
+    assert.equal((await post(base, { ...body, token })).status, 200);
+    assert.deepEqual(await error(await post(base, { ...body, token })), [400, 'round'], 'mỗi tên chỉ dùng vé một lần');
+
+    token = await roundToken(base, 'meadow', 2);
+    wait(60 * 1000);
+    assert.equal((await post(base, { ...body, name: 'Bình', score: 3, token })).status, 200);
+    assert.equal((await post(base, { ...body, name: 'Chi', score: 3, token })).status, 200);
+    assert.deepEqual(await error(await post(base, { ...body, name: 'Dũng', score: 3, token })), [400, 'round'], 'vé 2 người chỉ đủ 2 tên');
+
+    token = await roundToken(base, 'meadow');
+    wait(3 * 3600 * 1000);
+    assert.deepEqual(await error(await post(base, { ...body, token })), [400, 'round'], 'vé quá 2 giờ');
   });
 });
 

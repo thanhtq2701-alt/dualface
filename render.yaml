@@ -17,3 +17,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
+      # Khoá ký vé vòng chơi (chống gửi điểm giả); Render tự sinh một lần
+      - key: SCORE_SECRET
+        generateValue: true
