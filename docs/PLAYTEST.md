@@ -119,7 +119,18 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Một cú nhảy đúng lúc gió lên bắt đầu: trước cao 107px (lặng gió 57px), sau 71px; Bão tố 125px → 74px. Gió lên đã thổi đủ lực thì cú nhảy cao khoảng 97px.
 - `npm test`: 81/81 (thêm test gió tăng/giảm dần, gió lên 85%, gió xuống đủ lực).
 
+## Kiểm tra v3.0.6 (19/12/2026)
+- Người chơi thử báo trọng lực đảo ngay lúc qua ống nên không kịp phản ứng, đề xuất đếm ngược khoảng 0,5 giây. Chủ dự án muốn xem 0,5 giây có tối ưu không, đừng dài quá mất hay.
+- Đo bằng bot có thời gian phản xạ (sau khi đảo vẫn điều khiển theo chiều cũ trong 0,33 / 0,5 / 0,67 giây; có đếm ngược thì bắt đầu chuẩn bị từ lúc thấy đếm), 400 ván. Tỉ lệ chết ở ống ngay sau lúc đảo:
+  - không đếm (bản cũ): 31% / 66% / 90% (mô hình này bi quan với bản cũ vì người thật còn đoán được lúc qua ống);
+  - đếm 0,33 giây: 1,2% / 1,7% / 16%; đếm 0,4 giây: 1,5% / 0,6% / 6,8%;
+  - đếm 0,5 giây: 1,1% / 1,1% / 1,2%; đếm 0,67 hoặc 1 giây: khoảng 1%. Các ống khác khoảng 3%.
+- Chọn 0,5 giây: ngắn nhất mà cả người phản xạ chậm cũng kịp; dài hơn không giảm thêm. Phải lùi ống sau thêm quãng bay lúc đếm: nếu không, lúc đảo dồn sát ống kế tiếp và cả bot phản xạ hoàn hảo cũng chết 4,5-6,2%.
+- Với bot phản xạ hoàn hảo, độ khó gần như giữ nguyên: qua màn 85,0% → 86,8%.
+- Chrome headless: vạch đếm ngược hiện đúng chỗ chữ báo đảo, ngắn dần rồi đảo, tiếng Việt và tiếng Anh, không lỗi console. `npm test`: 82/82. `npm run shot`: 24 cảnh không lỗi console.
+
 ## Cần chơi thử thật (chưa làm được tự động)
+- [ ] Hỗn loạn: vạch đếm ngược 0,5 giây có đủ kịp đổi tay không, có thấy chậm hay mất hay không (chỉnh `flipDelay` trong `levels.js`, 30 tick = 0,5 giây).
 - [ ] Gió (Gió lốc, Thanh City, Bão tố): gió lên còn làm chim bay vọt không, lực nhạt dần sau khi mũi tên tắt có gây khó hiểu không, độ khó còn đủ không.
 - [ ] Màn khe đứng yên (Hoàng hôn, Hang động, Mặt trăng): còn gặp cặp ống không qua nổi không, độ khó còn đủ hay không.
 - [ ] Ô đặt tên ở màn kết quả: người mới có để ý và đặt tên không; trên điện thoại bàn phím ảo có che nút "Lên bảng" không.

@@ -194,6 +194,46 @@ test('Hỗn loạn: báo trước một ống rồi mới đảo trọng lực',
   assert.equal(g.gravityDir, 1);
 });
 
+test('Hỗn loạn: qua ống đảo thì đếm ngược flipDelay tick rồi mới đảo; ống sau lùi thêm quãng bay lúc đếm', () => {
+  const events = [];
+  const g = new DF.Flappy(DF.levelById('chaos'), [{ slot: 0, name: 'P0' }], { rng: DF.util.seeded(2), onEvent: name => events.push(name) });
+  g.started = true;
+  const { flipEvery: every, flipDelay: delay } = g.level.mechanics, p = g.players[0];
+  assert.ok(delay > 0);
+  g.nextSpawnX = 9999;   // không có ống trong lúc thử
+  g.maxScore = every; p.score = every;
+  g.popups.push({ text: '⚠ SẮP ĐẢO!', x: 0, y: 120, life: 70 });
+  const rects = [], drawn = [];
+  const ctx = new Proxy({ fillText: s => drawn.push(s), fillRect: (...a) => rects.push(a), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }) },
+    { get: (o, k) => (k in o ? o[k] : () => {}) });
+  const dirs = [];
+  for (let t = 0; t <= delay; t++) {
+    p.y = 280; p.vy = 0; g.update(idle); dirs.push(g.gravityDir);
+    if (t === 9) { g.draw(ctx, 0); assert.equal(g.flipIn, delay - 10); }
+  }
+  assert.deepEqual(events.filter(e => e === 'flipSoon' || e === 'flip'), ['flipSoon', 'flip']);
+  assert.ok(dirs.slice(0, delay).every(d => d === 1), 'chưa đảo trong lúc đếm');
+  assert.equal(dirs[delay], -1, 'đảo đúng sau flipDelay tick');
+  assert.equal(g.flipIn, null);
+  assert.ok(drawn.includes('⬆ ĐẢO NGƯỢC'), 'lúc đếm hiện chữ chiều sắp đổi');
+  assert.ok(rects.some(r => Math.abs(r[2] - 160 * (delay - 10) / delay) < 1e-9), 'vạch ngắn dần theo số tick còn lại');
+  assert.ok(!g.popups.some(x => x.text === '⚠ SẮP ĐẢO!'), 'vạch đếm ngược thay chỗ chữ báo trước');
+  assert.ok(g.popups.some(x => x.text === '⬆ ĐẢO NGƯỢC'));
+
+  // Ống ngay sau ống đảo lùi thêm 40px cộng quãng bay trong lúc đếm
+  const h = game('chaos', 1);
+  h.spawned = every - 1;
+  const before = h.nextSpawnX;
+  h.spawnPipe();
+  assert.ok(Math.abs(h.nextSpawnX - before - (40 + delay * h.speed)) < 1e-9);
+
+  // Màn không đặt flipDelay thì vẫn đảo ngay như trước
+  const old = new DF.Flappy(Object.assign({}, DF.levelById('chaos'), { mechanics: { flipEvery: every } }), [{ slot: 0, name: 'P0' }], { rng: DF.util.seeded(3) });
+  old.started = true; old.maxScore = every; old.players[0].y = 280;
+  old.update(idle);
+  assert.equal(old.gravityDir, -1);
+});
+
 test('gió: lực tăng dần trong 20 tick, gió lên chỉ 85%, gió xuống đủ lực, hết gió thì giảm dần', () => {
   const g = game('wind', 1), p = g.players[0];
   const { strength: s, duration } = g.level.mechanics.wind;

@@ -76,7 +76,8 @@ Sân chơi luôn là 400×600 để ai cũng thấy như nhau (công bằng trê
 | `mechanics.hazards {chance,kind}` | dơi/thiên thạch sinh cùng ống, `kind: 'bat' | 'rock'` |
 | `mechanics.wind {strength,period,duration}` | gió có cảnh báo 50 tick trước; lực thật `windNow` tăng/giảm dần trong `WIND_RAMP` = 20 tick, gió lên chỉ bằng `WIND_UP` = 85% gió xuống |
 | `mechanics.lightning {chance}` | mỗi tick có xác suất chớp, che ống khi flash > 0.55 |
-| `mechanics.flipEvery` | đảo trọng lực mỗi N ống; báo "SẮP ĐẢO!" trước một ống, ống sau lúc đảo lùi thêm 40px |
+| `mechanics.flipEvery` | đảo trọng lực mỗi N ống; báo "SẮP ĐẢO!" trước một ống, ống sau lúc đảo lùi thêm 40px cộng quãng bay lúc đếm ngược |
+| `mechanics.flipDelay` | qua ống đảo thì đếm ngược bấy nhiêu tick (chữ chiều sắp đổi + vạch ngắn dần, sự kiện `flipSoon`) rồi mới đảo; không đặt thì đảo ngay. Hỗn loạn: 30 tick |
 | `mechanics.icicles {chance}` | nhũ băng dưới ống trên, hai loại ngang nhau: mảnh rơi `ICE_LEAD` tick trước khi người bay đầu tới (bay cao), to không rơi tới khi mọi người đã qua (bay thấp) |
 | `mechanics.fireballs {chance}` | xác suất có miệng phun giữa ống này và ống kế; cầu lửa lên tới đỉnh (quanh độ cao khe vừa chui ra) đúng lúc người bay đầu tới, rồi rơi xuống |
 | `mechanics.mirror` | chỉ lật hình trong `draw()` (ống tới từ bên trái); `update()` giữ nguyên nên bot/test không đổi. Chữ (tên, popup, vật phẩm) được lật lại cho đọc được |
@@ -132,6 +133,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v3.0.3: người còn tên mặc định đặt tên ngay ở màn kết quả (`claimForm`/`claimScore` trong `app.js`), điểm vòng vừa chơi gửi bằng vé của vòng và tên được giữ cho vòng sau; Enter trong ô tên không mở vòng mới; vòng có bot không gửi điểm online. (19/12/2026)
 - v3.0.4: giới hạn độ lệch tâm giữa hai khe liền nhau (`maxStep`, mặc định 200px) trong `spawnPipe()`, vẫn gọi số ngẫu nhiên một lần như cũ. Đo bằng bot 300 ván mỗi màn: lệch từ 200px trở lên làm bot chết 21-100% mỗi ống. Sau sửa, tỉ lệ bot qua màn: Hoàng hôn 62,7% → 71,0%, Hỗn loạn 78,0% → 82,7%, các màn khác lệch không quá 3 điểm. (19/12/2026)
 - v3.0.5: gió dịu hơn theo góp ý chơi thử: lực gió thật (`windNow`) tăng/giảm dần trong 20 tick thay vì ập tới trong một tick, gió lên chỉ bằng 85% gió xuống; `wind` vẫn là gió đã báo để vẽ mũi tên. Đo bằng bot: gần như mọi cái chết ở ba màn có gió xảy ra lúc gió lên (gấp 10-30 lần lúc lặng). Tỉ lệ bot qua màn: Gió lốc 21,7% → 26,7%, Thanh City 44,3% → 54,0%, Bão tố 11,7% → 14,0%. (19/12/2026)
+- v3.0.6: Hỗn loạn đếm ngược 0,5 giây (`mechanics.flipDelay: 30`) trước khi đảo trọng lực, có vạch và tiếng "tích"; ống sau ống đảo lùi thêm quãng bay lúc đếm nên thời gian sau khi đảo giữ như cũ. Đo bằng bot có thời gian phản xạ: không đếm thì người phản xạ 0,5 giây chết 66% ở ống ngay sau lúc đảo, đếm 0,5 giây còn khoảng 1%; đếm ngắn hơn chưa đủ cho người phản xạ chậm, dài hơn không giảm thêm. Bản tiếng Anh của "⬆ ĐẢO NGƯỢC" đổi thành "⬆ UPSIDE DOWN" để đọc đúng cả lúc đang đếm. (19/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
