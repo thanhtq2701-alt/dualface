@@ -100,7 +100,14 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Sau sửa: gửi điểm không có vé trả 400 `round`; vé giả, vé màn khác, vé dùng lại, vé quá 2 giờ đều bị từ chối; gửi sớm hơn thời gian tối thiểu trả `time` (999 ống ở Đồng cỏ cần khoảng 16,6 phút).
 - `npm test`: 79/79. `npm run shot` với server chạy trên máy: mỗi vòng xin vé, không lỗi console.
 
+## Kiểm tra v3.0.3 (19/12/2026)
+- Sau khi dọn điểm giả, bảng thật chỉ có 2 tên dù thống kê có hơn 120 vòng: phần lớn người chơi giữ tên mặc định nên điểm không được gửi. Người chơi thử cũng báo không thấy điểm của bạn bè.
+- Chrome headless với server trên máy: 2 người tên mặc định đặt tên ngay ở màn kết quả và điểm lên bảng bằng vé của vòng; tên mặc định và tên trùng trong vòng bị báo lỗi; Enter trong ô tên không mở vòng mới; tên được giữ cho vòng sau. Vòng có bot không gửi điểm, bảng không đổi.
+- Điện thoại 390px, 4 người, tiếng Anh: 4 ô đặt tên vừa khung, không tràn ngang; ô và nút cao 44px (còn khoảng 41px khi khung thu nhỏ, như mọi nút khác).
+- `npm test`: 79/79. `npm run shot`: 24 cảnh không lỗi console.
+
 ## Cần chơi thử thật (chưa làm được tự động)
+- [ ] Ô đặt tên ở màn kết quả: người mới có để ý và đặt tên không; trên điện thoại bàn phím ảo có che nút "Lên bảng" không.
 - [ ] Sau khi lên Render: chơi một vòng với tên riêng, điểm lên bảng online như trước; `SCORE_SECRET` có trong Environment.
 - [x] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm được lưu. (14/12/2026)
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
