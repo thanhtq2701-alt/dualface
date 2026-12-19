@@ -74,7 +74,7 @@ Sân chơi luôn là 400×600 để ai cũng thấy như nhau (công bằng trê
 | `goal` | số ống để qua màn |
 | `mechanics.movingPipes {amp,freq}` | khe trượt hình sin |
 | `mechanics.hazards {chance,kind}` | dơi/thiên thạch sinh cùng ống, `kind: 'bat' | 'rock'` |
-| `mechanics.wind {strength,period,duration}` | gió có cảnh báo 50 tick trước |
+| `mechanics.wind {strength,period,duration}` | gió có cảnh báo 50 tick trước; lực thật `windNow` tăng/giảm dần trong `WIND_RAMP` = 20 tick, gió lên chỉ bằng `WIND_UP` = 85% gió xuống |
 | `mechanics.lightning {chance}` | mỗi tick có xác suất chớp, che ống khi flash > 0.55 |
 | `mechanics.flipEvery` | đảo trọng lực mỗi N ống; báo "SẮP ĐẢO!" trước một ống, ống sau lúc đảo lùi thêm 40px |
 | `mechanics.icicles {chance}` | nhũ băng dưới ống trên, hai loại ngang nhau: mảnh rơi `ICE_LEAD` tick trước khi người bay đầu tới (bay cao), to không rơi tới khi mọi người đã qua (bay thấp) |
@@ -131,6 +131,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - `tools/purge-scores.js`: chủ dự án chạy trên máy với 2 biến Upstash để dọn điểm giả; mặc định chỉ liệt kê dòng có điểm từ 500 trở lên, `--apply` mới xoá (`ZREM`/`HDEL` ở bảng mọi lúc, 4 tuần gần nhất, bảng tổng và meta). (19/12/2026)
 - v3.0.3: người còn tên mặc định đặt tên ngay ở màn kết quả (`claimForm`/`claimScore` trong `app.js`), điểm vòng vừa chơi gửi bằng vé của vòng và tên được giữ cho vòng sau; Enter trong ô tên không mở vòng mới; vòng có bot không gửi điểm online. (19/12/2026)
 - v3.0.4: giới hạn độ lệch tâm giữa hai khe liền nhau (`maxStep`, mặc định 200px) trong `spawnPipe()`, vẫn gọi số ngẫu nhiên một lần như cũ. Đo bằng bot 300 ván mỗi màn: lệch từ 200px trở lên làm bot chết 21-100% mỗi ống. Sau sửa, tỉ lệ bot qua màn: Hoàng hôn 62,7% → 71,0%, Hỗn loạn 78,0% → 82,7%, các màn khác lệch không quá 3 điểm. (19/12/2026)
+- v3.0.5: gió dịu hơn theo góp ý chơi thử: lực gió thật (`windNow`) tăng/giảm dần trong 20 tick thay vì ập tới trong một tick, gió lên chỉ bằng 85% gió xuống; `wind` vẫn là gió đã báo để vẽ mũi tên. Đo bằng bot: gần như mọi cái chết ở ba màn có gió xảy ra lúc gió lên (gấp 10-30 lần lúc lặng). Tỉ lệ bot qua màn: Gió lốc 21,7% → 26,7%, Thanh City 44,3% → 54,0%, Bão tố 11,7% → 14,0%. (19/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

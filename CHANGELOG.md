@@ -4,6 +4,7 @@ Những thay đổi người chơi thấy được trong Dual Face, mới nhất
 
 ## 19/12/2026
 
+- Gió lên dịu hơn: lực gió tăng dần thay vì ập tới ngay lúc vừa nhảy, và gió lên yếu hơn gió xuống một chút. (#18)
 - Hai ống liền nhau không còn chênh độ cao quá nhiều, bớt những cặp một cao một thấp gần như không qua được. (#17)
 - Ai chưa đặt tên riêng có thể đặt tên ngay ở màn kết quả để điểm vòng vừa chơi lên bảng xếp hạng online. (#16)
 

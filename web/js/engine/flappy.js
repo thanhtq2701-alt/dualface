@@ -15,6 +15,8 @@
   const HIT_PAD = 7;      // hitbox nhỏ hơn hình vẽ cho dễ chịu
   const ICE_LEAD = 28;    // nhũ băng mảnh rơi trước khi người chơi tới bấy nhiêu tick
   const FIRE_G = 0.2;     // trọng lực của cầu lửa
+  const WIND_RAMP = 20;   // lực gió tăng/giảm dần trong bấy nhiêu tick, không ập tới đúng lúc vừa nhảy
+  const WIND_UP = 0.85;   // gió lên chỉ mạnh bằng chừng này so với gió xuống (gió lên dễ làm chim bay vọt)
   const JOIN_TICKS = 120; // sau cú nhảy đầu tiên, người chưa nhấn còn lơ lửng tối đa 2 giây (chưa có ống nào tới)
 
   const DEFAULTS = {
@@ -65,8 +67,9 @@
       this.shake = 0;
       this.flash = 0;         // chớp sét (0..1)
       this.gravityDir = 1;    // 1 xuống, -1 lên (màn đảo trọng lực)
-      this.wind = 0;          // lực gió hiện tại (px/tick, dương = đẩy xuống)
+      this.wind = 0;          // gió đang thổi theo báo (px/tick, dương = đẩy xuống)
       this.windTimer = 0; this.windWarn = 0;
+      this.windNow = 0;       // lực gió thật đang đẩy chim: tiến dần tới `wind` (gió đã báo, dùng để vẽ)
       this.nextSpawnX = W + 60;
       this.spawned = 0;       // số ống đã sinh (màn Boss: cứ `boss.every` ống có một ống khổng lồ)
       this.lastGapMid = null; // tâm khe của ống vừa sinh (lúc sinh), để giới hạn độ lệch với ống kế tiếp
@@ -247,6 +250,9 @@
         this.windTimer--;
         if (this.windWarn > 0) { this.windWarn--; if (this.windWarn === 0) { this.wind = this.pendingWind; this.windLeft = M.wind.duration; this.onEvent('wind', this.wind); } }
         if (this.windLeft > 0) { this.windLeft--; if (this.windLeft === 0) this.wind = 0; }
+        // Lực thật tiến dần tới gió đang thổi trong WIND_RAMP tick; gió lên yếu hơn gió xuống
+        const target = this.wind < 0 ? this.wind * WIND_UP : this.wind, step = M.wind.strength / WIND_RAMP;
+        this.windNow = Math.abs(target - this.windNow) <= step ? target : this.windNow + Math.sign(target - this.windNow) * step;
       }
       // Sét: chớp sáng che ống
       if (M.lightning) {
@@ -275,7 +281,7 @@
         if (p.big > 0) p.big--;
         p.size = p.small > 0 ? 0.65 : p.big > 0 ? 1.4 : 1;
         const g = L.gravity * (p.feather > 0 ? 0.55 : 1);
-        p.vy = U().clamp(p.vy + g * this.gravityDir + this.wind, -L.maxVy, L.maxVy);
+        p.vy = U().clamp(p.vy + g * this.gravityDir + this.windNow, -L.maxVy, L.maxVy);
         p.y += p.vy;
         p.tilt = U().clamp(p.vy * 0.09 * this.gravityDir, -0.5, Math.PI / 3);
         if (p.flap > 0) p.flap--;
