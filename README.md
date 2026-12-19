@@ -79,7 +79,7 @@ Cần Node 22 trở lên. Không cần `npm install`.
 
 ```bash
 npm start            # game + API bảng xếp hạng: http://localhost:8080
-npm test             # 77 test: vật lý, bắt đầu vòng, giải đấu, từng màn với bot, vật phẩm, cơ chế màn, nhạc, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
+npm test             # 79 test: vật lý, bắt đầu vòng, giải đấu, từng màn với bot, vật phẩm, cơ chế màn, nhạc, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
 npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console
 ```
 
@@ -111,6 +111,8 @@ Lịch sử trận và biểu đồ tiến bộ chỉ lưu trên thiết bị hi
 
 Điểm chỉ được nhận khi kèm vé đúng màn, còn hạn (2 giờ), mỗi tên dùng vé một lần (tối đa bằng số người của vòng), và từ lúc xin vé đã đủ thời gian bay qua chừng ấy ống ở tốc độ tối đa của màn (`spawnDist / maxSpeed`, nới 20%). Sai thì trả 400 `round` hoặc `time`. Cách này không chặn được 100% vì game chạy ở trình duyệt, nhưng gửi điểm thẳng từ console không còn lên bảng.
 
+Dọn điểm giả đã lọt lên bảng: đặt `UPSTASH_REDIS_REST_URL` và `UPSTASH_REDIS_REST_TOKEN` trong terminal rồi chạy `node tools/purge-scores.js` (chỉ liệt kê dòng có điểm từ 500 trở lên, đổi bằng `--min`), xem lại danh sách, sau đó thêm `--apply` để xoá các dòng đó khỏi mọi bảng (mọi lúc, tuần, tổng) và meta. Script chỉ dùng `ZREM`/`HDEL` trên khoá `df:v2:`.
+
 ## Cấu trúc
 
 ```
@@ -122,7 +124,7 @@ web/js/levels.js      cấu hình 13 màn
 web/js/app.js         màn hình, vòng lặp 60Hz, HUD, giải đấu, ảnh kết quả, bảng online
 server/               index.js (tĩnh + API, Node thuần), store.js (Upstash REST hoặc bộ nhớ)
 tests/                node --test
-tools/                serve.js (server tĩnh), screenshot.js (Chrome headless qua DevTools Protocol)
+tools/                serve.js (server tĩnh), screenshot.js (Chrome headless qua DevTools Protocol), purge-scores.js (dọn điểm giả trên Upstash)
 docs/                 PROJECT.md (kiến trúc, cách thêm màn, lộ trình), PLAYTEST.md, images/
 old/                  bản v1 một file
 render.yaml           Render Blueprint
