@@ -70,6 +70,7 @@ Sân chơi luôn là 400×600 để ai cũng thấy như nhau (công bằng trê
 | `speed, speedRamp, maxSpeed` | tốc độ cuộn = min(max, speed + ramp × điểm cao nhất) |
 | `gap, gapMin, gapShrink` | khe = max(gapMin, gap − shrink × điểm cao nhất) |
 | `spawnDist` | khoảng cách giữa các ống |
+| `maxStep` | tâm hai khe liền nhau lệch tối đa bấy nhiêu px (mặc định 200; khe trượt còn dao động thêm quanh vị trí gốc) |
 | `goal` | số ống để qua màn |
 | `mechanics.movingPipes {amp,freq}` | khe trượt hình sin |
 | `mechanics.hazards {chance,kind}` | dơi/thiên thạch sinh cùng ống, `kind: 'bat' | 'rock'` |
@@ -129,6 +130,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v3.0.2: chặn gửi điểm giả. Mỗi vòng xin vé `POST /api/round` (HMAC, khoá `SCORE_SECRET`); `POST /api/scores` bắt buộc có vé đúng màn, còn hạn, mỗi tên một lần, và đủ thời gian chơi thật cho số ống; giới hạn xin vé và gửi điểm theo IP. (18/12/2026)
 - `tools/purge-scores.js`: chủ dự án chạy trên máy với 2 biến Upstash để dọn điểm giả; mặc định chỉ liệt kê dòng có điểm từ 500 trở lên, `--apply` mới xoá (`ZREM`/`HDEL` ở bảng mọi lúc, 4 tuần gần nhất, bảng tổng và meta). (19/12/2026)
 - v3.0.3: người còn tên mặc định đặt tên ngay ở màn kết quả (`claimForm`/`claimScore` trong `app.js`), điểm vòng vừa chơi gửi bằng vé của vòng và tên được giữ cho vòng sau; Enter trong ô tên không mở vòng mới; vòng có bot không gửi điểm online. (19/12/2026)
+- v3.0.4: giới hạn độ lệch tâm giữa hai khe liền nhau (`maxStep`, mặc định 200px) trong `spawnPipe()`, vẫn gọi số ngẫu nhiên một lần như cũ. Đo bằng bot 300 ván mỗi màn: lệch từ 200px trở lên làm bot chết 21-100% mỗi ống. Sau sửa, tỉ lệ bot qua màn: Hoàng hôn 62,7% → 71,0%, Hỗn loạn 78,0% → 82,7%, các màn khác lệch không quá 3 điểm. (19/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

@@ -106,7 +106,14 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Điện thoại 390px, 4 người, tiếng Anh: 4 ô đặt tên vừa khung, không tràn ngang; ô và nút cao 44px (còn khoảng 41px khi khung thu nhỏ, như mọi nút khác).
 - `npm test`: 79/79. `npm run shot`: 24 cảnh không lỗi console.
 
+## Kiểm tra v3.0.4 (19/12/2026)
+- Người chơi thử báo có cặp ống một cao một thấp không qua được.
+- Đo bằng bot, 300 ván mỗi màn: tỉ lệ chết mỗi ống tăng vọt khi tâm hai khe liền nhau lệch nhiều (Hoàng hôn: 0,9% khi lệch dưới 50px, 41% khi lệch 200-250px, 73% khi lệch từ 250px). Gộp 9 màn khe đứng yên: lệch từ 200px phải leo lên thì chết 21-100%, phải rơi xuống thì chết 29-33%. Dưới 150px thì 2-9%.
+- So các mức giới hạn 180/200/220px, chọn 200px: bỏ hết các cặp lệch từ 200px mà độ khó gần như giữ nguyên. Tỉ lệ bot qua màn trước → sau: Hoàng hôn 62,7 → 71,0%, Hỗn loạn 78,0 → 82,7%, Hang động 27,7 → 29,0%, Băng giá 88,0 → 90,0%, Núi lửa 24,0 → 21,3%, Ống khổng lồ 61,0 → 63,0%; các màn còn lại lệch không quá 3 điểm.
+- `npm test`: 80/80 (thêm test giới hạn độ lệch, khe vẫn trải khắp chiều cao).
+
 ## Cần chơi thử thật (chưa làm được tự động)
+- [ ] Màn khe đứng yên (Hoàng hôn, Hang động, Mặt trăng): còn gặp cặp ống không qua nổi không, độ khó còn đủ hay không.
 - [ ] Ô đặt tên ở màn kết quả: người mới có để ý và đặt tên không; trên điện thoại bàn phím ảo có che nút "Lên bảng" không.
 - [ ] Sau khi lên Render: chơi một vòng với tên riêng, điểm lên bảng online như trước; `SCORE_SECRET` có trong Environment.
 - [x] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm được lưu. (14/12/2026)

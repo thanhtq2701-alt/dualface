@@ -165,3 +165,27 @@ test('khe thu hẹp dần nhưng không nhỏ hơn gapMin', () => {
   assert.equal(g.pipes[0].gapH, l.gapMin);
   assert.ok(g.pipes[0].gapY >= DF.Flappy.DEFAULTS.margin);
 });
+
+test('hai khe liền nhau lệch tâm không quá maxStep, khe vẫn trải khắp chiều cao', () => {
+  const { maxStep, margin } = DF.Flappy.DEFAULTS, floor = DF.Flappy.H - DF.Flappy.GROUND_H;
+  const steps = level => {
+    const g = new DF.Flappy(level, players(1), { rng: DF.util.seeded(40 + level.order) });
+    const mids = [];
+    for (let k = 0; k < 300; k++) {
+      g.maxScore = k;   // khe hẹp dần như lúc chơi
+      g.spawnPipe();
+      const p = g.pipes[g.pipes.length - 1];
+      assert.ok(p.baseY >= margin && p.baseY + p.gapH <= floor - margin, `${level.id}: khe nằm trong lề`);
+      mids.push(p.baseY + p.gapH / 2);
+    }
+    return { mids, diffs: mids.slice(1).map((m, i) => Math.abs(m - mids[i])) };
+  };
+  DF.LEVELS.forEach(l => {
+    const { mids, diffs } = steps(l);
+    assert.ok(Math.max(...diffs) <= maxStep + 1e-9, `${l.id}: lệch ${Math.max(...diffs)}`);
+    assert.ok(Math.max(...mids) - Math.min(...mids) > 150, `${l.id}: khe không bị dồn vào giữa`);
+    assert.ok(diffs.some(d => d > maxStep * 0.8), `${l.id}: vẫn có khe lệch nhiều`);
+  });
+  const custom = steps(Object.assign({}, DF.LEVELS[0], { id: 'custom', maxStep: 40 }));
+  assert.ok(Math.max(...custom.diffs) <= 40 + 1e-9, 'màn tự đặt maxStep');
+});

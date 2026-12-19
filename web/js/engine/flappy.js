@@ -23,6 +23,7 @@
     gap: 170, gapMin: 130, gapShrink: 2,   // gap giảm `gapShrink` px mỗi ống, tới gapMin
     spawnDist: 230,                        // khoảng cách giữa các ống (px)
     pipeW: 62, margin: 70,                 // margin: khoảng cách tối thiểu từ mép tới khe
+    maxStep: 200,                          // tâm hai khe liền nhau lệch tối đa bấy nhiêu px (lệch hơn thì gần như không qua được)
     goal: 10,                              // số ống để "qua màn"
     mechanics: {}
   };
@@ -68,6 +69,7 @@
       this.windTimer = 0; this.windWarn = 0;
       this.nextSpawnX = W + 60;
       this.spawned = 0;       // số ống đã sinh (màn Boss: cứ `boss.every` ống có một ống khổng lồ)
+      this.lastGapMid = null; // tâm khe của ống vừa sinh (lúc sinh), để giới hạn độ lệch với ống kế tiếp
       this.distance = 0;      // quãng đường đã trôi
       this.started = false;   // chưa ai nhấn thì chim lơ lửng
       this.cleared = false;
@@ -95,8 +97,13 @@
       this.spawned++;
       const boss = !!M.boss && this.spawned % M.boss.every === 0;
       const gap = Math.max(L.gapMin, L.gap - L.gapShrink * this.maxScore) + (boss ? M.boss.extraGap : 0);
-      const top = L.margin, bottom = H - GROUND_H - L.margin - gap;
-      const gapY = this.rand(top, Math.max(top, bottom));
+      const top = L.margin, bottom = Math.max(top, H - GROUND_H - L.margin - gap);
+      // Khe mới vẫn ngẫu nhiên đều, nhưng tâm chỉ lệch tối đa maxStep so với khe trước
+      const prev = this.lastGapMid;
+      const lo = prev == null ? top : U().clamp(prev - L.maxStep - gap / 2, top, bottom);
+      const hi = prev == null ? bottom : U().clamp(prev + L.maxStep - gap / 2, top, bottom);
+      const gapY = this.rand(lo, hi);
+      this.lastGapMid = gapY + gap / 2;
       const pipe = {
         x: W + 20, w: boss ? M.boss.w : L.pipeW, gapY, gapH: gap, baseY: gapY,
         passed: new Set(), phase: this.rand(0, Math.PI * 2),
