@@ -193,3 +193,29 @@ test('Hỗn loạn: báo trước một ống rồi mới đảo trọng lực',
   assert.ok(g.popups.some(x => x.text === '⚠ SẮP ĐẢO!'));
   assert.equal(g.gravityDir, 1);
 });
+
+test('gió: lực tăng dần trong 20 tick, gió lên chỉ 85%, gió xuống đủ lực, hết gió thì giảm dần', () => {
+  const g = game('wind', 1), p = g.players[0];
+  const { strength: s, duration } = g.level.mechanics.wind;
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const blow = dir => { g.windTimer = 9999; g.windWarn = 1; g.pendingWind = dir * s; };   // gió bắt đầu ở tick kế tiếp
+  const tick = () => { p.y = 250; p.vy = 0; g.update(idle); return g.windNow; };           // giữ chim lơ lửng giữa sân
+
+  blow(-1);
+  const up = [tick()];
+  assert.equal(g.wind, -s, 'mũi tên vẫn báo đúng gió đã báo');
+  assert.ok(near(up[0], -s / 20), 'tick đầu chỉ có 1/20 lực');
+  assert.ok(near(p.vy, g.level.gravity + up[0]), 'chim chịu lực thật windNow, không phải gió đã báo');
+  for (let i = 1; i < duration + 25; i++) up.push(tick());
+  assert.ok(up.slice(0, 17).every((v, i) => i === 0 || v < up[i - 1]), 'tăng dần đều');
+  assert.ok(near(up[16], -0.85 * s) && up[15] > -0.85 * s, 'đủ lực gió lên sau 17 tick');
+  assert.ok(near(Math.min(...up), -0.85 * s), 'gió lên tối đa 85%');
+  assert.equal(g.wind, 0);
+  assert.equal(up[up.length - 1], 0, 'hết gió thì lực về 0');
+  assert.ok(up[duration] < 0 && up[duration] > -0.85 * s, 'lực giảm dần chứ không tắt đột ngột');
+
+  blow(1);
+  const down = Array.from({ length: 30 }, tick);
+  assert.ok(near(down[19], s) && down[18] < s, 'gió xuống đủ lực sau 20 tick');
+  assert.ok(near(Math.max(...down), s), 'gió xuống không bị giảm');
+});

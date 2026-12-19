@@ -112,7 +112,15 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - So các mức giới hạn 180/200/220px, chọn 200px: bỏ hết các cặp lệch từ 200px mà độ khó gần như giữ nguyên. Tỉ lệ bot qua màn trước → sau: Hoàng hôn 62,7 → 71,0%, Hỗn loạn 78,0 → 82,7%, Hang động 27,7 → 29,0%, Băng giá 88,0 → 90,0%, Núi lửa 24,0 → 21,3%, Ống khổng lồ 61,0 → 63,0%; các màn còn lại lệch không quá 3 điểm.
 - `npm test`: 80/80 (thêm test giới hạn độ lệch, khe vẫn trải khắp chiều cao).
 
+## Kiểm tra v3.0.5 (19/12/2026)
+- Người chơi thử báo gió lên quá mạnh: vừa bấm nhảy thì gió đổi, chim bay vọt gấp đôi, có lúc không qua được.
+- Đo bằng bot, 300 ván mỗi màn (số lần chết trên 1000 tick, lặng / gió lên / gió xuống): Gió lốc 0,21 / 7,10 / 0,00; Thanh City 0,32 / 3,54 / 0,00; Bão tố 0,33 / 8,98 / 0,02. Gần như mọi cái chết xảy ra lúc gió lên.
+- Thử: chỉ cho gió tăng dần (độ khó với bot gần như không đổi); tăng dần + gió lên 85%; tăng dần + gió lên 75%. Chọn 85% để chỉ giảm nhẹ. Tỉ lệ bot qua màn trước → sau: Gió lốc 21,7 → 26,7%, Thanh City 44,3 → 54,0%, Bão tố 11,7 → 14,0%.
+- Một cú nhảy đúng lúc gió lên bắt đầu: trước cao 107px (lặng gió 57px), sau 71px; Bão tố 125px → 74px. Gió lên đã thổi đủ lực thì cú nhảy cao khoảng 97px.
+- `npm test`: 81/81 (thêm test gió tăng/giảm dần, gió lên 85%, gió xuống đủ lực).
+
 ## Cần chơi thử thật (chưa làm được tự động)
+- [ ] Gió (Gió lốc, Thanh City, Bão tố): gió lên còn làm chim bay vọt không, lực nhạt dần sau khi mũi tên tắt có gây khó hiểu không, độ khó còn đủ không.
 - [ ] Màn khe đứng yên (Hoàng hôn, Hang động, Mặt trăng): còn gặp cặp ống không qua nổi không, độ khó còn đủ hay không.
 - [ ] Ô đặt tên ở màn kết quả: người mới có để ý và đặt tên không; trên điện thoại bàn phím ảo có che nút "Lên bảng" không.
 - [ ] Sau khi lên Render: chơi một vòng với tên riêng, điểm lên bảng online như trước; `SCORE_SECRET` có trong Environment.
