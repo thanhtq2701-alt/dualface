@@ -148,6 +148,8 @@ test('cơ chế riêng: ống di chuyển thay đổi gapY, đảo trọng lực
   chaos.maxScore = 5; // giả lập đã qua 5 ống
   chaos.players[0].y = 300;
   chaos.update(idle);
+  assert.equal(chaos.gravityDir, 1, 'đếm ngược trước khi đảo');
+  for (let t = 0; t < chaos.level.mechanics.flipDelay; t++) chaos.update(idle);
   assert.equal(chaos.gravityDir, -1);
 
   const wind = new DF.Flappy(DF.levelById('wind'), players(1, true), { rng: DF.util.seeded(7) });

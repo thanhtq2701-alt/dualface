@@ -175,7 +175,7 @@
       },
       gravity: 0.3, jump: -5.8, speed: 2.8, speedRamp: 0.04, maxSpeed: 4.3,
       gap: 185, gapMin: 150, gapShrink: 1.5, spawnDist: 240, goal: 15, items: ITEMS,
-      mechanics: { flipEvery: 5, movingPipes: { amp: 25, freq: 0.03 } },
+      mechanics: { flipEvery: 5, flipDelay: 30, movingPipes: { amp: 25, freq: 0.03 } },
       theme: { sky: ['#3a0ca3', '#f72585'], pipe: '#4cc9f0', pipeDark: '#2a7fa6', ground: '#240046', groundTop: '#5a189a', backdrop: 'stars', pipeStyle: 'pipe' }
     }
   ];

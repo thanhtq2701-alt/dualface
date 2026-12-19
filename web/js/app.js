@@ -341,7 +341,7 @@
       if (next && DF.storage.unlock(next.id)) toast(tr('🔓 Mở khoá màn {n}: {name}', { n: next.order, name: lv(next).name }));
       else toast(tr('✔ Qua màn!'));
     }
-    else if (name === 'wind' || name === 'flip' || name === 'shield' || name === 'icicle') S.tick();
+    else if (name === 'wind' || name === 'flip' || name === 'flipSoon' || name === 'shield' || name === 'icicle') S.tick();
     else if (name === 'item') S.score();
     else if (name === 'fire' || name === 'boss') S.early();
     else if (name === 'lightning') S.hit();

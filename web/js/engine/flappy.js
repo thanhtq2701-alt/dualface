@@ -67,6 +67,7 @@
       this.shake = 0;
       this.flash = 0;         // chớp sét (0..1)
       this.gravityDir = 1;    // 1 xuống, -1 lên (màn đảo trọng lực)
+      this.flipIn = null;     // số tick đếm ngược còn lại trước khi đảo trọng lực (null = không đếm)
       this.wind = 0;          // gió đang thổi theo báo (px/tick, dương = đẩy xuống)
       this.windTimer = 0; this.windWarn = 0;
       this.windNow = 0;       // lực gió thật đang đẩy chim: tiến dần tới `wind` (gió đã báo, dùng để vẽ)
@@ -113,7 +114,8 @@
         moving: !!M.movingPipes && !boss, hidden: false, boss
       };
       if (boss) pipe.slide = (this.rng() < 0.5 ? -1 : 1) * M.boss.slide;
-      if (M.flipEvery && this.spawned % M.flipEvery === 0) this.nextSpawnX += 40;   // thêm một chút chỗ để quen chiều mới sau khi đảo
+      // Ống sau ống đảo lùi thêm: chỗ để quen chiều mới, cộng quãng bay trong lúc đếm ngược (thời gian sau khi đảo giữ như cũ)
+      if (M.flipEvery && this.spawned % M.flipEvery === 0) this.nextSpawnX += 40 + (M.flipDelay || 0) * this.speed;
       if (boss) this.nextSpawnX += pipe.w - L.pipeW;   // giữ khoảng trống tới ống kế tiếp như bình thường
       if (boss) { this.popups.push({ text: '⚠ ỐNG KHỔNG LỒ!', x: W / 2, y: 140, life: 80 }); this.onEvent('boss', pipe); }
       if (M.icicles && this.rng() < M.icicles.chance) {
@@ -259,10 +261,21 @@
         if (this.flash > 0) this.flash = Math.max(0, this.flash - 0.04);
         else if (this.rng() < M.lightning.chance) { this.flash = 1; this.onEvent('lightning'); }
       }
-      // Đảo trọng lực theo số ống
+      // Đảo trọng lực theo số ống: đếm ngược flipDelay tick (có vạch và tiếng) rồi mới đảo, để kịp đổi tay
       if (M.flipEvery) {
         const dir = (Math.floor(this.maxScore / M.flipEvery) % 2 === 0) ? 1 : -1;
-        if (dir !== this.gravityDir) { this.gravityDir = dir; this.onEvent('flip', dir); this.popups.push({ text: dir === 1 ? '⬇ TRỌNG LỰC' : '⬆ ĐẢO NGƯỢC', x: W / 2, y: 120, life: 70 }); }
+        if (dir === this.gravityDir) this.flipIn = null;
+        else {
+          if (this.flipIn == null) {
+            this.flipIn = M.flipDelay || 0;
+            if (this.flipIn > 0) {
+              this.popups = this.popups.filter(x => x.text !== '⚠ SẮP ĐẢO!');   // vạch đếm ngược thay chỗ chữ báo trước
+              this.onEvent('flipSoon', dir);
+            }
+          }
+          if (this.flipIn > 0) this.flipIn--;
+          else { this.flipIn = null; this.gravityDir = dir; this.onEvent('flip', dir); this.popups.push({ text: dir === 1 ? '⬇ TRỌNG LỰC' : '⬆ ĐẢO NGƯỢC', x: W / 2, y: 120, life: 70 }); }
+        }
       }
 
       // Vật lý người chơi
@@ -485,6 +498,8 @@
       if (this.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${this.flash * 0.9})`; ctx.fillRect(-10, -10, W + 20, H + 20); }
       ctx.restore();
       if (mirror && (this.windWarn > 0 || this.wind !== 0)) this.drawWind(ctx);
+
+      if (this.flipIn != null && this.level.mechanics.flipDelay) this.drawFlipCountdown(ctx);
 
       // Popup chữ
       this.popups.forEach(pp => {
@@ -743,6 +758,19 @@
         ctx.globalAlpha = Math.sin(this.tick * 0.4) > 0 ? 1 : 0.3; ctx.fillStyle = '#ffd166';
         ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', x, ic.y + ic.len + 16);
       }
+      ctx.restore();
+    }
+
+    /** Đếm ngược trước khi đảo trọng lực: chữ chiều sắp đổi (cùng chỗ, cùng kiểu chữ popup lúc đảo) và vạch ngắn dần. */
+    drawFlipCountdown(ctx) {
+      const left = this.flipIn / this.level.mechanics.flipDelay, bw = 160, y = 120;
+      const text = tr(this.gravityDir === 1 ? '⬆ ĐẢO NGƯỢC' : '⬇ TRỌNG LỰC');
+      ctx.save();
+      ctx.font = 'bold 26px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 5; ctx.strokeStyle = '#1b1b2f'; ctx.fillStyle = '#ffd166';
+      ctx.strokeText(text, W / 2, y); ctx.fillText(text, W / 2, y);
+      ctx.fillStyle = 'rgba(27,27,47,0.8)'; ctx.fillRect(W / 2 - bw / 2 - 2, y + 10, bw + 4, 12);
+      ctx.fillStyle = '#ffd166'; ctx.fillRect(W / 2 - bw / 2, y + 12, bw * left, 8);
       ctx.restore();
     }
 
