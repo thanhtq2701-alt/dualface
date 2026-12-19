@@ -2,6 +2,10 @@
 
 Những thay đổi người chơi thấy được trong Dual Face, mới nhất ở trên. Ngày là ngày lên nhánh `main` (cũng là ngày lên https://dualface.onrender.com). Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 12/12/2026: `docs/PROJECT.md`, mục "Đã làm".
 
+## 19/12/2026
+
+- Ai chưa đặt tên riêng có thể đặt tên ngay ở màn kết quả để điểm vòng vừa chơi lên bảng xếp hạng online. (#16)
+
 ## 18/12/2026
 
 - Bảng xếp hạng online chỉ nhận điểm từ vòng chơi thật; điểm gửi thẳng tới máy chủ bị từ chối. (#14)

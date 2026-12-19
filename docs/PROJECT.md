@@ -128,6 +128,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v3.0.1: biển dẫn về Thanh's City ở cuối trang chủ (logo, liên kết tới Cầu tàu vui chơi và bốn sản phẩm khác, mở tab mới); danh sách nằm ở hằng số `CITY_SIGN` trong `app.js`. (15/12/2026)
 - v3.0.2: chặn gửi điểm giả. Mỗi vòng xin vé `POST /api/round` (HMAC, khoá `SCORE_SECRET`); `POST /api/scores` bắt buộc có vé đúng màn, còn hạn, mỗi tên một lần, và đủ thời gian chơi thật cho số ống; giới hạn xin vé và gửi điểm theo IP. (18/12/2026)
 - `tools/purge-scores.js`: chủ dự án chạy trên máy với 2 biến Upstash để dọn điểm giả; mặc định chỉ liệt kê dòng có điểm từ 500 trở lên, `--apply` mới xoá (`ZREM`/`HDEL` ở bảng mọi lúc, 4 tuần gần nhất, bảng tổng và meta). (19/12/2026)
+- v3.0.3: người còn tên mặc định đặt tên ngay ở màn kết quả (`claimForm`/`claimScore` trong `app.js`), điểm vòng vừa chơi gửi bằng vé của vòng và tên được giữ cho vòng sau; Enter trong ô tên không mở vòng mới; vòng có bot không gửi điểm online. (19/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

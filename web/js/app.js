@@ -425,11 +425,11 @@
     if (!state.game.players.some(p => p.bot)) DF.api.recordStats(l.id, results.length, results.map(r => ({
       at: r.deathAt == null ? r.score : r.deathAt, reason: r.reason
     })));
-    submitOnline(results);
+    submitOnline(results, state.game.players.some(p => p.bot));
   }
 
   /* ---- Bảng xếp hạng online ---- */
-  async function submitOnline(results) {
+  async function submitOnline(results, bots = false) {
     const roundToken = state.roundToken;
     const box = $('#results-online');
     if (!DF.api.available) { box.classList.add('hidden'); return; }
@@ -439,10 +439,12 @@
     let data = null;
     const unnamed = [], newBests = [];
     const token = await roundToken;
-    for (const r of results) {
+    // Vòng có bot không lên bảng (giống thống kê): để bot tự bay không phải điểm thật
+    for (const r of bots ? [] : results) {
       if (r.score < 1) continue;
       const prof = state.profiles[r.slot];
-      if (!DF.api.canSubmit(prof.name)) { unnamed.push(prof.name); continue; }
+      // Còn tên mặc định: chưa gửi, màn kết quả hiện ô đặt tên để gửi điểm này bằng chính vé của vòng
+      if (!DF.api.canSubmit(prof.name)) { unnamed.push({ slot: r.slot, name: prof.name, score: r.score, draft: '', error: '', busy: false }); continue; }
       const res = await DF.api.submit(l.id, prof.name, r.score, prof.emoji, token);
       if (res && res.top) data = res;
       if (res && res.weekImproved) newBests.push(prof.name);
@@ -452,8 +454,47 @@
       if (a && w) data = { top: a.top, topWeek: w.top, resetsAt: w.resetsAt };
     }
     if (state.level !== l) return; // đã chuyển màn khác
-    state.online = { level: l, data, unnamed, newBests };
+    state.online = { level: l, data, unnamed, newBests, token, bots };
     renderOnlineBox();
+  }
+
+  /** Ô đặt tên ngay ở màn kết quả cho người còn tên mặc định. */
+  function claimForm(u) {
+    return `<form class="claim" data-slot="${u.slot}" style="--c:${state.profiles[u.slot].color}">
+      <label class="hint" for="claim-${u.slot}">${tr('✏️ {name}: đặt tên riêng để điểm vòng này lên bảng.', { name: `<b>${esc(u.name)}</b>` })}</label>
+      <div class="row"><input id="claim-${u.slot}" type="text" maxlength="10" autocomplete="nickname" placeholder="${esc(tr('Tên của bạn'))}" value="${esc(u.draft)}"${u.busy ? ' disabled' : ''}>
+        <button class="btn small" type="submit"${u.busy ? ' disabled' : ''}>${tr(u.busy ? 'Đang gửi điểm...' : '🌍 Lên bảng')}</button></div>
+      ${u.error ? `<div class="hint err" role="alert">${tr(u.error)}</div>` : ''}</form>`;
+  }
+  /** Slot của ô đặt tên đang được gõ (để vẽ lại khung mà không mất chỗ con trỏ). */
+  function focusedClaim() {
+    const f = document.activeElement && document.activeElement.closest && document.activeElement.closest('#results-online .claim');
+    return f ? +f.dataset.slot : null;
+  }
+  /** Gửi điểm vòng vừa chơi với tên mới; tên được giữ cho các vòng sau như khi đổi ở trang chủ. */
+  async function claimScore(u) {
+    const o = state.online;
+    if (!o || u.busy) return;
+    const name = u.draft.replace(/\s+/g, ' ').trim();
+    u.error = '';
+    if (!name || !DF.api.canSubmit(name)) u.error = 'Tên này chưa dùng được, chọn tên khác nhé.';
+    else if (activeProfiles().some(p => p.slot !== u.slot && p.name === name)) u.error = 'Tên này đã có người dùng trong vòng này.';
+    if (u.error) { renderOnlineBox(u.slot); return; }
+    const prof = state.profiles[u.slot];
+    prof.name = name; saveProfiles(); renderSide();
+    u.busy = true; renderOnlineBox();
+    const res = await DF.api.submit(o.level.id, name, u.score, prof.emoji, o.token);
+    u.busy = false;
+    if (state.online !== o) return;   // đã sang vòng khác
+    if (res && res.top) {
+      o.unnamed = o.unnamed.filter(x => x !== u);
+      o.data = { top: res.top, topWeek: res.topWeek, resetsAt: res.resetsAt };
+      if (res.weekImproved) o.newBests.push(name);
+      renderOnlineBox();
+    } else {
+      u.error = 'Chưa gửi được điểm. Tên đã được lưu, từ vòng sau điểm sẽ tự lên bảng.';
+      renderOnlineBox(u.slot);
+    }
   }
 
   /** Dòng thông báo mờ trong bảng. `text` là khoá dịch. */
@@ -483,12 +524,12 @@
     return DF.api.store === 'memory' ? `<div class="hint muted">${tr('Bảng tạm thời, sẽ xoá khi máy chủ khởi động lại.')}</div>` : '';
   }
 
-  function renderOnlineBox() {
+  function renderOnlineBox(focusSlot = focusedClaim()) {
     const box = $('#results-online'), o = state.online;
     if (!o) return;
     const l = o.level, period = state.onlinePeriod;
-    const note = o.unnamed.length
-      ? `<div class="hint">${tr('✏️ {names} chưa đặt tên riêng nên chưa lên bảng. Đổi tên ở trang chủ nhé.', { names: o.unnamed.map(esc).join(', ') })}</div>` : '';
+    const claims = o.unnamed.map(claimForm).join('');
+    const botNote = o.bots ? `<div class="hint muted">${tr('Vòng có bot không lên bảng xếp hạng.')}</div>` : '';
     if (!o.data) { box.innerHTML = `<div class="section-label">${tr('🌍 Bảng xếp hạng online')}</div>${muted('Không kết nối được máy chủ.')}`; return; }
     const tempNote = tempBoardNote();
     const top = period === 'week' ? o.data.topWeek || [] : o.data.top || [];
@@ -496,8 +537,15 @@
     const weekNote = period === 'week' && o.data.resetsAt ? `<div class="hint muted">${tr('Bảng tuần reset sau {time}.', { time: untilReset(o.data.resetsAt) })}</div>` : '';
     const nb = o.newBests.length && period === 'week' ? `<div class="hint">${tr('🔥 Kỷ lục tuần mới: {names}', { names: o.newBests.map(esc).join(', ') })}</div>` : '';
     box.innerHTML = `<div class="online-head"><div class="section-label">🌍 ${l.icon} ${lv(l).name}</div>${periodSeg('seg-online', period)}</div>` +
-      boardRows(top, empty) + nb + note + weekNote + tempNote +
+      boardRows(top, empty) + nb + claims + botNote + weekNote + tempNote +
       `<button id="btn-open-board" class="btn ghost small block">${tr('🏆 Xem bảng xếp hạng đầy đủ')}</button>`;
+    box.querySelectorAll('.claim').forEach(f => {
+      const u = o.unnamed.find(x => x.slot === +f.dataset.slot), input = f.querySelector('input');
+      input.addEventListener('input', () => { u.draft = input.value; });
+      f.addEventListener('submit', e => { e.preventDefault(); claimScore(u); });
+    });
+    const input = focusSlot != null && box.querySelector(`#claim-${focusSlot}`);
+    if (input && !input.disabled) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     box.querySelector('#seg-online').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       state.onlinePeriod = b.dataset.period; DF.audio.sfx.click(); renderOnlineBox();
@@ -904,7 +952,8 @@
         return;
       }
       if (state.screen === 'camera' && (e.code === 'Space' || e.code === 'Enter') && !$('#btn-capture').disabled) { e.preventDefault(); capture(); }
-      if (state.screen === 'results' && e.code === 'Enter') { e.preventDefault(); if (state.tournament) tournamentNext(); else startRound(false); }
+      // Enter trong ô đặt tên là gửi tên, không phải chơi lại
+      if (state.screen === 'results' && e.code === 'Enter' && !(e.target.closest && e.target.closest('.claim'))) { e.preventDefault(); if (state.tournament) tournamentNext(); else startRound(false); }
     });
     root.addEventListener('blur', () => { if (state.screen === 'playing') pause(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && state.screen === 'playing') pause(); DF.audio.setAsleep(document.hidden); });
