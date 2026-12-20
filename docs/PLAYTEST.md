@@ -129,7 +129,14 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Với bot phản xạ hoàn hảo, độ khó gần như giữ nguyên: qua màn 85,0% → 86,8%.
 - Chrome headless: vạch đếm ngược hiện đúng chỗ chữ báo đảo, ngắn dần rồi đảo, tiếng Việt và tiếng Anh, không lỗi console. `npm test`: 82/82. `npm run shot`: 24 cảnh không lỗi console.
 
+## Kiểm tra v3.0.7 (19/12/2026)
+- Người chơi thử: không biết cầu lửa sẽ bay cao hay thấp; thu nhỏ/phình to không biết lúc nào hết (nhấp nháy thì trùng với khiên).
+- Chủ dự án bỏ phương án vạch ngang đúng độ cao đỉnh (người chơi canh theo được, giảm độ khó nhiều), chọn 1-3 mũi tên báo thấp/vừa/cao. Vật phẩm: vạch đếm giờ dưới mặt, hai hiệu ứng thì hai vạch xếp chồng.
+- Chrome headless (ván đóng băng, 3 cầu lửa đặt sẵn, 4 người có hiệu ứng): mũi tên 3/2/1 đúng với cao/vừa/thấp; vạch nằm dưới mặt, không chạm vòng khiên, không đè tên; màn Gương đọc xuôi; không lỗi console.
+- `npm test`: 84/84 (thêm test số mũi tên theo độ cao, vạch đúng độ dài, đỏ lúc sắp hết, hai vạch xếp chồng). `npm run shot`: 24 cảnh không lỗi console.
+
 ## Cần chơi thử thật (chưa làm được tự động)
+- [ ] Núi lửa: mũi tên có dễ thấy và dễ hiểu không, màn có còn đủ nguy hiểm không. Vạch vật phẩm trên điện thoại có đủ to để để ý không.
 - [ ] Hỗn loạn: vạch đếm ngược 0,5 giây có đủ kịp đổi tay không, có thấy chậm hay mất hay không (chỉnh `flipDelay` trong `levels.js`, 30 tick = 0,5 giây).
 - [ ] Gió (Gió lốc, Thanh City, Bão tố): gió lên còn làm chim bay vọt không, lực nhạt dần sau khi mũi tên tắt có gây khó hiểu không, độ khó còn đủ không.
 - [ ] Màn khe đứng yên (Hoàng hôn, Hang động, Mặt trăng): còn gặp cặp ống không qua nổi không, độ khó còn đủ hay không.

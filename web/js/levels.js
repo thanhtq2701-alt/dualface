@@ -116,10 +116,10 @@
     {
       id: 'volcano', order: 9, name: 'Núi lửa', icon: '🌋', difficulty: 4, music: 'volcano',
       tagline: 'Cầu lửa phun lên giữa hai ống, đúng lúc bạn bay qua.',
-      tips: 'Tam giác cam nhấp nháy là miệng phun. Cầu lửa bay lên rồi rơi xuống: nhìn đỉnh của nó để chọn bay trên hay bay dưới.',
+      tips: 'Tam giác cam nhấp nháy là miệng phun; 1, 2 hay 3 mũi tên trên nó nghĩa là cầu lửa lên thấp, vừa hay cao. Cầu lửa bay lên rồi rơi xuống: chọn bay trên hay bay dưới nó.',
       en: {
         name: 'Volcano', tagline: 'Fireballs shoot up between the pipes just as you fly past.',
-        tips: 'A flashing orange triangle marks a vent. The fireball goes up and comes down: watch its peak and choose to fly over or under it.'
+        tips: 'A flashing orange triangle marks a vent; 1, 2 or 3 arrows above it mean the fireball goes low, middle or high. It goes up and comes down: choose to fly over or under it.'
       },
       gravity: 0.33, jump: -6.2, speed: 2.8, speedRamp: 0.04, maxSpeed: 4.1,
       gap: 175, gapMin: 140, gapShrink: 2, spawnDist: 240, goal: 12, items: ITEMS,
