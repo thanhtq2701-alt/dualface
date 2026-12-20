@@ -15,6 +15,9 @@
   const HIT_PAD = 7;      // hitbox nhỏ hơn hình vẽ cho dễ chịu
   const ICE_LEAD = 28;    // nhũ băng mảnh rơi trước khi người chơi tới bấy nhiêu tick
   const FIRE_G = 0.2;     // trọng lực của cầu lửa
+  const FIRE_MARGIN = 90; // đỉnh cầu lửa cách trần và đất ít nhất bấy nhiêu px
+  const ITEM_TICKS = { feather: 360, small: 420, big: 300 };   // thời gian hiệu lực của vật phẩm (tick)
+  const ITEM_WARN = 90;   // vạch đếm giờ vật phẩm chuyển đỏ khi còn bấy nhiêu tick (1,5 giây)
   const WIND_RAMP = 20;   // lực gió tăng/giảm dần trong bấy nhiêu tick, không ập tới đúng lúc vừa nhảy
   const WIND_UP = 0.85;   // gió lên chỉ mạnh bằng chừng này so với gió xuống (gió lên dễ làm chim bay vọt)
   const JOIN_TICKS = 120; // sau cú nhảy đầu tiên, người chưa nhấn còn lơ lửng tối đa 2 giây (chưa có ống nào tới)
@@ -132,7 +135,7 @@
       }
       if (M.fireballs && this.rng() < M.fireballs.chance) {
         // Miệng phun nằm giữa ống này và ống kế; đỉnh bay quanh độ cao khe vừa chui ra
-        const top = U().clamp(gapY + gap / 2 + this.rand(-90, 90), 90, H - GROUND_H - 90);
+        const top = U().clamp(gapY + gap / 2 + this.rand(-90, 90), FIRE_MARGIN, H - GROUND_H - FIRE_MARGIN);
         this.fireballs.push({ x: pipe.x + pipe.w + (L.spawnDist - pipe.w) / 2, y: H - GROUND_H, vy: 0, warn: 1, r: 16, top });
       }
       if (M.hazards) {
@@ -185,9 +188,9 @@
     circleOf(p, pad = HIT_PAD) { return { cx: p.x + p.w / 2, cy: p.y + p.h / 2, r: (p.w / 2) * p.size - pad }; }
     applyItem(p, kind) {
       if (kind === 'shield') p.shield = true;
-      else if (kind === 'feather') p.feather = 360;
-      else if (kind === 'small') { p.small = 420; p.big = 0; }
-      else if (kind === 'big') this.players.forEach(o => { if (o !== p && o.alive) { o.big = 300; o.small = 0; } });
+      else if (kind === 'feather') p.feather = ITEM_TICKS.feather;
+      else if (kind === 'small') { p.small = ITEM_TICKS.small; p.big = 0; }
+      else if (kind === 'big') this.players.forEach(o => { if (o !== p && o.alive) { o.big = ITEM_TICKS.big; o.small = 0; } });
       const names = { shield: '🛡️ KHIÊN', feather: '🪶 NHẸ TÊNH', small: '🍄 THU NHỎ', big: '🎈 ĐỐI THỦ PHÌNH TO' };
       this.popups.push({ text: names[kind], x: p.x + p.w / 2, y: p.y - 24, life: 60 });
       this.onEvent('item', p, kind);
@@ -774,11 +777,23 @@
       ctx.restore();
     }
 
+    /** Cầu lửa lên thấp (1), vừa (2) hay cao (3): chia đều khoảng độ cao đỉnh có thể có. Chỉ báo áng chừng, không cho biết đỉnh chính xác. */
+    fireLevel(f) {
+      const lo = FIRE_MARGIN, third = (H - GROUND_H - 2 * FIRE_MARGIN) / 3;
+      return f.top < lo + third ? 3 : f.top < lo + 2 * third ? 2 : 1;
+    }
+
     drawFireball(ctx, f) {
       ctx.save();
       if (f.warn > 0) {
         ctx.globalAlpha = Math.sin(this.tick * 0.5) > 0 ? 0.95 : 0.35;
         ctx.fillStyle = '#ff6b35'; ctx.beginPath(); ctx.moveTo(f.x - 12, H - GROUND_H - 4); ctx.lineTo(f.x + 12, H - GROUND_H - 4); ctx.lineTo(f.x, H - GROUND_H - 22); ctx.closePath(); ctx.fill();
+        // 1-3 mũi tên trên miệng phun: cầu lửa sẽ lên thấp, vừa hay cao
+        ctx.strokeStyle = '#ff6b35'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        for (let i = 0, n = this.fireLevel(f); i < n; i++) {
+          const y = H - GROUND_H - 30 - i * 9;
+          ctx.beginPath(); ctx.moveTo(f.x - 8, y + 5); ctx.lineTo(f.x, y); ctx.lineTo(f.x + 8, y + 5); ctx.stroke();
+        }
       } else {
         const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r + 6);
         g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#ff8c00'); g.addColorStop(1, 'rgba(255,60,0,0)');
@@ -878,6 +893,22 @@
       if (this.level.mechanics.mirror) ctx.scale(-1, 1);
       ctx.strokeText(p.name, 0, 0); ctx.fillText(p.name, 0, 0);
       ctx.restore();
+      // Vạch đếm giờ vật phẩm dưới mặt (không nhấp nháy vì khiên đã dùng): mỗi hiệu ứng một vạch xếp chồng, sắp hết thì đỏ
+      const timers = [['small', '🍄'], ['big', '🎈'], ['feather', '🪶']].filter(([k]) => p[k] > 0);
+      if (p.alive && timers.length) {
+        const bw = 30;
+        ctx.save();
+        ctx.translate(cx, cy + r * p.size + 13);   // dưới vòng khiên (bán kính + 7)
+        if (this.level.mechanics.mirror) ctx.scale(-1, 1);
+        ctx.font = '11px system-ui, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        timers.forEach(([k, icon], i) => {
+          const y = i * 10;
+          ctx.fillStyle = '#000'; ctx.fillText(icon, -bw / 2 - 9, y);
+          ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(-bw / 2 - 1, y - 3.5, bw + 2, 7);
+          ctx.fillStyle = p[k] <= ITEM_WARN ? '#ef476f' : '#ffd166'; ctx.fillRect(-bw / 2, y - 2.5, bw * Math.min(1, p[k] / ITEM_TICKS[k]), 5);
+        });
+        ctx.restore();
+      }
     }
   }
 

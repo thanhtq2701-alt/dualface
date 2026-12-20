@@ -234,6 +234,60 @@ test('Hỗn loạn: qua ống đảo thì đếm ngược flipDelay tick rồi m
   assert.equal(old.gravityDir, -1);
 });
 
+/** ctx giả ghi lại các lệnh vẽ cần kiểm tra. */
+function fakeCtx() {
+  const o = { strokes: 0, rects: [], texts: [] };
+  o.stroke = () => { o.strokes++; };
+  o.fillRect = (...a) => o.rects.push([o.fillStyle, ...a]);
+  o.fillText = (s, x, y) => o.texts.push([s, x, y]);
+  o.createLinearGradient = o.createRadialGradient = () => ({ addColorStop() {} });
+  return new Proxy(o, { get: (t, k) => (k in t ? t[k] : () => {}) });
+}
+
+test('Núi lửa: 1-3 mũi tên ở miệng phun báo cầu lửa lên thấp/vừa/cao, chỉ lúc cảnh báo, không cho biết đỉnh chính xác', () => {
+  const g = game('volcano', 1), floor = H - DF.Flappy.GROUND_H;
+  const lo = 90, hi = floor - 90, third = (hi - lo) / 3;
+  assert.equal(g.fireLevel({ top: lo }), 3);
+  assert.equal(g.fireLevel({ top: lo + third - 1 }), 3);
+  assert.equal(g.fireLevel({ top: lo + third + 1 }), 2);
+  assert.equal(g.fireLevel({ top: hi - third - 1 }), 2);
+  assert.equal(g.fireLevel({ top: hi }), 1);
+  [[lo, 3], [(lo + hi) / 2, 2], [hi, 1]].forEach(([top, n]) => {
+    const ctx = fakeCtx();
+    g.drawFireball(ctx, { x: 200, y: floor, vy: 0, warn: 1, r: 16, top });
+    assert.equal(ctx.strokes, n, `đỉnh ${top}: ${n} mũi tên`);
+  });
+  const flying = fakeCtx();
+  g.drawFireball(flying, { x: 200, y: 300, vy: -5, warn: 0, r: 16, top: lo });
+  assert.equal(flying.strokes, 0, 'cầu lửa đã phun thì không còn mũi tên');
+});
+
+test('vật phẩm: vạch đếm giờ dưới mặt ngắn dần, sắp hết thì đỏ, hai hiệu ứng là hai vạch xếp chồng', () => {
+  const g = game('sunset', 2), [a, b] = g.players;
+  const bars = p => { const ctx = fakeCtx(); g.drawPlayer(ctx, p); return ctx.rects.filter(r => r[0] === '#ffd166' || r[0] === '#ef476f'); };
+  assert.deepEqual(bars(a), [], 'không có hiệu ứng thì không có vạch');
+
+  g.applyItem(a, 'small');
+  const full = a.small;
+  a.small = full / 2;
+  let r = bars(a);
+  assert.equal(r.length, 1);
+  assert.equal(r[0][0], '#ffd166');
+  assert.ok(Math.abs(r[0][3] - 15) < 1e-9, 'còn nửa thời gian thì vạch dài nửa (30px)');
+  a.small = 60;
+  assert.equal(bars(a)[0][0], '#ef476f', 'còn dưới 1,5 giây thì đỏ');
+
+  g.applyItem(a, 'feather');
+  r = bars(a);
+  assert.equal(r.length, 2, 'thu nhỏ + nhẹ tênh: hai vạch');
+  assert.ok(r[1][2] > r[0][2], 'vạch thứ hai nằm dưới vạch thứ nhất');
+
+  g.applyItem(a, 'big');   // phình to áp lên đối thủ
+  assert.equal(bars(b).length, 1);
+  b.alive = false;
+  assert.deepEqual(bars(b), [], 'người đã thua thì không vẽ vạch');
+});
+
 test('gió: lực tăng dần trong 20 tick, gió lên chỉ 85%, gió xuống đủ lực, hết gió thì giảm dần', () => {
   const g = game('wind', 1), p = g.players[0];
   const { strength: s, duration } = g.level.mechanics.wind;
