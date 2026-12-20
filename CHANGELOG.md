@@ -2,6 +2,10 @@
 
 Những thay đổi người chơi thấy được trong Dual Face, mới nhất ở trên. Ngày là ngày lên nhánh `main` (cũng là ngày lên https://dualface.onrender.com). Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 12/12/2026: `docs/PROJECT.md`, mục "Đã làm".
 
+## 20/12/2026
+
+- Biển dẫn cuối trang chủ có thêm Combina trong danh sách sản phẩm của Thanh's City.
+
 ## 19/12/2026
 
 - Màn Núi lửa: 1, 2 hay 3 mũi tên trên miệng phun cho biết cầu lửa sẽ lên thấp, vừa hay cao. (#20)
