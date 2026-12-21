@@ -4,7 +4,7 @@ Những thay đổi người chơi thấy được trong Dual Face, mới nhất
 
 ## 20/12/2026
 
-- Biển dẫn cuối trang chủ có thêm Combina trong danh sách sản phẩm của Thanh's City.
+- Biển dẫn cuối trang chủ có thêm Combina trong danh sách sản phẩm của Thanh's City. (#21)
 
 ## 19/12/2026
 

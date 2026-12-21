@@ -135,13 +135,25 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Chrome headless (ván đóng băng, 3 cầu lửa đặt sẵn, 4 người có hiệu ứng): mũi tên 3/2/1 đúng với cao/vừa/thấp; vạch nằm dưới mặt, không chạm vòng khiên, không đè tên; màn Gương đọc xuôi; không lỗi console.
 - `npm test`: 84/84 (thêm test số mũi tên theo độ cao, vạch đúng độ dài, đỏ lúc sắp hết, hai vạch xếp chồng). `npm run shot`: 24 cảnh không lỗi console.
 
+## Mốc số liệu `/api/stats` (21/12/2026)
+Số liệu cộng dồn từ đầu, không tách theo phiên bản. Muốn xem riêng các bản từ v3.0.7 thì lấy số mới trừ đi mốc này.
+- Số vòng: Đồng cỏ 13, Hoàng hôn 16, Gương 5, Thành phố đêm 10, Ống khổng lồ 3, Hang động 16, Băng giá 2, Mặt trăng 7, Núi lửa 27, Gió lốc 9, Thanh City 4, Bão tố 19, Hỗn loạn 6. Tổng 137.
+- Chết vì cầu lửa ở Núi lửa: 12. Chết vì trần: Hỗn loạn 2, Gió lốc 1, Hoàng hôn 1.
+- Ngày 18/12, trước các bản v3.0.2-v3.0.7, tổng là 124. 13 vòng thêm chỉ ở Đồng cỏ (3), Hoàng hôn (8), Núi lửa (2), nên các màn có gió và Hỗn loạn chưa có vòng nào sau khi chỉnh.
+- Chưa đủ để chỉnh độ khó theo số liệu.
+- Dữ liệu gốc (`plays` số vòng, `reasons` lý do chết, `pipes` số ống lúc chết):
+
+```json
+{"stats":{"meadow":{"plays":13,"reasons":{"alive":2,"ground":8,"pipe":6},"pipes":{"0":8,"9":1,"24":1,"29":1,"30+":3}},"sunset":{"plays":16,"reasons":{"ceiling":1,"ground":1,"pipe":14},"pipes":{"0":2,"1":1,"3":1,"6":1,"8":1,"12":2,"14":1,"15":2,"16":1,"20":1,"23":1,"24":1,"30+":1}},"mirror":{"plays":5,"reasons":{"pipe":5},"pipes":{"8":1,"15":1,"19":1,"30+":2}},"city":{"plays":10,"reasons":{"pipe":10},"pipes":{"3":1,"5":1,"8":1,"9":1,"10":1,"12":1,"13":1,"15":1,"17":1,"30+":1}},"boss":{"plays":3,"reasons":{"pipe":3},"pipes":{"5":1,"21":1,"30+":1}},"cave":{"plays":16,"reasons":{"hazard":2,"pipe":13,"ground":1},"pipes":{"0":2,"1":1,"2":1,"8":2,"10":2,"11":1,"13":2,"23":1,"25":1,"28":2,"30+":1}},"ice":{"plays":2,"reasons":{"pipe":2},"pipes":{"20":1,"30+":1}},"moon":{"plays":7,"reasons":{"hazard":2,"pipe":5},"pipes":{"1":1,"10":3,"11":1,"18":1,"28":1}},"volcano":{"plays":27,"reasons":{"fire":12,"pipe":14,"ground":1},"pipes":{"0":3,"1":3,"2":1,"3":5,"4":2,"5":2,"6":3,"7":1,"8":1,"9":1,"15":1,"22":2,"30+":2}},"wind":{"plays":9,"reasons":{"ceiling":1,"ground":1,"pipe":7},"pipes":{"0":2,"2":3,"6":1,"7":1,"15":1,"16":1}},"thanhcity":{"plays":4,"reasons":{"pipe":4},"pipes":{"11":1,"15":2,"27":1}},"storm":{"plays":19,"reasons":{"ground":2,"pipe":17},"pipes":{"0":2,"1":5,"2":6,"3":1,"10":1,"12":1,"14":1,"17":1,"19":1}},"chaos":{"plays":6,"reasons":{"ceiling":2,"pipe":4},"pipes":{"5":3,"15":1,"20":1,"30+":1}}}}
+```
+
 ## Cần chơi thử thật (chưa làm được tự động)
 - [ ] Núi lửa: mũi tên có dễ thấy và dễ hiểu không, màn có còn đủ nguy hiểm không. Vạch vật phẩm trên điện thoại có đủ to để để ý không.
 - [ ] Hỗn loạn: vạch đếm ngược 0,5 giây có đủ kịp đổi tay không, có thấy chậm hay mất hay không (chỉnh `flipDelay` trong `levels.js`, 30 tick = 0,5 giây).
 - [ ] Gió (Gió lốc, Thanh City, Bão tố): gió lên còn làm chim bay vọt không, lực nhạt dần sau khi mũi tên tắt có gây khó hiểu không, độ khó còn đủ không.
 - [ ] Màn khe đứng yên (Hoàng hôn, Hang động, Mặt trăng): còn gặp cặp ống không qua nổi không, độ khó còn đủ hay không.
 - [ ] Ô đặt tên ở màn kết quả: người mới có để ý và đặt tên không; trên điện thoại bàn phím ảo có che nút "Lên bảng" không.
-- [ ] Sau khi lên Render: chơi một vòng với tên riêng, điểm lên bảng online như trước; `SCORE_SECRET` có trong Environment.
+- [x] Sau khi lên Render: điểm của người đặt tên riêng lên bảng online như trước; `SCORE_SECRET` có trong Environment. (20/12/2026)
 - [x] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm được lưu. (14/12/2026)
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
 - [ ] Nút "Lưu ảnh kết quả" trên điện thoại (hộp thoại chia sẻ) và trên máy tính (tải PNG).
