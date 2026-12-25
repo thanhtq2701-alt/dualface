@@ -109,6 +109,7 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 ## Kiểm tra v3.0.4 (19/12/2026)
 - Người chơi thử báo có cặp ống một cao một thấp không qua được.
 - Đo bằng bot, 300 ván mỗi màn: tỉ lệ chết mỗi ống tăng vọt khi tâm hai khe liền nhau lệch nhiều (Hoàng hôn: 0,9% khi lệch dưới 50px, 41% khi lệch 200-250px, 73% khi lệch từ 250px). Gộp 9 màn khe đứng yên: lệch từ 200px phải leo lên thì chết 21-100%, phải rơi xuống thì chết 29-33%. Dưới 150px thì 2-9%.
+- Đo lại ngày 25/12/2026, 6.000 ván Hoàng hôn trên bản trước khi sửa: 1,2% khi lệch dưới 50px, 2,2% khi lệch 50-100px, 6,4% khi lệch 100-150px, 14,7% khi lệch 150-200px, 39,7% khi lệch 200-250px, 59,9% khi lệch từ 250px (277 ống; con số 73% ở trên dựa trên mẫu rất nhỏ).
 - So các mức giới hạn 180/200/220px, chọn 200px: bỏ hết các cặp lệch từ 200px mà độ khó gần như giữ nguyên. Tỉ lệ bot qua màn trước → sau: Hoàng hôn 62,7 → 71,0%, Hỗn loạn 78,0 → 82,7%, Hang động 27,7 → 29,0%, Băng giá 88,0 → 90,0%, Núi lửa 24,0 → 21,3%, Ống khổng lồ 61,0 → 63,0%; các màn còn lại lệch không quá 3 điểm.
 - `npm test`: 80/80 (thêm test giới hạn độ lệch, khe vẫn trải khắp chiều cao).
 
@@ -125,6 +126,7 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
   - không đếm (bản cũ): 31% / 66% / 90% (mô hình này bi quan với bản cũ vì người thật còn đoán được lúc qua ống);
   - đếm 0,33 giây: 1,2% / 1,7% / 16%; đếm 0,4 giây: 1,5% / 0,6% / 6,8%;
   - đếm 0,5 giây: 1,1% / 1,1% / 1,2%; đếm 0,67 hoặc 1 giây: khoảng 1%. Các ống khác khoảng 3%.
+- Đo lại ngày 25/12/2026, cũng 400 ván, thứ tự như trên: không đếm 30,0% / 65,0% / 89,2%; đếm 0,33 giây 0,5% / 2,4% / 15,5%; đếm 0,4 giây 1,2% / 0,7% / 5,6%; đếm 0,5 giây 1,0% / 1,0% / 1,5%; đếm 0,67 giây 0,9% cả ba; đếm 1 giây 0,8% cả ba.
 - Chọn 0,5 giây: ngắn nhất mà cả người phản xạ chậm cũng kịp; dài hơn không giảm thêm. Phải lùi ống sau thêm quãng bay lúc đếm: nếu không, lúc đảo dồn sát ống kế tiếp và cả bot phản xạ hoàn hảo cũng chết 4,5-6,2%.
 - Với bot phản xạ hoàn hảo, độ khó gần như giữ nguyên: qua màn 85,0% → 86,8%.
 - Chrome headless: vạch đếm ngược hiện đúng chỗ chữ báo đảo, ngắn dần rồi đảo, tiếng Việt và tiếng Anh, không lỗi console. `npm test`: 82/82. `npm run shot`: 24 cảnh không lỗi console.

@@ -128,7 +128,7 @@ web/js/app.js         màn hình, vòng lặp 60Hz, HUD, giải đấu, ảnh k�
 server/               index.js (tĩnh + API, Node thuần), store.js (Upstash REST hoặc bộ nhớ)
 tests/                node --test
 tools/                serve.js (server tĩnh), screenshot.js (Chrome headless qua DevTools Protocol), purge-scores.js (dọn điểm giả trên Upstash)
-docs/                 PROJECT.md (kiến trúc, cách thêm màn, lộ trình), PLAYTEST.md, API.md (tiếng Anh), images/
+docs/                 PROJECT.md (kiến trúc, cách thêm màn, lộ trình), PLAYTEST.md, PLAYTEST.en.md và API.md (tiếng Anh), images/
 render.yaml           Render Blueprint
 ```
 
@@ -136,8 +136,8 @@ Thêm một màn = thêm một object vào [`web/js/levels.js`](web/js/levels.js
 
 ## Ai làm gì
 
-- **Thanh:** nghĩ ra ý tưởng chơi bằng mặt thật và ý tưởng các màn, sắp xếp lại rồi giao cho AI làm; chơi thử, quyết định sửa gì, bỏ gì; đọc lại code do AI viết. Bản đầu tiên ngày 03/02/2026 ([một file, 2 người chơi](https://github.com/thanhtq2701-alt/dualface/blob/80a223541e40f1db6768fa341a9fa5bc9e2fb45c/index.html)) do Thanh và AI cùng viết.
-- **AI (Claude và Copilot):** viết code của bản hiện tại từ tháng 11/2026, viết test, chạy thử nghiệm bằng bot, soạn mô tả PR và README.
+- **Thanh:** nghĩ ra ý tưởng chơi bằng mặt thật và ý tưởng các màn, sắp xếp lại rồi giao cho AI làm; chơi thử, quyết định sửa gì, bỏ gì. Bản đầu tiên ngày 03/02/2026 ([một file, 2 người chơi](https://github.com/thanhtq2701-alt/dualface/blob/80a223541e40f1db6768fa341a9fa5bc9e2fb45c/index.html)) do Thanh lên ý tưởng, AI viết code.
+- **AI:** viết toàn bộ code, cả bản tháng 2 lẫn bản hiện tại (từ tháng 11/2026). Công cụ của bản hiện tại là Claude và Copilot, cũng viết test, chạy thử nghiệm bằng bot, soạn mô tả PR và README.
 
 ## Lộ trình
 
