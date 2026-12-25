@@ -30,6 +30,7 @@ const { createStore, weekId, weekResetsAt } = require('./store');
 const ROOT = path.resolve(__dirname, '..');
 const LEVELS = require(path.join(ROOT, 'web/js/levels.js'));
 const { DEFAULTS } = require(path.join(ROOT, 'web/js/engine/flappy.js'));
+const { EMOJIS } = require(path.join(ROOT, 'web/js/core/util.js'));
 const LEVEL_IDS = new Set(LEVELS.map(l => l.id));
 const BOARDS = new Set([...LEVEL_IDS, 'total']);
 const PERIODS = new Set(['all', 'week']);
@@ -94,7 +95,7 @@ function validate(b) {
   if (name.length < 1 || [...name].length > 10) return 'name';
   if (RESERVED_RE.test(name)) return 'reserved';
   if (!Number.isInteger(b.score) || b.score < 1 || b.score > 999) return 'score';
-  if (b.emoji != null && (typeof b.emoji !== 'string' || b.emoji.length > 8)) return 'emoji';
+  if (b.emoji != null && typeof b.emoji !== 'string') return 'emoji';
   return null;
 }
 
@@ -236,7 +237,8 @@ function createServer(opts = {}) {
           const name = cleanName(body.name);
           const bad = rounds.use(body.token, body.level, name, body.score);
           if (bad) return json(res, 400, { error: bad });
-          const r = await store.submit(body.level, `${body.pid}:${name}`, name, body.score, body.emoji || '🙂');
+          const emoji = EMOJIS.includes(body.emoji) ? body.emoji : EMOJIS[0];   // ô biểu tượng không phải chỗ để viết chữ
+          const r = await store.submit(body.level, `${body.pid}:${name}`, name, body.score, emoji);
           const [top, topWeek] = await Promise.all([store.top(body.level, 'all'), store.top(body.level, 'week')]);
           return json(res, 200, { ...r, top: top.map(e => pub(e, body.pid)), topWeek: topWeek.map(e => pub(e, body.pid)), resetsAt: weekResetsAt() });
         }

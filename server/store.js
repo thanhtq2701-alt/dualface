@@ -13,13 +13,14 @@
  *   df:v2:built:total           cờ: đã dựng bảng tổng từ dữ liệu cũ
  *   df:v2:stats:<level>         hash thống kê ẩn danh theo màn
  *
- * Bảng tổng tăng bằng ZINCRBY đúng phần chênh khi kỷ lục một màn tăng. Hai lần gửi cùng lúc
- * của cùng một người có thể cộng trùng một lần; chấp nhận được với trò chơi tiệc.
+ * Bảng tổng tăng bằng ZINCRBY đúng phần chênh khi kỷ lục một màn tăng. Phần chênh tính từ kỷ lục vừa đọc,
+ * nên các lần gửi của cùng một người phải chạy lần lượt, nếu không sẽ cộng trùng (xem makeStore).
  */
 'use strict';
 
 const TOP_N = 10;
 const WEEK_TTL = 21 * 24 * 3600;
+const READ_TTL = 30000;
 const VN_OFFSET = 7 * 3600 * 1000;
 
 /** Mã tuần ISO theo giờ Việt Nam, ví dụ "2026-W47". */
@@ -52,7 +53,7 @@ const parseMeta = raw => { try { return JSON.parse(raw || '{}'); } catch (e) { r
  * Logic chung trên một lớp "ops" giống Redis.
  * ops: zscores([[k,m]]) · exec(cmds) · zrevrange(k,n) · zrevrangeMany(keys,n) · hmget(k,ms) · hgetMany([[k,m]]) · get(k)
  */
-function makeStore(kind, ops) {
+function rawStore(kind, ops) {
   return {
     kind,
 
@@ -154,6 +155,53 @@ function makeStore(kind, ops) {
       if (cmds.length > 1) await ops.exec([['DEL', K.all('total')], ...cmds]);
       else await ops.exec(cmds);
       return true;
+    }
+  };
+}
+
+/**
+ * Kho điểm mà server dùng: rawStore, thêm hai điều.
+ * - Các lần gửi điểm của cùng một người chạy lần lượt. Hàng đợi nằm trong bộ nhớ nên chỉ đúng khi có một server chạy.
+ * - Kết quả đọc được nhớ 30 giây, để người bấm tải lại liên tục không dùng hết hạn mức Upstash. Có người gửi
+ *   điểm mới thì quên ngay; riêng thống kê có thể chậm 30 giây.
+ */
+function makeStore(kind, ops) {
+  const raw = rawStore(kind, ops);
+  const queue = new Map();   // người chơi -> lần gửi gần nhất chưa xong
+  const reads = new Map();   // lần đọc -> { until, result }
+
+  function remember(id, read) {
+    const old = reads.get(id);
+    if (old && Date.now() < old.until) return old.result;
+    const entry = { until: Date.now() + READ_TTL, result: read() };
+    reads.set(id, entry);
+    entry.result.catch(() => { if (reads.get(id) === entry) reads.delete(id); });   // lỗi thì lần sau đọc lại
+    return entry.result;
+  }
+
+  return {
+    ...raw,
+    async submit(level, key, ...rest) {
+      const before = queue.get(key) || Promise.resolve();
+      const mine = before.catch(() => {}).then(() => raw.submit(level, key, ...rest));
+      queue.set(key, mine);
+      try {
+        const res = await mine;
+        if (res.improved || res.weekImproved) reads.clear();
+        return res;
+      } catch (e) {
+        reads.clear();   // có thể đã ghi được một phần
+        throw e;
+      } finally {
+        if (queue.get(key) === mine) queue.delete(key);
+      }
+    },
+    top: (board, period = 'all', n = TOP_N, now = Date.now()) =>
+      remember(`top:${board}:${period}:${n}:${weekId(now)}`, () => raw.top(board, period, n, now)),
+    bests: levels => remember(`bests:${levels}`, () => raw.bests(levels)),
+    stats: levels => remember(`stats:${levels}`, () => raw.stats(levels)),
+    async rebuildTotal(levels) {
+      try { return await raw.rebuildTotal(levels); } finally { reads.clear(); }
     }
   };
 }

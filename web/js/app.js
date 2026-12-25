@@ -11,7 +11,7 @@
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   const COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#a855f7'];
-  const EMOJIS = ['🙂', '😎', '🤪', '😺', '🐥', '🐸', '🐼', '🦊', '👻', '🤖', '👽', '🦄', '🐧', '🐯', '🍕', '⚽', '🌟', '💀'];
+  const EMOJIS = DF.util.EMOJIS;
   const DEFAULT_NAMES = ['Bạn 1', 'Bạn 2', 'Bạn 3', 'Bạn 4'];
   // Hai bảng dưới là khoá dịch: luôn dùng qua tr()
   const TEAM_NAMES = ['Đội A', 'Đội B'];
