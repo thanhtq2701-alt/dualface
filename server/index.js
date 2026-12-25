@@ -46,6 +46,16 @@ function json(res, code, body) {
   res.end(JSON.stringify(body));
 }
 
+/** Đọc địa chỉ yêu cầu: {url, file}, null nếu địa chỉ hỏng ("//", "/%"...).
+ *  `file` đã giải mã và gộp ".." để so với PUBLIC_PREFIXES, nếu không "/web/..%2fserver/index.js" sẽ lọt qua. */
+function parseTarget(raw) {
+  try {
+    const url = new URL(raw, 'http://x');
+    const file = path.posix.normalize(decodeURIComponent(url.pathname).replace(/\\/g, '/'));
+    return file.includes('\0') ? null : { url, file };
+  } catch (e) { return null; }
+}
+
 function readBody(req, limit = 4096) {
   return new Promise((resolve, reject) => {
     let data = '';
@@ -155,7 +165,9 @@ function createServer(opts = {}) {
   const pidOf = url => { const p = url.searchParams.get('pid'); return p && PID_RE.test(p) ? p : null; };
 
   return http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://x');
+    const target = parseTarget(req.url);
+    if (!target) return json(res, 400, { error: 'url' });
+    const { url } = target;
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 
     try {
@@ -215,8 +227,7 @@ function createServer(opts = {}) {
       }
 
       // Tĩnh
-      let p = decodeURIComponent(url.pathname);
-      if (p === '/') p = '/index.html';
+      const p = target.file === '/' ? '/index.html' : target.file;
       if (!PUBLIC_PREFIXES.some(pre => p === pre || p.startsWith(pre))) { res.writeHead(404); return res.end('404'); }
       const file = path.normalize(path.join(ROOT, p));
       if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end('403'); }
