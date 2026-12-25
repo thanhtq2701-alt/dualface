@@ -20,6 +20,7 @@ The server ([server/index.js](../server/index.js)) serves the game and a small J
 - **Statistics.** `reason` is `pipe`, `ground`, `ceiling`, `icicle`, `fire`, `hazard` or `alive`. `at` is the number of pipes passed; 30 and above are counted together as `30+`. The game does not send rounds with bots.
 - **Weeks.** The weekly board resets on Monday at 00:00, Vietnam time.
 - **Limits.** 60 requests per minute per address, and per 10 minutes 60 tickets and 100 scores. On Render the address is the one Cloudflare reports in `CF-Connecting-IP`; elsewhere it is the direct connection. `X-Forwarded-For` is ignored because the sender can write to it. Behind a different proxy, all visitors would share one limit.
+- **Headers.** Every answer carries `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that allows only this site to ask for the camera, and a content security policy: scripts and API calls only from this site, images only as `data:`. Inline styles are allowed because the page uses style attributes. GitHub Pages cannot send these headers, so [index.html](../index.html) repeats the content policy and the referrer rule as `<meta>` tags.
 - **Bad addresses.** A malformed URL gets 400 `{"error":"url"}`.
 
 ## Storage

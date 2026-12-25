@@ -38,6 +38,16 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json'
 };
+// Dặn trình duyệt của người chơi: chỉ chạy script và gọi API của chính trang này, ảnh chỉ ở dạng data: (ảnh mặt),
+// chỉ trang này được xin camera, không báo cho trang khác biết người chơi từ đâu tới.
+// CSP phải giống thẻ <meta> trong index.html, vì GitHub Pages không gửi được header. Riêng frame-ancestors
+// (cấm trang khác nhúng game) chỉ có tác dụng khi là header.
+const SAFETY_HEADERS = {
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()',
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff'
+};
 // Chỉ phục vụ những gì trình duyệt cần; không lộ server/, tests/, docs/...
 const PUBLIC_PREFIXES = ['/web/', '/index.html', '/favicon.ico'];
 
@@ -171,6 +181,7 @@ function createServer(opts = {}) {
   const pidOf = url => { const p = url.searchParams.get('pid'); return p && PID_RE.test(p) ? p : null; };
 
   return http.createServer(async (req, res) => {
+    for (const [name, value] of Object.entries(SAFETY_HEADERS)) res.setHeader(name, value);
     const target = parseTarget(req.url);
     if (!target) return json(res, 400, { error: 'url' });
     const { url } = target;

@@ -1,0 +1,82 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const SCRIPTS = [...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+
+/** Phần tử giả: thuộc tính hay hàm nào cũng có, và đều là phần tử giả khác. Chỉ ghi lại HTML được gán vào innerHTML. */
+function fakeElement(written) {
+  const own = new Map();
+  return new Proxy(function () {}, {
+    get(_, key) {
+      if (key === Symbol.toPrimitive) return () => 0;
+      if (!own.has(key)) own.set(key, fakeElement(written));
+      return own.get(key);
+    },
+    set(_, key, value) { if (key === 'innerHTML') written.push(String(value)); own.set(key, value); return true; },
+    apply: () => fakeElement(written)
+  });
+}
+
+/** Mở trang với dữ liệu lưu sẵn và câu trả lời của server cho trước; trả {app, written}: mọi đoạn HTML app.js viết ra. */
+async function openPage(search, stored, answer) {
+  const written = [];
+  const sandbox = {
+    console, URL, URLSearchParams, AbortController, performance, crypto: globalThis.crypto,
+    document: fakeElement(written), history: {}, navigator: {}, innerWidth: 1280, innerHeight: 800,
+    location: { protocol: 'https:', href: 'https://x/' + search, search },
+    localStorage: { getItem: k => (k in stored ? JSON.stringify(stored[k]) : null), setItem() {}, removeItem() {} },
+    Image: class { set src(_) { queueMicrotask(() => this.onload()); } },
+    getComputedStyle: () => ({ display: 'block' }), matchMedia: () => ({ matches: false }), addEventListener() {},
+    requestAnimationFrame() {}, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+    fetch: async url => ({ ok: true, status: 200, json: async () => answer(url) })
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  SCRIPTS.forEach(f => vm.runInContext(read(f), sandbox, { filename: f }));
+  await settle();
+  return { app: sandbox.DF.app, written };
+}
+/** Chờ các lời gọi server giả và việc nạp ảnh giả chạy xong. */
+const settle = () => new Promise(r => setImmediate(() => setImmediate(r)));
+
+test('dữ liệu người chơi không chen được mã HTML vào trang, ở mọi màn hình', async () => {
+  const hack = where => `"><i hack=${where}>`;
+  const row = { name: hack('board-name'), emoji: hack('board-emoji'), score: 5 };
+  const stored = {
+    'dualface.profiles': [{ name: hack('name'), emoji: hack('emoji') }, { name: hack('name2'), emoji: '🙂', face: hack('face') }],
+    'dualface.settings': { playerCount: 2, keys: [[hack('key')]] },
+    'dualface.records': { meadow: { best: hack('best'), by: hack('by') } },
+    'dualface.match-history': [{ level: 'meadow', at: 1, results: [{ name: hack('history'), score: 3, place: 1, reason: 'pipe' }] }]
+  };
+  const answer = url => url.startsWith('/api/round') ? { token: 'vé' } : url.startsWith('/api/bests') ? { bests: { cave: row } }
+    : { top: [row], topWeek: [row], resetsAt: Date.now() + 3600000, store: 'memory' };
+
+  // Màn hình -> những dữ liệu phải hiện ở đó (đã đổi thành chữ thường), để chắc là test có đi qua đúng chỗ
+  const screens = {
+    '?screen=home': ['name', 'name2', 'emoji', 'face', 'key', 'best', 'by'],
+    '?screen=levels': ['best', 'board-name'],
+    '?screen=ready&level=meadow': ['name', 'name2', 'emoji', 'face', 'key'],
+    '?screen=history': ['history'],
+    '?screen=board': ['board-name', 'board-emoji'],
+    results: ['name', 'name2', 'emoji', 'face', 'board-name', 'board-emoji']
+  };
+  for (const [screen, expected] of Object.entries(screens)) {
+    const { app, written } = await openPage(screen === 'results' ? '' : screen, stored, answer);
+    if (screen === 'results') {
+      written.length = 0;
+      app.startRound();
+      app.state.game.started = true;
+      for (let i = 0; i < 5000 && !app.state.game.over; i++) app.state.game.update({ pressed: () => 0 });
+      assert.ok(app.state.lastResults, 'vòng chơi kết thúc');
+      await settle();
+    }
+    const html = written.join('\n');
+    assert.deepEqual([...new Set(html.match(/<i hack=[\w-]+/g))], [], screen);
+    expected.forEach(where => assert.ok(html.includes(`&lt;i hack=${where}&gt;`), `${screen}: có hiện ${where}`));
+  }
+});
