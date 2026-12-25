@@ -25,10 +25,12 @@ function fakeElement(written) {
 /** Mở trang với dữ liệu lưu sẵn và câu trả lời của server cho trước; trả {DF, app, written, sent}:
  *  mọi đoạn HTML app.js viết ra và mọi yêu cầu nó gửi đi. */
 async function openPage(search, stored, answer, navigator = {}) {
-  const written = [], sent = [];
+  const written = [], sent = [], document = fakeElement(written);
+  const loading = { on: true, langWhenShown: null };   // class "loading" của <html>, và ngôn ngữ của trang lúc bỏ class đó
+  document.documentElement.classList = { remove(c) { if (c === 'loading' && loading.on) { loading.on = false; loading.langWhenShown = document.documentElement.lang; } } };
   const sandbox = {
     console, URL, URLSearchParams, AbortController, performance, crypto: globalThis.crypto,
-    document: fakeElement(written), history: {}, navigator, innerWidth: 1280, innerHeight: 800,
+    document, history: {}, navigator, innerWidth: 1280, innerHeight: 800,
     location: { protocol: 'https:', href: 'https://x/' + search, search },
     localStorage: { getItem: k => (k in stored ? JSON.stringify(stored[k]) : null), setItem() {}, removeItem() {} },
     Image: class { set src(_) { queueMicrotask(() => this.onload()); } },
@@ -40,7 +42,7 @@ async function openPage(search, stored, answer, navigator = {}) {
   vm.createContext(sandbox);
   SCRIPTS.forEach(f => vm.runInContext(read(f), sandbox, { filename: f }));
   await settle();
-  return { DF: sandbox.DF, app: sandbox.DF.app, written, sent };
+  return { DF: sandbox.DF, app: sandbox.DF.app, written, sent, loading };
 }
 /** Chờ các lời gọi server giả và việc nạp ảnh giả chạy xong. */
 const settle = () => new Promise(r => setImmediate(() => setImmediate(r)));
@@ -116,6 +118,15 @@ test('tên người chơi không chen được mã HTML vào kết quả 2 độ
   await finish();
   check('giải đấu');
   assert.ok(written.some(html => /Vô địch: <span[^>]*>&lt;i hack=a&gt;/.test(html)), 'có hiện nhà vô địch');
+});
+
+test('chữ trên trang được giấu lúc đang tải, chỉ hiện ra khi đã đúng ngôn ngữ', async () => {
+  assert.match(read('index.html'), /<html [^>]*class="loading"/);
+  assert.match(read('web/css/style.css'), /\.loading \.overlay-card > :not\(\.title\)[^{]*\{ visibility: hidden; \}/);
+  for (const lang of ['en', 'vi']) {
+    const { loading } = await openPage(`?lang=${lang}`, {}, () => ({}));
+    assert.deepEqual(loading, { on: false, langWhenShown: lang });
+  }
 });
 
 test('ảnh mặt không nằm trong yêu cầu nào từ lúc mở trang tới lúc gửi điểm', async () => {

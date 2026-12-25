@@ -121,6 +121,7 @@
     renderOnlineBadge();
     renderSoundButton();
     renderCitySign();
+    document.documentElement.classList.remove('loading');   // giờ mới cho hiện chữ, xem style.css
   }
   /** Biển dẫn về thành phố: chỉ là liên kết mở tab mới, không gọi mạng, không lưu gì. */
   function renderCitySign() {

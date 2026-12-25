@@ -10,6 +10,7 @@ Những thay đổi người chơi thấy được trong Dual Face, mới nhất
 - Chơi trên điện thoại: màn Sẵn sàng không còn nhắc tên phím và phím Esc. (#33)
 - Chụp mặt: camera bị ngắt giữa chừng (như rút webcam) thì game báo ngay, không còn lưu ảnh đen. (#33)
 - Trang mở nhanh hơn, nhất là khi mạng chậm. (#34)
+- Mở bản tiếng Anh lúc mạng chậm không còn thấy chữ tiếng Việt trước; trong lúc tải trang chỉ hiện tên game. (#35)
 
 ## 20/12/2026
 
