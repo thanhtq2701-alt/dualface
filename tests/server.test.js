@@ -330,3 +330,21 @@ test('tĩnh: phục vụ index.html và web/, không lộ server/ hay tests/', a
     assert.equal((await fetch(base + '/package.json')).status, 404);
   });
 });
+
+test('địa chỉ hỏng trả 400, server không dừng', async () => {
+  await withServer(memoryStore(), async base => {
+    // Có hạn chờ: server lỗi thì không trả lời gì, test phải báo hỏng chứ không treo
+    const status = async p => (await fetch(base + p, { signal: AbortSignal.timeout(2000) })).status;
+    for (const p of ['//', '///', '//x:99999/', '/%', '/%E0%A4%A', '/web/%00']) assert.equal(await status(p), 400, p);
+    assert.equal(await status('/'), 200, 'sau các địa chỉ hỏng vẫn phục vụ bình thường');
+  });
+});
+
+test('tĩnh: ".." viết dưới dạng mã hoá không lấy được file ngoài web/', async () => {
+  await withServer(memoryStore(), async base => {
+    const status = async p => (await fetch(base + p)).status;
+    for (const p of ['/web/..%2fserver%2findex.js', '/web/..%2fpackage.json', '/web/js/..%2f..%2fpackage.json', '/web/%2e%2e%2fpackage.json', '/web/..%5cpackage.json']) assert.equal(await status(p), 404, p);
+    assert.equal(await status('/web/js%2fapp.js?v=1'), 200, 'đường dẫn hợp lệ có mã hoá vẫn chạy');
+    assert.equal(await status('/index.html?lang=en'), 200);
+  });
+});
