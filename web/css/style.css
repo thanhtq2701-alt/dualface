@@ -31,6 +31,8 @@ body {
 button { font: inherit; cursor: pointer; }
 input { font: inherit; }
 .hidden { display: none !important; }
+/* Chữ trong index.html là tiếng Việt: giấu tới khi app.js đặt xong ngôn ngữ, lúc chờ chỉ hiện tên game */
+.loading .overlay-card > :not(.title), .loading #btn-lang, .loading #side { visibility: hidden; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* Cảnh nền tràn màn hình (vẽ trong app.js), nằm sau khung chơi */

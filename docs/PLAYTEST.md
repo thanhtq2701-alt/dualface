@@ -159,6 +159,11 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Chrome trên localhost, số giữa của các lần mở: trễ 80ms dùng được sau 2,4 → 1,0 giây (5 lần), trễ 150ms và máy chậm 4,2 → 1,8 giây (3 lần). Bỏ thẻ CSP cũng ra 1,0 giây, nên nguyên nhân là thẻ đó.
 - `npm test`: 109/109.
 
+## Kiểm tra v3.0.12 (25/12/2026)
+- Trang GitHub Pages thật sau v3.0.11: dùng được sau 0,6-2,3 giây (5 lần), giả lập điện thoại mạng chậm 2,4-3,4 giây (3 lần). Mạng chậm vẫn thấy chữ tiếng Việt khoảng 1,3 giây khi mở bản tiếng Anh, nên có bản này.
+- Chrome trên localhost, cố ý làm chậm `app.js` 1,5 giây, khung điện thoại và máy tính: lúc chờ chỉ thấy tên game và hai nút hình, rồi hiện đúng tiếng Anh.
+- `npm test`: 110/110.
+
 ## Mốc số liệu `/api/stats` (21/12/2026)
 Số liệu cộng dồn từ đầu, không tách theo phiên bản. Muốn xem riêng các bản từ v3.0.7 thì lấy số mới trừ đi mốc này.
 - Số vòng: Đồng cỏ 13, Hoàng hôn 16, Gương 5, Thành phố đêm 10, Ống khổng lồ 3, Hang động 16, Băng giá 2, Mặt trăng 7, Núi lửa 27, Gió lốc 9, Thanh City 4, Bão tố 19, Hỗn loạn 6. Tổng 137.
