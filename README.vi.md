@@ -137,7 +137,7 @@ Thêm một màn = thêm một object vào [`web/js/levels.js`](web/js/levels.js
 ## Ai làm gì
 
 - **Thanh:** nghĩ ra ý tưởng chơi bằng mặt thật và ý tưởng các màn, sắp xếp lại rồi giao cho AI làm; chơi thử, quyết định sửa gì, bỏ gì. Bản đầu tiên ngày 03/02/2026 ([một file, 2 người chơi](https://github.com/thanhtq2701-alt/dualface/blob/80a223541e40f1db6768fa341a9fa5bc9e2fb45c/index.html)) do Thanh lên ý tưởng, AI viết code.
-- **AI:** viết toàn bộ code, cả bản tháng 2 lẫn bản hiện tại (từ tháng 11/2026); Thanh không tự gõ dòng code nào. Công cụ của bản hiện tại là Claude và Copilot, cũng viết test, chạy thử nghiệm bằng bot, soạn mô tả PR và README.
+- **AI:** viết toàn bộ code, cả bản tháng 2 lẫn bản hiện tại (từ tháng 11/2026). Công cụ của bản hiện tại là Claude và Copilot, cũng viết test, chạy thử nghiệm bằng bot, soạn mô tả PR và README.
 
 ## Lộ trình
 

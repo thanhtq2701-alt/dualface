@@ -37,7 +37,7 @@ With 2 to 4 players, each one gets a key, or a column of the screen on a phone. 
 - Rejected a line showing exactly how high each fireball goes, because players could simply follow it. I chose one to three arrows as a rough hint ([#20](https://github.com/thanhtq2701-alt/dualface/pull/20)).
 - Tried the game with a real webcam, on a real phone, and with two players on one computer.
 
-**What AI did.** AI wrote all of the code, in the February version and in the current one, which dates from November 2026. I have not written any of it by hand. The tools for the current version were Claude and Copilot. They also wrote the tests, ran the bot experiments, and drafted the pull request texts and this page. Where a pull request says "the project owner", that is me.
+**What AI did.** AI wrote all of the code, in the February version and in the current one, which dates from November 2026. The tools for the current version were Claude and Copilot. They also wrote the tests, ran the bot experiments, and drafted the pull request texts and this page. Where a pull request says "the project owner", that is me.
 
 In the project history, six commits from November 2026 name the AI tools as co-authors. The commits from December 2026 do not, although the same tools were used.
 
