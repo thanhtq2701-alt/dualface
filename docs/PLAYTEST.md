@@ -1,6 +1,6 @@
 # Rà soát bản v1 & ghi chú chơi thử
 
-## Rà soát `old/index-v1.html` (bản gốc một file)
+## Rà soát [bản gốc một file](https://github.com/thanhtq2701-alt/dualface/blob/80a223541e40f1db6768fa341a9fa5bc9e2fb45c/index.html) (03/02/2026)
 
 | # | Vấn đề | Mức | Đã xử lý trong v2 |
 |---|---|---|---|
@@ -140,6 +140,12 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Thấy thêm khi sửa: ảnh mặt chỉ rộng 46px trong vòng tròn 58px, biểu tượng máy ảnh bị viền tròn cắt góc.
 - Chrome headless, camera giả: điện thoại 1 người và 4 người, máy tính 2 người; chụp ảnh, xoá ảnh, chạm để bắt đầu đều đúng, không lỗi console. `npm test`: 89/89. `npm run shot`: 24 cảnh không lỗi console.
 - Máy tính bảng gắn bàn phím không có bàn di chuột cũng không thấy ô đổi phím; phím mặc định vẫn dùng được.
+
+## Kiểm tra v3.0.9 (25/12/2026)
+- AI đóng vai người kiểm tra bảo mật tìm ra: bấm Huỷ lúc trình duyệt còn hỏi quyền camera, rồi quyền được cấp, thì game về trang chủ mà camera vẫn chạy tới khi tải lại trang.
+- Chrome và Firefox headless, camera giả mở chậm 1,2 giây: huỷ thì camera tắt hẳn; huỷ rồi mở lại thì chỉ lần sau chạy; 3 người chụp liên tiếp đủ 3 ảnh, xong camera tắt.
+- Bản gốc một file bị gỡ khỏi trang GitHub Pages: nó chạy script từ `cdn.tailwindcss.com` và chung địa chỉ với game nên script đó đọc được ảnh mặt đã lưu. File vẫn còn trong lịch sử Git.
+- `npm test`: 99/99.
 
 ## Mốc số liệu `/api/stats` (21/12/2026)
 Số liệu cộng dồn từ đầu, không tách theo phiên bản. Muốn xem riêng các bản từ v3.0.7 thì lấy số mới trừ đi mốc này.

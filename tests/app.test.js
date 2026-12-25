@@ -22,27 +22,38 @@ function fakeElement(written) {
   });
 }
 
-/** Mở trang với dữ liệu lưu sẵn và câu trả lời của server cho trước; trả {app, written}: mọi đoạn HTML app.js viết ra. */
-async function openPage(search, stored, answer) {
-  const written = [];
+/** Mở trang với dữ liệu lưu sẵn và câu trả lời của server cho trước; trả {DF, app, written, sent}:
+ *  mọi đoạn HTML app.js viết ra và mọi yêu cầu nó gửi đi. */
+async function openPage(search, stored, answer, navigator = {}) {
+  const written = [], sent = [];
   const sandbox = {
     console, URL, URLSearchParams, AbortController, performance, crypto: globalThis.crypto,
-    document: fakeElement(written), history: {}, navigator: {}, innerWidth: 1280, innerHeight: 800,
+    document: fakeElement(written), history: {}, navigator, innerWidth: 1280, innerHeight: 800,
     location: { protocol: 'https:', href: 'https://x/' + search, search },
     localStorage: { getItem: k => (k in stored ? JSON.stringify(stored[k]) : null), setItem() {}, removeItem() {} },
     Image: class { set src(_) { queueMicrotask(() => this.onload()); } },
     getComputedStyle: () => ({ display: 'block' }), matchMedia: () => ({ matches: false }), addEventListener() {},
     requestAnimationFrame() {}, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
-    fetch: async url => ({ ok: true, status: 200, json: async () => answer(url) })
+    fetch: async (url, opts = {}) => { sent.push(url + ' ' + (opts.body || '')); return { ok: true, status: 200, json: async () => answer(url) }; }
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   SCRIPTS.forEach(f => vm.runInContext(read(f), sandbox, { filename: f }));
   await settle();
-  return { app: sandbox.DF.app, written };
+  return { DF: sandbox.DF, app: sandbox.DF.app, written, sent };
 }
 /** Chờ các lời gọi server giả và việc nạp ảnh giả chạy xong. */
 const settle = () => new Promise(r => setImmediate(() => setImmediate(r)));
+
+/** Chơi một vòng tới lúc mọi người rơi; ai cũng có sẵn vài ống để điểm được gửi đi. */
+async function playRound(app) {
+  app.startRound();
+  app.state.game.started = true;
+  app.state.game.players.forEach(p => { p.score = 3; });
+  for (let i = 0; i < 5000 && !app.state.game.over; i++) app.state.game.update({ pressed: () => 0 });
+  assert.ok(app.state.lastResults, 'vòng chơi kết thúc');
+  await settle();
+}
 
 test('dữ liệu người chơi không chen được mã HTML vào trang, ở mọi màn hình', async () => {
   const hack = where => `"><i hack=${where}>`;
@@ -69,14 +80,34 @@ test('dữ liệu người chơi không chen được mã HTML vào trang, ở m
     const { app, written } = await openPage(screen === 'results' ? '' : screen, stored, answer);
     if (screen === 'results') {
       written.length = 0;
-      app.startRound();
-      app.state.game.started = true;
-      for (let i = 0; i < 5000 && !app.state.game.over; i++) app.state.game.update({ pressed: () => 0 });
-      assert.ok(app.state.lastResults, 'vòng chơi kết thúc');
-      await settle();
+      await playRound(app);
     }
     const html = written.join('\n');
     assert.deepEqual([...new Set(html.match(/<i hack=[\w-]+/g))], [], screen);
     expected.forEach(where => assert.ok(html.includes(`&lt;i hack=${where}&gt;`), `${screen}: có hiện ${where}`));
   }
+});
+
+test('ảnh mặt không nằm trong yêu cầu nào từ lúc mở trang tới lúc gửi điểm', async () => {
+  const face = 'data:image/png;base64,iVBORw0KGgo=';
+  const stored = { 'dualface.settings': { playerCount: 2 }, 'dualface.profiles': [{ name: 'An', emoji: '🐸', face }, { name: 'Bình', emoji: '🐼', face }] };
+  const { app, sent } = await openPage('', stored, () => ({ token: 'vé', top: [], topWeek: [], store: 'memory' }));
+  await playRound(app);
+  assert.equal(sent.filter(r => r.startsWith('/api/scores {')).length, 2, 'cả hai người đều gửi điểm');
+  assert.ok(sent.some(r => r.startsWith('/api/stats {')) && sent.some(r => r.startsWith('/api/round {')));
+  sent.forEach(r => assert.doesNotMatch(r, /data:|base64|iVBOR/));
+});
+
+test('rời màn chụp lúc trình duyệt còn hỏi quyền thì camera vẫn tắt', async () => {
+  let allow;
+  const navigator = { mediaDevices: { getUserMedia: () => new Promise(r => { allow = r; }) } };
+  const { DF, app } = await openPage('', {}, () => ({}), navigator);
+  app.show('camera');
+  const opening = DF.camera.open({ readyState: 4, play: async () => {} });
+  await settle();
+  app.show('home');
+  let live = true;
+  allow({ getTracks: () => [{ stop() { live = false; } }] });
+  await opening;
+  assert.equal(live, false);
 });
