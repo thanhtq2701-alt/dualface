@@ -106,7 +106,7 @@
     }
     syncMusic();
     if (name === 'camera') return;
-    if (DF.camera.active) DF.camera.stop();
+    DF.camera.stop();   // cả khi camera còn đang chờ quyền
   }
 
   /* ---- Ngôn ngữ ---- */
@@ -811,7 +811,7 @@
     $('#btn-capture').disabled = true;
     show('camera');
     try {
-      await DF.camera.open($('#cam-video'));
+      if (!await DF.camera.open($('#cam-video'))) return;   // đã rời màn chụp
       $('#btn-capture').disabled = false;
       $('#btn-capture').focus();
     } catch (err) {

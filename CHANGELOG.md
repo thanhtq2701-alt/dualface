@@ -6,6 +6,7 @@ Những thay đổi người chơi thấy được trong Dual Face, mới nhất
 
 - Chơi trên điện thoại: lúc bắt đầu, game nhắc "Chạm để bắt đầu" thay vì nhắc nhấn phím, và trang chủ không còn ô đổi phím. Chơi một mình thì màn Sẵn sàng chỉ nhắc chạm vào màn hình để bay. (#26)
 - Trang chủ: ảnh mặt lấp đầy vòng tròn, biểu tượng máy ảnh không bị cắt góc, nút "✖ Ảnh" chỉ hiện khi đã chụp ảnh. (#26)
+- Chụp mặt: bấm Huỷ lúc trình duyệt còn đang hỏi quyền thì camera không tự bật lên sau đó nữa. (#30)
 
 ## 20/12/2026
 

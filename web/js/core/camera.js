@@ -3,24 +3,41 @@
   'use strict';
   const DF = root.DF || (root.DF = {});
   let stream = null;
+  let turn = 0;   // tăng mỗi lần mở hoặc tắt, để biết lần mở đang chờ quyền có bị huỷ chưa
+  let asked = Promise.resolve();   // lần xin camera gần nhất
+
+  /** Xin camera cho lần mở `mine`. Người chơi đã rời màn chụp trong lúc trình duyệt hỏi quyền thì tắt ngay, trả null. */
+  async function ask(mine) {
+    if (mine !== turn) return null;
+    const s = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false
+    });
+    if (mine === turn) return stream = s;
+    s.getTracks().forEach(t => t.stop());
+    return null;
+  }
 
   DF.camera = {
     supported() { return !!(root.navigator && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
+    /** Mở webcam vào thẻ video. Trả null nếu đã bị tắt hoặc mở lại trong lúc chờ. */
     async open(videoEl) {
       if (!DF.camera.supported()) throw new Error('Trình duyệt không hỗ trợ camera');
-      if (stream) DF.camera.stop();
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false
-      });
+      DF.camera.stop();
+      const mine = turn;
+      // Đợi lần xin trước xong hẳn: xin chồng lên nhau thì Chrome tắt cả hai luồng
+      const opening = asked.then(() => ask(mine));
+      asked = opening.catch(() => {});
+      try { if (!await opening) return null; } catch (e) { if (mine !== turn) return null; throw e; }
       videoEl.srcObject = stream;
       await new Promise(res => {
         if (videoEl.readyState >= 2) return res();
         videoEl.onloadedmetadata = () => res();
       });
       try { await videoEl.play(); } catch (e) { /* autoplay bị chặn thì vẫn hiển thị được khung */ }
-      return stream;
+      return mine === turn ? stream : null;
     },
     stop() {
+      turn++;
       if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     },
     get active() { return !!stream; },

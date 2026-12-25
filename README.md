@@ -31,7 +31,7 @@ To see a harder level, tick **Unlock all levels** on the home screen and pick Vo
 **What I did.**
 
 - Came up with the idea of playing with real faces and the ideas for the levels, organised them, and gave them to AI to build.
-- Made the first version together with AI on 3 February 2026: [one page for two players](old/index-v1.html).
+- Made the first version together with AI on 3 February 2026: [one page for two players](https://github.com/thanhtq2701-alt/dualface/blob/80a223541e40f1db6768fa341a9fa5bc9e2fb45c/index.html).
 - Played all 13 levels on 14 December 2026. Icicles and fireballs looked dangerous but never hit me, so both were rebuilt ([#8](https://github.com/thanhtq2701-alt/dualface/pull/8)).
 - Shortened the start countdown from 3.1 to about 2 seconds after trying a test build ([#9](https://github.com/thanhtq2701-alt/dualface/pull/9)).
 - Asked the AI to prove that a half-second warning on the Chaos level was the right length ([#19](https://github.com/thanhtq2701-alt/dualface/pull/19)).
@@ -67,7 +67,7 @@ The game has no image or sound files. The scenery is drawn in code, the music an
 
 | Command | What it checks | Result on 25 December 2026 |
 |---|---|---|
-| `npm test` | Physics, pipe hits, a bot finishing every level, items, leaderboard, no face photo in any request, no code injected through names or photos, translations | 94 of 94 pass |
+| `npm test` | Physics, pipe hits, a bot finishing every level, items, leaderboard, no face photo in any request, no code injected through names or photos, translations | 99 of 99 pass |
 | `npm run shot` | Opens 24 scenes in headless Chrome and looks for console errors | 24 of 24 without errors |
 
 [CI](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml) runs the tests on Node 22 and 24 for every pull request.
@@ -78,7 +78,7 @@ No test clicks through the screens. If a photo were lost right after it was take
 
 - **Small sample.** 137 rounds were recorded by 21 December 2026, including my own. That is rounds, not players.
 - **Scores.** The server checks the time and the signed ticket of a round, not the game itself. There are no accounts, so two people can use the same name. The anonymous statistics have no ticket. Request limits are counted per network address, so someone with many addresses can still get around them.
-- **Photos.** Face photos stay in your browser's storage and are never sent to the server. Anyone who uses the same browser can see them until you remove them. The result picture that you can save or share shows the players' faces.
+- **Photos.** Face photos stay in your browser's storage and are never sent to the server. Anyone who uses the same browser can see them until you remove them. Other pages on the same github.io address share that storage; at the moment those are only my own projects. The result picture that you can save or share shows the players' faces.
 - **Leaderboard.** The first play link has none. Only the Render copy does.
 
 ## Run it locally
