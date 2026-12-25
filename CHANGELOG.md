@@ -9,6 +9,7 @@ Những thay đổi người chơi thấy được trong Dual Face, mới nhất
 - Chụp mặt: bấm Huỷ lúc trình duyệt còn đang hỏi quyền thì camera không tự bật lên sau đó nữa. (#30)
 - Chơi trên điện thoại: màn Sẵn sàng không còn nhắc tên phím và phím Esc. (#33)
 - Chụp mặt: camera bị ngắt giữa chừng (như rút webcam) thì game báo ngay, không còn lưu ảnh đen. (#33)
+- Trang mở nhanh hơn, nhất là khi mạng chậm. (#34)
 
 ## 20/12/2026
 

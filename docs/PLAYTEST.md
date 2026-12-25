@@ -154,6 +154,11 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - Chrome headless, giết tiến trình camera lúc đang ở màn chụp: trước khi sửa vẫn chụp được và lưu ảnh đen; sau khi sửa nút chụp bị khoá và có câu báo. Giả tín hiệu ngắt trên Chrome: Huỷ rồi mở lại thì chụp được. Chrome và Firefox: chụp 3 ảnh liền nhau không báo nhầm. Chưa thử rút webcam thật, và chưa thử được lúc bị ngắt trên Firefox (nó bỏ qua tín hiệu giả).
 - `npm test`: 108/108 (thêm test tên người chơi ở kết quả 2 đội, bảng điểm giải đấu và tên nhà vô địch).
 
+## Kiểm tra v3.0.11 (25/12/2026)
+- Trước khi sửa, trang GitHub Pages thật: 12 script tải lần lượt, dùng được sau 1,7-9,2 giây.
+- Chrome trên localhost, số giữa của các lần mở: trễ 80ms dùng được sau 2,4 → 1,0 giây (5 lần), trễ 150ms và máy chậm 4,2 → 1,8 giây (3 lần). Bỏ thẻ CSP cũng ra 1,0 giây, nên nguyên nhân là thẻ đó.
+- `npm test`: 109/109.
+
 ## Mốc số liệu `/api/stats` (21/12/2026)
 Số liệu cộng dồn từ đầu, không tách theo phiên bản. Muốn xem riêng các bản từ v3.0.7 thì lấy số mới trừ đi mốc này.
 - Số vòng: Đồng cỏ 13, Hoàng hôn 16, Gương 5, Thành phố đêm 10, Ống khổng lồ 3, Hang động 16, Băng giá 2, Mặt trăng 7, Núi lửa 27, Gió lốc 9, Thanh City 4, Bão tố 19, Hỗn loạn 6. Tổng 137.

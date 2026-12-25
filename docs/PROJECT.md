@@ -144,6 +144,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - Server: các lần gửi điểm của cùng một người chạy lần lượt, vì gửi cùng lúc thì bảng tổng cộng trùng (đo được: 10 lần gửi 5 ống cùng lúc cho tổng 50 thay vì 5); kết quả đọc bảng và thống kê được nhớ 30 giây để đỡ tốn hạn mức Upstash, có kỷ lục mới thì quên ngay; ô biểu tượng chỉ nhận 18 biểu tượng của game (`EMOJIS` trong `util.js`), trước đó nhận cả chữ. Khoá Redis không đổi. (25/12/2026)
 - `docs/PLAYTEST.en.md`: ba câu chuyện chơi thử trong README kèm bảng số liệu, bằng tiếng Anh. README ghi rõ AI viết toàn bộ code; ảnh đầu trang dùng khuôn mặt vẽ. (25/12/2026)
 - v3.0.10: camera bị ngắt lúc đang mở thì khoá nút chụp và báo (`onLost` trong `camera.js`); màn Sẵn sàng ẩn tên phím và câu nhắc Esc trên màn hình cảm ứng (`pointer: coarse`, như ô đổi phím); trên GitHub Pages không hỏi `/api/health` nữa nên console hết lỗi 404; "Vòng đơn" tiếng Anh đổi thành "One round"; mô tả trang có thêm tiếng Anh; `npm run shot` báo cả file thiếu và thứ bị CSP chặn. (25/12/2026)
+- v3.0.11: 12 thẻ script có `defer`. Thẻ `<meta>` CSP (#29) làm Chrome thôi tải trước, nên các file tải lần lượt và trang tiếng Anh hiện tiếng Việt trong lúc chờ. Đo trên localhost giả lập mạng điện thoại: dùng được sau 2,4 giây → 1,0 giây, mạng chậm 4,2 → 1,8 giây. (25/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
