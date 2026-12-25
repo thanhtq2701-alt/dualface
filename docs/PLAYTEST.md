@@ -166,9 +166,10 @@ Số liệu cộng dồn từ đầu, không tách theo phiên bản. Muốn xem
 - [ ] Cân bằng vật phẩm: 🎈 phình to có quá mạnh khi 4 người không, có nên giảm thời gian 300 → 200 tick.
 - [ ] Núi lửa v2.8: cầu lửa có né kịp không, có quá gắt ở màn 9 không.
 - [ ] Băng giá v2.8: có phân biệt được nhũ mảnh (rơi) với nhũ to (không rơi) không.
-- [ ] Webcam: cấp quyền, cắt mặt đúng vòng tròn, chụp xong tự chuyển người kế tiếp.
+- [x] Webcam thật: chủ dự án đã thử, chạy được. (ghi ngày 25/12/2026)
 - [ ] 4 người cùng bàn phím: phím có bị "ghosting" không (bàn phím rẻ thường giới hạn 3-6 phím đồng thời).
-- [ ] Điện thoại: chạm cột đúng người, không zoom khi chạm nhanh.
+- [x] Điện thoại thật: chủ dự án đã thử, chạy được. (ghi ngày 25/12/2026)
+- [ ] Điện thoại với 2-4 người: chạm cột đúng người, không zoom khi chạm nhanh.
 - [ ] Độ khó với người mới: thứ tự màn v2.8 có tăng đều không, chỗ nào bị khựng lại.
 - [ ] Màn 3 Gương: lật hình có gây chóng mặt không, bao lâu thì quen. Màn 5 Ống khổng lồ: khe vẫn trượt khi ở trong, có theo kịp không.
 - [ ] Màn 11 Thanh City: có phân biệt ngay được toà nhà phải né với toà nhà ở nền không, gió biển có quá khó chịu không.

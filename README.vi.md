@@ -1,6 +1,6 @@
 # Dual Face 🐥
 
-**Flappy Bird bằng chính khuôn mặt bạn.** 1-4 người cùng một bàn phím, 13 màn chơi, vật phẩm phá nhau, giải đấu, đấu 2 đội và bảng xếp hạng online.
+**Flappy Bird bằng chính khuôn mặt bạn.** 1-4 người cùng một máy, 13 màn chơi, vật phẩm phá nhau, giải đấu, đấu 2 đội và bảng xếp hạng online.
 
 [English](README.md) · **Tiếng Việt**
 
@@ -18,7 +18,7 @@
 
 > Bản tĩnh không có bảng xếp hạng online: [thanhtq2701-alt.github.io/dualface](https://thanhtq2701-alt.github.io/dualface/)
 
-Một công trình của Thanh's City: [Cầu tàu vui chơi](https://thanhcity.onrender.com/#khu-vui-choi).
+Tác giả: Thanh Tran, học sinh THPT, làm cùng công cụ AI ([ai làm gì](#ai-làm-gì)). Một công trình của Thanh's City: [Cầu tàu vui chơi](https://thanhcity.onrender.com/#khu-vui-choi).
 
 ## Cách chơi
 
@@ -71,7 +71,8 @@ Bấm nút **⌨️** dưới tên mỗi người ở trang chủ để đổi s
 
 ## Quyền riêng tư
 
-- Ảnh mặt **chỉ lưu trong trình duyệt của bạn**, không bao giờ gửi lên máy chủ.
+- Ảnh mặt **chỉ lưu trong trình duyệt của bạn**, không bao giờ gửi lên máy chủ. Ai dùng chung trình duyệt cũng thấy được, tới khi bạn bấm **✖ Ảnh** để bỏ.
+- Ảnh kết quả mà bạn lưu hoặc chia sẻ có khuôn mặt người chơi.
 - Bảng xếp hạng chỉ nhận tên, emoji và số ống.
 - Mỗi trình duyệt có một mã ngẫu nhiên để kỷ lục của bạn không bị người trùng tên ghi đè. Mã này không hiện cho ai.
 
@@ -133,6 +134,11 @@ render.yaml           Render Blueprint
 ```
 
 Thêm một màn = thêm một object vào [`web/js/levels.js`](web/js/levels.js). Chi tiết trong [docs/PROJECT.md](docs/PROJECT.md).
+
+## Ai làm gì
+
+- **Thanh:** nghĩ ra ý tưởng chơi bằng mặt thật và ý tưởng các màn, sắp xếp lại rồi giao cho AI làm; chơi thử, quyết định sửa gì, bỏ gì; đọc lại code do AI viết. Bản đầu tiên ngày 03/02/2026 ([một file, 2 người chơi](old/index-v1.html)) do Thanh và AI cùng viết.
+- **AI (Claude và Copilot):** viết code của bản hiện tại từ tháng 11/2026, viết test, chạy thử nghiệm bằng bot, soạn mô tả PR và README.
 
 ## Lộ trình
 

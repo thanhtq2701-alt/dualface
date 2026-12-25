@@ -1,55 +1,65 @@
 # Dual Face
 
-Flappy Bird where the bird is your own face, for 1 to 4 players on one keyboard.
+Flappy Bird where the bird is your own face. It is a free browser game with 13 levels, for 1 to 4 friends sharing one computer or phone.
 
-It is a free browser game for friends sharing one computer. There are 13 levels, in English and Vietnamese.
+Made by Thanh Tran, a high school student, using AI tools. [Who did what](#how-it-was-built)
 
 **[Play now in English](https://thanhtq2701-alt.github.io/dualface/?lang=en)** · no account, no install
 
-The [Render version](https://dualface.onrender.com/?lang=en) adds an online leaderboard. Its free server sleeps when nobody plays, so the first load can take about a minute.
+The game never uploads your photo, and you can play with an icon instead.
+
+A [second copy of the game](https://dualface.onrender.com/?lang=en) adds an online leaderboard. Its free server sleeps when nobody plays, so the first load can take about a minute.
 
 [![CI](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml/badge.svg)](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 ![Four birds fly between red pipes on the Sunset level](docs/images/play-en.png)
 
-*Four bots with made-up names on the Sunset level. Emoji icons stand in for face photos.*
+*Four bots with made-up names on the Sunset level. They use icons. If you take a photo, your face replaces the icon.*
 
 ## Try this first
 
 1. Open the [game](https://thanhtq2701-alt.github.io/dualface/?lang=en), choose **Quick play**, then **START**.
 2. Press `Space` to flap. On a phone, tap the screen.
-3. Go back to the home screen and click the round picture to use your own face. You can also choose 2 to 4 players.
+3. Go back to the home screen and click the round picture to use your own face. **✖ Photo** removes it again.
+4. Choose 2 to 4 players. Each one gets a key, or a column of the screen on a phone.
 
 To see a harder level, tick **Unlock all levels** on the home screen and pick Volcano or Chaos.
 
-## Worth a look
-
-Three problems that play testers reported, and what changed. The full notes are in [docs/PLAYTEST.md](docs/PLAYTEST.md) (in Vietnamese).
-
-**Fake scores.** On 18 December 2026 a tester posted 999 on every level from the browser console. The server now signs a ticket when a round starts and refuses scores that arrive sooner than the pipes could be passed ([#14](https://github.com/thanhtq2701-alt/dualface/pull/14)). This does not stop every cheat: someone can take a ticket and wait.
-
-**Impossible pipes.** A tester reported pairs of pipes that nobody could pass. In 300 bot games on the Sunset level, 0.9% of birds died per pipe when neighbouring gaps were less than 50 px apart in height, and 41% when they were 200 to 250 px apart. The step is now limited to 200 px ([#17](https://github.com/thanhtq2701-alt/dualface/pull/17)).
-
-**Flipping gravity.** On the Chaos level gravity flipped with no time to react. Bots with slow reactions compared several countdown lengths, and half a second was the shortest that worked for all of them ([#19](https://github.com/thanhtq2701-alt/dualface/pull/19)).
-
 ## How it was built
-
-**What AI did.** Claude and Copilot wrote most of the code. Six commits from November 2026 name them as co-authors. The commits from December 2026 were made with the same tools but do not say so.
 
 **What I did.**
 
+- Came up with the idea of playing with real faces and the ideas for the levels, organised them, and gave them to AI to build.
+- Made the first version together with AI on 3 February 2026: [one page for two players](old/index-v1.html).
 - Played all 13 levels on 14 December 2026. Icicles and fireballs looked dangerous but never hit me, so both were rebuilt ([#8](https://github.com/thanhtq2701-alt/dualface/pull/8)).
 - Shortened the start countdown from 3.1 to about 2 seconds after trying a test build ([#9](https://github.com/thanhtq2701-alt/dualface/pull/9)).
-- Asked for proof that half a second was the right warning on Chaos, not longer than needed ([#19](https://github.com/thanhtq2701-alt/dualface/pull/19)).
+- Asked the AI to prove that a half-second warning on the Chaos level was the right length ([#19](https://github.com/thanhtq2701-alt/dualface/pull/19)).
 - Rejected a line showing exactly how high each fireball goes, because players could simply follow it. I chose one to three arrows as a rough hint ([#20](https://github.com/thanhtq2701-alt/dualface/pull/20)).
-- Did most of the hands-on testing.
+- Read through the code that AI wrote.
+- Tried the game with a real webcam, on a real phone, and with two players on one computer.
+
+**What AI did.** Claude and Copilot wrote the code of the current version, which dates from November 2026. I have not written code by hand since then. They also wrote the tests, ran the bot experiments, and drafted the pull request texts and this page. Where a pull request says "the project owner", that is me.
+
+In the project history, six commits from November 2026 name the AI tools as co-authors. The commits from December 2026 do not, although the same tools were used.
 
 **What nobody has checked yet.**
 
-- Real gamepads, and four people pressing keys on one keyboard at the same time.
+- Real gamepads, and three or four people pressing keys on one keyboard at the same time.
 - The English text, by a fluent speaker.
-- The latest changes to Gale, Thanh City, Storm and Chaos. They were measured with bots, and no real rounds had been recorded on them by 21 December 2026.
+- Most levels after the latest changes. Between 18 and 21 December 2026, real rounds were recorded on only three of the 13 levels: Meadow, Sunset and Volcano. The others were measured with bots.
+
+## Three problems testers found
+
+The full notes are in [docs/PLAYTEST.md](docs/PLAYTEST.md) (in Vietnamese).
+
+**Scores without playing.** On 18 December 2026 a tester sent a score of 999 on every level without playing. The server now gives each round a signed start time and refuses scores that arrive far too early. For 10 pipes, that means in less than about half the time a real round takes ([#14](https://github.com/thanhtq2701-alt/dualface/pull/14)). Someone who waits 12 to 17 minutes can still send 999.
+
+**Pipes that nobody could pass.** Some gaps were too far above or below the one before. In 300 bot games on the Sunset level, birds died at about 1 in 100 pipes when the two gaps were at a similar height, and at about 4 in 10 when they were far apart (0.9% and 41%). New gaps are now placed at most a third of the screen height from the last one, which is 200 px ([#17](https://github.com/thanhtq2701-alt/dualface/pull/17)). On the five levels where gaps move, the distance can still grow after that.
+
+**Gravity that flipped too suddenly.** On the Chaos level, players had no time to react when gravity turned upside down. Bots with three different reaction times tried several countdowns. Half a second was the shortest one that worked for all three ([#19](https://github.com/thanhtq2701-alt/dualface/pull/19)).
+
+## Art and sound
 
 The game has no image or sound files. The scenery is drawn in code, the music and effects are synthesised in the browser, and the icons are the device's own emoji. No art or sound is copied from Flappy Bird.
 
@@ -62,12 +72,14 @@ The game has no image or sound files. The scenery is drawn in code, the music an
 
 [CI](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml) runs the tests on Node 22 and 24 for every pull request.
 
+No test clicks through the screens. If a photo were lost right after it was taken, the tests would not notice.
+
 ## Limits
 
 - **Small sample.** 137 rounds were recorded by 21 December 2026, including my own. That is rounds, not players.
-- **Scores.** The server checks time and tickets, not the game itself. The anonymous statistics have no ticket, and request limits can be avoided with a forged header.
-- **Photos.** Face photos stay in your browser's storage and are never sent to the server. Anyone who uses the same browser can see them until you remove them.
-- **GitHub Pages.** The no-wait version has no online leaderboard.
+- **Scores.** The server checks the time and the signed ticket of a round, not the game itself. There are no accounts, so two people can use the same name. The anonymous statistics have no ticket, and request limits can be avoided with a forged header.
+- **Photos.** Face photos stay in your browser's storage and are never sent to the server. Anyone who uses the same browser can see them until you remove them. The result picture that you can save or share shows the players' faces.
+- **Leaderboard.** The first play link has none. Only the Render copy does.
 
 ## Run it locally
 
