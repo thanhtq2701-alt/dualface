@@ -5,11 +5,11 @@ Những thay đổi người chơi thấy được trong Dual Face, mới nhất
 ## 20/12/2026
 
 - Biển dẫn cuối trang chủ có thêm Combina trong danh sách sản phẩm của Thanh's City. (#21)
+- Màn Núi lửa: 1, 2 hay 3 mũi tên trên miệng phun cho biết cầu lửa sẽ lên thấp, vừa hay cao. (#20)
+- Khi đang thu nhỏ, phình to hay nhẹ tênh, dưới mặt có vạch đếm giờ, chuyển đỏ lúc sắp hết. (#20)
 
 ## 19/12/2026
 
-- Màn Núi lửa: 1, 2 hay 3 mũi tên trên miệng phun cho biết cầu lửa sẽ lên thấp, vừa hay cao. (#20)
-- Khi đang thu nhỏ, phình to hay nhẹ tênh, dưới mặt có vạch đếm giờ, chuyển đỏ lúc sắp hết. (#20)
 - Màn Hỗn loạn: qua ống đảo thì có vạch đếm ngược nửa giây rồi trọng lực mới đảo, đủ thời gian đổi tay. (#19)
 - Gió lên dịu hơn: lực gió tăng dần thay vì ập tới ngay lúc vừa nhảy, và gió lên yếu hơn gió xuống một chút. (#18)
 - Hai ống liền nhau không còn chênh độ cao quá nhiều, bớt những cặp một cao một thấp gần như không qua được. (#17)
