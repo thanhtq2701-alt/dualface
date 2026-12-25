@@ -108,7 +108,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - Tên: bỏ ký tự điều khiển/ẩn, tối đa 10 ký tự, chặn tên mặc định (`Bạn N`, `Player N`, `P N`, `Người chơi`). Client escape HTML khi hiện tên người khác.
 - Client: `DF.api` tự tắt khi chạy từ `file://` hoặc khi `/api/health` 404 (GitHub Pages). Sau mỗi vòng, điểm > 0 của từng người được gửi với tên + emoji; màn kết quả hiện top 10, lưới chọn màn hiện 🌍 kỷ lục thế giới.
 - Thống kê cân bằng: sau mỗi vòng (trừ vòng có bot) client gửi level, số người và `{at, reason}` của từng kết quả; payload không có pid, tên hay ảnh. Server cộng `plays`, `r:<reason>` và `p:<index>`; người sống có reason `alive`, pipe index từ 30 trở lên vào chung bucket `30+`. `GET /api/stats` chỉ trả số liệu tổng hợp cho mọi màn, đọc bằng một lần gọi pipeline (`hgetallMany`). Xem nhanh: `?screen=stats`.
-- Không chống gian lận: đây là trò chơi tiệc, ai gửi POST tay thì tự chịu. Có thể thêm HMAC từ server nếu cần.
+- Chống gian lận một phần: điểm phải kèm vé có chữ ký HMAC và đủ thời gian chơi (v3.0.2). Ai xin vé rồi chờ đủ giờ vẫn gửi được điểm giả; chặn hẳn thì cần tài khoản.
 
 ## Đã làm
 - v2.0: 8 màn, 1-4 người, HUD, kết quả, kỷ lục, mở khoá, test, CI. (16/11/2026)
@@ -135,6 +135,8 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v3.0.5: gió dịu hơn theo góp ý chơi thử: lực gió thật (`windNow`) tăng/giảm dần trong 20 tick thay vì ập tới trong một tick, gió lên chỉ bằng 85% gió xuống; `wind` vẫn là gió đã báo để vẽ mũi tên. Đo bằng bot: gần như mọi cái chết ở ba màn có gió xảy ra lúc gió lên (gấp 10-30 lần lúc lặng). Tỉ lệ bot qua màn: Gió lốc 21,7% → 26,7%, Thanh City 44,3% → 54,0%, Bão tố 11,7% → 14,0%. (19/12/2026)
 - v3.0.6: Hỗn loạn đếm ngược 0,5 giây (`mechanics.flipDelay: 30`) trước khi đảo trọng lực, có vạch và tiếng "tích"; ống sau ống đảo lùi thêm quãng bay lúc đếm nên thời gian sau khi đảo giữ như cũ. Đo bằng bot có thời gian phản xạ: không đếm thì người phản xạ 0,5 giây chết 66% ở ống ngay sau lúc đảo, đếm 0,5 giây còn khoảng 1%; đếm ngắn hơn chưa đủ cho người phản xạ chậm, dài hơn không giảm thêm. Bản tiếng Anh của "⬆ ĐẢO NGƯỢC" đổi thành "⬆ UPSIDE DOWN" để đọc đúng cả lúc đang đếm. (19/12/2026)
 - v3.0.7: chỉ thêm phần vẽ theo góp ý chơi thử. Núi lửa: lúc cảnh báo có 1-3 mũi tên trên miệng phun báo cầu lửa lên thấp/vừa/cao; chủ dự án không muốn vạch ngang đúng độ cao vì người chơi canh theo được, giảm độ khó nhiều. Vật phẩm thu nhỏ/phình to/nhẹ tênh: vạch đếm giờ dưới mặt, hai hiệu ứng thì hai vạch xếp chồng, 1,5 giây cuối chuyển đỏ (không nhấp nháy vì trùng khiên). Thời lượng vật phẩm gom vào `ITEM_TICKS`, giá trị không đổi. (19/12/2026)
+- Server: địa chỉ hỏng (`//`, `/%`) trả 400 thay vì làm dừng tiến trình; đường dẫn tĩnh được giải mã và gộp `..` trước khi so với danh sách được phép (`parseTarget()`). (25/12/2026)
+- README tiếng Anh; bản tiếng Việt chuyển sang `README.vi.md`, API có bản tiếng Anh ở `docs/API.md`. (25/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
