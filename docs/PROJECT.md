@@ -137,7 +137,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v3.0.7: chỉ thêm phần vẽ theo góp ý chơi thử. Núi lửa: lúc cảnh báo có 1-3 mũi tên trên miệng phun báo cầu lửa lên thấp/vừa/cao; chủ dự án không muốn vạch ngang đúng độ cao vì người chơi canh theo được, giảm độ khó nhiều. Vật phẩm thu nhỏ/phình to/nhẹ tênh: vạch đếm giờ dưới mặt, hai hiệu ứng thì hai vạch xếp chồng, 1,5 giây cuối chuyển đỏ (không nhấp nháy vì trùng khiên). Thời lượng vật phẩm gom vào `ITEM_TICKS`, giá trị không đổi. (19/12/2026)
 - Server: địa chỉ hỏng (`//`, `/%`) trả 400 thay vì làm dừng tiến trình; đường dẫn tĩnh được giải mã và gộp `..` trước khi so với danh sách được phép (`parseTarget()`). (25/12/2026)
 - README tiếng Anh; bản tiếng Việt chuyển sang `README.vi.md`, API có bản tiếng Anh ở `docs/API.md`. (25/12/2026)
-- v3.0.8: sửa chỗ người chơi bằng điện thoại dễ hiểu lầm. Chữ nhắc bắt đầu trên canvas theo loại màn hình (`DF.input.isTouch()`), nhiều người thì nhắc chạm cột của mình; ô đổi phím ẩn bằng `@media (pointer: coarse)`; nút bỏ ảnh chỉ có khi đã chụp; ảnh mặt lấp đầy vòng tròn vì bỏ khoảng đệm mặc định của nút. Luật chơi không đổi. (25/12/2026)
+- v3.0.8: sửa chỗ người chơi bằng điện thoại dễ hiểu lầm. Chữ nhắc bắt đầu trên canvas theo loại màn hình (`DF.input.isTouch()`), nhiều người thì nhắc chạm cột của mình; màn Sẵn sàng cũng nhắc theo số người; câu giới thiệu ở trang chủ đổi "cùng một bàn phím" thành "cùng một máy"; ô đổi phím ẩn bằng `@media (pointer: coarse)`; nút bỏ ảnh chỉ có khi đã chụp; ảnh mặt lấp đầy vòng tròn vì bỏ khoảng đệm mặc định của nút. Luật chơi không đổi. (25/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

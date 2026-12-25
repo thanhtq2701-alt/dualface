@@ -136,7 +136,7 @@ Kiểm tra: `npm test` 73/73. Phép thử tìm đường trên 7 màn đã chỉ
 - `npm test`: 84/84 (thêm test số mũi tên theo độ cao, vạch đúng độ dài, đỏ lúc sắp hết, hai vạch xếp chồng). `npm run shot`: 24 cảnh không lỗi console.
 
 ## Kiểm tra v3.0.8 (25/12/2026)
-- AI đóng vai người lạ, xem trên khung điện thoại giả lập 390×844 (không phải người chơi thật): chữ to nhất lúc bắt đầu bảo nhấn phím nhảy, trong khi chữ "chạm" nhỏ và chìm vào đồi; nút "✖ Ảnh" bị tắt nhưng trông vẫn bấm được, bấm vào không có gì xảy ra.
+- AI đóng vai người lạ, xem trên khung điện thoại giả lập 390×844 (không phải người chơi thật): chữ to nhất lúc bắt đầu bảo nhấn phím nhảy, trong khi chữ "chạm" nhỏ và chìm vào đồi; nút "✖ Ảnh" bị tắt nhưng trông vẫn bấm được, bấm vào không có gì xảy ra. Người chơi một mình còn bị nhắc "chạm vào cột của mình", và trang chủ ghi "cùng một bàn phím".
 - Thấy thêm khi sửa: ảnh mặt chỉ rộng 46px trong vòng tròn 58px, biểu tượng máy ảnh bị viền tròn cắt góc.
 - Chrome headless, camera giả: điện thoại 1 người và 4 người, máy tính 2 người; chụp ảnh, xoá ảnh, chạm để bắt đầu đều đúng, không lỗi console. `npm test`: 89/89. `npm run shot`: 24 cảnh không lỗi console.
 - Máy tính bảng gắn bàn phím không có bàn di chuột cũng không thấy ô đổi phím; phím mặc định vẫn dùng được.

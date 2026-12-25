@@ -298,6 +298,7 @@
       c.appendChild(d);
     });
     $('#ready-touch').classList.toggle('hidden', !DF.input.isTouch());
+    $('#ready-touch').textContent = tr(state.settings.playerCount > 1 ? '📱 Trên màn hình cảm ứng: mỗi người chạm vào cột của mình (trái → phải).' : '📱 Chạm vào màn hình để bay.');
     const four = state.settings.playerCount === 4;
     if (state.mode === 'team' && !four) state.mode = 'single';
     $('#mode-team').classList.toggle('hidden', !four);
