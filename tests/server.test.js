@@ -146,6 +146,24 @@ test('bảng tổng cộng kỷ lục các màn, chỉ cộng phần tăng', asy
   assert.deepEqual(await st.top('total', 'week', 10, T_W48), [], 'tuần mới bảng tổng tuần trống');
 });
 
+test('một người gửi nhiều điểm cùng lúc: bảng tổng không cộng trùng', async () => {
+  const fake = fakeUpstash(), key = `${PID_A}:An`;
+  const st = upstashStore('https://x.upstash.io', 'tok', fake.fetchImpl);
+  await Promise.all(Array.from({ length: 10 }, () => st.submit('meadow', key, 'An', 5, '😎', T_W47)));
+  await Promise.all([st.submit('cave', key, 'An', 3, '😎', T_W47), st.submit('meadow', key, 'An', 7, '😎', T_W47)]);
+  for (const period of ['all', 'week']) assert.deepEqual((await st.top('total', period, 10, T_W47)).map(t => t.score), [10], period);
+});
+
+test('một lần ghi điểm lỗi không làm kẹt lần gửi sau của người đó', async () => {
+  const fake = fakeUpstash(), key = `${PID_A}:An`;
+  let calls = 0;
+  const st = upstashStore('https://x.upstash.io', 'tok', (url, opts) => { if (++calls === 1) throw new Error('mất mạng'); return fake.fetchImpl(url, opts); });
+  const send = () => st.submit('meadow', key, 'An', 5, '😎', T_W47);
+  const [first, second] = await Promise.allSettled([send(), send()]);
+  assert.equal(first.status, 'rejected');
+  assert.equal(second.value.best, 5);
+});
+
 test('thống kê memoryStore đếm lượt, reason và gộp pipe index từ 30+', async () => {
   const st = memoryStore();
   await st.recordStats('meadow', [{ at: 4, reason: 'pipe' }, { at: 30, reason: 'ground' }, { at: 8, reason: 'alive' }]);
@@ -206,6 +224,44 @@ test('upstashStore.stats đọc mọi màn trong một lần gọi pipeline', as
   assert.deepEqual(stats.ice, { plays: 0, reasons: {}, pipes: {} });
 });
 
+test('đọc bảng nhiều lần chỉ hỏi Upstash một lần mỗi 30 giây; có kỷ lục mới thì thấy ngay', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: T_W47 });
+  const fake = fakeUpstash(), key = `${PID_A}:An`, levels = ['meadow', 'cave'];
+  let calls = 0, down = false;
+  const st = upstashStore('https://x.upstash.io', 'tok', (url, opts) => {
+    calls++;
+    if (down) throw new Error('mất mạng');
+    return fake.fetchImpl(url, opts);
+  });
+  const readAll = async () => ({
+    all: (await st.top('meadow')).map(r => r.score), week: (await st.top('meadow', 'week')).map(r => r.score),
+    total: (await st.top('total')).map(r => r.score), best: ((await st.bests(levels)).meadow || {}).score,
+    plays: (await st.stats(levels)).meadow.plays
+  });
+  const cost = async fn => { calls = 0; const got = await fn(); return [calls, got]; };
+
+  await st.submit('meadow', key, 'An', 5, '😎');
+  const first = await readAll();
+  assert.deepEqual(first, { all: [5], week: [5], total: [5], best: 5, plays: 0 });
+  await st.recordStats('meadow', [{ at: 5, reason: 'pipe' }]);
+  assert.deepEqual(await cost(readAll), [0, first], 'đọc lại trong 30 giây không hỏi Upstash');
+
+  await st.submit('meadow', key, 'An', 8, '😎');
+  assert.deepEqual(await readAll(), { all: [8], week: [8], total: [8], best: 8, plays: 1 }, 'kỷ lục mới hiện ngay ở mọi bảng');
+  await st.recordStats('meadow', [{ at: 5, reason: 'pipe' }]);
+
+  t.mock.timers.tick(30001);
+  const [asked, later] = await cost(readAll);
+  assert.ok(asked > 0); assert.equal(later.plays, 2, 'hết 30 giây thì đọc số mới');
+
+  t.mock.timers.tick(30001);
+  down = true; await assert.rejects(st.top('meadow'));
+  down = false; assert.equal((await st.top('meadow'))[0].score, 8, 'lần đọc lỗi không bị nhớ');
+
+  t.mock.timers.setTime(T_W48);
+  assert.deepEqual(await st.top('meadow', 'week'), [], 'sang tuần mới không trả bảng tuần cũ');
+});
+
 test('rebuildTotal dựng bảng tổng từ kỷ lục cũ đúng một lần', async () => {
   const fake = fakeUpstash();
   // Dữ liệu có từ trước tính năng: chỉ có bảng từng màn + meta
@@ -250,6 +306,20 @@ test('API: gửi điểm trả top mọi lúc + tuần; trùng tên khác máy l
     assert.equal((await fetch(base + '/api/scores?board=total&period=month')).status, 400);
     assert.equal((await post(base, { level: 'meadow', pid: PID_A, name: 'Bạn 1', score: 9 })).status, 400);
     assert.equal((await fetch(base + '/api/scores', { method: 'POST', body: '{oops' })).status, 400);
+  });
+});
+
+test('API chỉ nhận biểu tượng của game; thứ khác, kể cả chữ, thành 🙂', async () => {
+  await withServer(memoryStore(), async base => {
+    const names = ['An', 'Bình', 'Chi', 'Dung', 'Em', 'Giang'];
+    const sent = ['💀', 'SEND PIC', '<b>', '🍺', '', undefined];
+    let r;
+    for (let i = 0; i < sent.length; i++) {
+      r = await post(base, { level: 'meadow', pid: PID_A, name: names[i], score: 20 - i, emoji: sent[i] });
+      assert.equal(r.status, 200);
+    }
+    assert.deepEqual((await r.json()).top.map(t => t.emoji), ['💀', '🙂', '🙂', '🙂', '🙂', '🙂']);
+    assert.equal((await post(base, { level: 'meadow', pid: PID_A, name: 'Hà', score: 3, emoji: 5 })).status, 400);
   });
 });
 
@@ -317,6 +387,31 @@ test('giới hạn tần suất trên Render: tính riêng theo địa chỉ Clo
   await withServer(memoryStore(), async base => {
     assert.equal(await countRefused(base, i => ({ 'X-Forwarded-For': `10.0.0.${i}` })), 10, 'thiếu CF-Connecting-IP thì tính theo kết nối');
   }, { onRender: true });
+});
+
+test('server tự nhận ra đang chạy trên Render qua biến RENDER', async t => {
+  const before = process.env.RENDER;
+  t.after(() => { if (before === undefined) delete process.env.RENDER; else process.env.RENDER = before; });
+  process.env.RENDER = 'true';
+  await withServer(memoryStore(), async base => {
+    assert.equal(await countRefused(base, i => ({ 'CF-Connecting-IP': `10.0.0.${i}` })), 0, 'mỗi địa chỉ một hạn mức');
+  });
+});
+
+test('mỗi địa chỉ xin tối đa 60 vé và gửi tối đa 100 điểm trong 10 phút', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: T_W47 });
+  await withServer(memoryStore(), async base => {
+    const accepted = async (path, times) => {
+      let n = 0;
+      for (let i = 0; i < times; i++) {
+        if (i % 50 === 0) t.mock.timers.tick(60001);   // qua phút mới, để chỉ đo hạn mức 10 phút
+        if ((await postJson(base, path, {})).status !== 429) n++;
+      }
+      return n;
+    };
+    assert.equal(await accepted('/api/round', 80), 60);
+    assert.equal(await accepted('/api/scores', 120), 100);
+  });
 });
 
 test('API thống kê ẩn danh: POST cộng số liệu, GET trả đủ màn, dữ liệu sai bị từ chối', async () => {

@@ -4,6 +4,8 @@
   const DF = root.DF || (root.DF = {});
 
   const util = {
+    /** Biểu tượng người chơi chọn được; server cũng dùng danh sách này để không nhận thứ khác. */
+    EMOJIS: ['🙂', '😎', '🤪', '😺', '🐥', '🐸', '🐼', '🦊', '👻', '🤖', '👽', '🦄', '🐧', '🐯', '🍕', '⚽', '🌟', '💀'],
     clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; },
     lerp(a, b, t) { return a + (b - a) * t; },
     rand(lo, hi) { return lo + Math.random() * (hi - lo); },
