@@ -2,6 +2,11 @@
 
 Những thay đổi người chơi thấy được trong Dual Face, mới nhất ở trên. Ngày là ngày lên nhánh `main` (cũng là ngày lên https://dualface.onrender.com). Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 12/12/2026: `docs/PROJECT.md`, mục "Đã làm".
 
+## 25/12/2026
+
+- Chơi trên điện thoại: lúc bắt đầu, game nhắc "Chạm để bắt đầu" thay vì nhắc nhấn phím, và trang chủ không còn ô đổi phím. Chơi một mình thì màn Sẵn sàng chỉ nhắc chạm vào màn hình để bay. (#26)
+- Trang chủ: ảnh mặt lấp đầy vòng tròn, biểu tượng máy ảnh không bị cắt góc, nút "✖ Ảnh" chỉ hiện khi đã chụp ảnh. (#26)
+
 ## 20/12/2026
 
 - Biển dẫn cuối trang chủ có thêm Combina trong danh sách sản phẩm của Thanh's City. (#21)

@@ -27,7 +27,7 @@
 
     /* ---- Trang chủ ---- */
     'Trang chủ': 'Home',
-    'Flappy Bird bằng chính khuôn mặt bạn · 1-4 người cùng một bàn phím': 'Flappy Bird with your own face · 1-4 players on one keyboard',
+    'Flappy Bird bằng chính khuôn mặt bạn · 1-4 người cùng một máy': 'Flappy Bird with your own face · 1-4 players on one device',
     'Kỷ lục của bạn sẽ được gửi lên bảng xếp hạng chung (chỉ tên, biểu tượng và số ống; không gửi ảnh mặt)': 'Your best scores go to the shared leaderboard (name, icon and pipe count only, never your face photo)',
     '🌍 Online · tạm': '🌍 Online · temporary',
     'Bảng xếp hạng chung đang ở chế độ tạm: sẽ xoá khi máy chủ khởi động lại. Chỉ gửi tên, biểu tượng và số ống.': 'The shared leaderboard is temporary: it is cleared when the server restarts. Only your name, icon and pipe count are sent.',
@@ -73,6 +73,7 @@
     'Màn {n}: {name}': 'Level {n}: {name}',
     'Mục tiêu: <b>{n} ống</b>.': 'Goal: <b>{n} pipes</b>.',
     'Điều khiển': 'Controls',
+    '📱 Chạm vào màn hình để bay.': '📱 Tap the screen to fly.',
     '📱 Trên màn hình cảm ứng: mỗi người chạm vào cột của mình (trái → phải).': '📱 On a touch screen, each player taps their own column (left → right).',
     'Nhiều người: vòng kết thúc khi còn 1 người bay. <kbd>Esc</kbd> để tạm dừng.': 'Multiplayer: the round ends when only one player is still flying. <kbd>Esc</kbd> to pause.',
     'Chế độ': 'Mode',
@@ -101,6 +102,8 @@
 
     /* ---- Chữ trên canvas (dịch trong Flappy.draw) ---- */
     'Nhấn phím nhảy để bắt đầu': 'Press your jump key to start',
+    'Chạm để bắt đầu': 'Tap to start',
+    'Chạm cột của mình để bắt đầu': 'Tap your column to start',
     '⚠ ỐNG KHỔNG LỒ!': '⚠ GIANT PIPE!',
     '🛡️ ĐỠ ĐƯỢC!': '🛡️ BLOCKED!',
     '🛡️ KHIÊN': '🛡️ SHIELD',

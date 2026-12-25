@@ -522,7 +522,8 @@
         ctx.textAlign = 'center';
         ctx.font = 'bold 22px "Segoe UI", system-ui, sans-serif';
         ctx.lineWidth = 5; ctx.strokeStyle = '#1b1b2f'; ctx.fillStyle = '#fff';
-        const msg = tr('Nhấn phím nhảy để bắt đầu');
+        const touch = DF.input && DF.input.isTouch();
+        const msg = tr(!touch ? 'Nhấn phím nhảy để bắt đầu' : this.players.length > 1 ? 'Chạm cột của mình để bắt đầu' : 'Chạm để bắt đầu');
         ctx.strokeText(msg, W / 2, H * 0.72); ctx.fillText(msg, W / 2, H * 0.72);
         ctx.restore();
       }
