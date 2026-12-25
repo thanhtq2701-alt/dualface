@@ -78,6 +78,23 @@ test('bot qua được ít nhất vài ống ở màn 1 (kiểm tra ống & tín
   assert.ok(g.players[0].score >= 3, 'bot score=' + g.players[0].score);
 });
 
+test('chim trong thân ống thì chết vì ống, giữa khe thì sống, qua hết ống thì được 1 điểm', () => {
+  const at = (where, dx = 0) => {
+    const g = new DF.Flappy(DF.LEVELS[0], players(1), { rng: DF.util.seeded(1) }), p = g.players[0];
+    g.started = true;
+    g.spawnPipe();
+    const pipe = g.pipes[0];
+    pipe.x = p.x + dx;
+    p.y = { above: pipe.gapY - 60, middle: pipe.gapY + (pipe.gapH - p.h) / 2, below: pipe.gapY + pipe.gapH + 20 }[where];
+    g.update(idle);
+    return [p.alive, p.deathReason, p.score];
+  };
+  assert.deepEqual(at('above'), [false, 'pipe', 0]);
+  assert.deepEqual(at('below'), [false, 'pipe', 0]);
+  assert.deepEqual(at('middle'), [true, null, 0]);
+  assert.deepEqual(at('middle', -200), [true, null, 1]);
+});
+
 test('nhiều người: vòng kết thúc khi còn 1 người, người sống xếp hạng 1', () => {
   const g = new DF.Flappy(DF.LEVELS[0], [{ slot: 0, name: 'Bot', bot: true }, { slot: 1, name: 'Ngồi im' }], { rng: DF.util.seeded(4) });
   const inp = fakeInput((slot, t) => (slot === 1 && t === 0 ? 1 : 0)); // người 2 chỉ nhấn 1 lần để bắt đầu rồi rơi
@@ -134,6 +151,16 @@ test('mọi màn đều chạy được với bot 2 người trong 4000 tick mà
       assert.ok(result.reason === 'alive' ? result.deathAt === null : Number.isInteger(result.deathAt), l.id);
     });
   });
+});
+
+test('màn nào cũng qua được: bot đạt mục tiêu ít nhất một lần trong 200 vòng', () => {
+  const wins = (l, seed) => {
+    const g = new DF.Flappy(l, players(1, true), { rng: DF.util.seeded(seed) }), p = g.players[0];
+    g.started = true;
+    for (let t = 0; t < 7200 && p.alive && p.score < l.goal; t++) g.update(idle);
+    return p.score >= l.goal;
+  };
+  DF.LEVELS.forEach(l => assert.ok(Array.from({ length: 200 }, (_, i) => i + 1).some(seed => wins(l, seed)), l.id));
 });
 
 test('cơ chế riêng: ống di chuyển thay đổi gapY, đảo trọng lực đổi chiều, gió có cảnh báo', () => {
