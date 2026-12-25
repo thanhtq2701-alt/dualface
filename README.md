@@ -67,7 +67,7 @@ The game has no image or sound files. The scenery is drawn in code, the music an
 
 | Command | What it checks | Result on 25 December 2026 |
 |---|---|---|
-| `npm test` | Physics, pipe hits, a bot finishing every level, items, leaderboard, no face photo in any request, translations | 89 of 89 pass |
+| `npm test` | Physics, pipe hits, a bot finishing every level, items, leaderboard, no face photo in any request, translations | 91 of 91 pass |
 | `npm run shot` | Opens 24 scenes in headless Chrome and looks for console errors | 24 of 24 without errors |
 
 [CI](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml) runs the tests on Node 22 and 24 for every pull request.
@@ -77,7 +77,7 @@ No test clicks through the screens. If a photo were lost right after it was take
 ## Limits
 
 - **Small sample.** 137 rounds were recorded by 21 December 2026, including my own. That is rounds, not players.
-- **Scores.** The server checks the time and the signed ticket of a round, not the game itself. There are no accounts, so two people can use the same name. The anonymous statistics have no ticket, and request limits can be avoided with a forged header.
+- **Scores.** The server checks the time and the signed ticket of a round, not the game itself. There are no accounts, so two people can use the same name. The anonymous statistics have no ticket. Request limits are counted per network address, so someone with many addresses can still get around them.
 - **Photos.** Face photos stay in your browser's storage and are never sent to the server. Anyone who uses the same browser can see them until you remove them. The result picture that you can save or share shows the players' faces.
 - **Leaderboard.** The first play link has none. Only the Render copy does.
 

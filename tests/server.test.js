@@ -13,8 +13,8 @@ const T_W48 = Date.UTC(2026, 10, 23, 5, 0);
 let clock = Date.now();
 const wait = ms => { clock += ms; };
 
-async function withServer(store, fn) {
-  const srv = createServer({ store, secret: 'test-secret', now: () => clock });
+async function withServer(store, fn, opts = {}) {
+  const srv = createServer({ store, secret: 'test-secret', now: () => clock, ...opts });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;
   try { await fn(base); } finally { await new Promise(r => srv.close(r)); }
@@ -288,6 +288,33 @@ test('API vé vòng chơi: thiếu/giả/sai màn/quá nhanh/dùng lại/hết h
     wait(3 * 3600 * 1000);
     assert.deepEqual(await error(await post(base, { ...body, token })), [400, 'round'], 'vé quá 2 giờ');
   });
+});
+
+/** Gửi liền 70 yêu cầu, yêu cầu thứ i kèm headersOf(i); trả số lần bị từ chối vì quá 60 lần một phút. */
+const countRefused = async (base, headersOf) => {
+  let refused = 0;
+  for (let i = 0; i < 70; i++) if ((await fetch(base + '/api/health', { headers: headersOf(i) })).status === 429) refused++;
+  return refused;
+};
+
+test('giới hạn tần suất: đổi header mỗi lần gửi không né được', async () => {
+  await withServer(memoryStore(), async base => {
+    assert.equal(await countRefused(base, i => ({ 'X-Forwarded-For': `10.0.0.${i}` })), 10);
+  });
+  await withServer(memoryStore(), async base => {
+    assert.equal(await countRefused(base, i => ({ 'CF-Connecting-IP': `10.0.0.${i}` })), 10, 'ngoài Render không có Cloudflare đứng trước nên header này cũng tự điền được');
+  });
+});
+
+test('giới hạn tần suất trên Render: tính riêng theo địa chỉ Cloudflare ghi, bỏ qua X-Forwarded-For', async () => {
+  await withServer(memoryStore(), async base => {
+    const from = ip => i => ({ 'CF-Connecting-IP': ip, 'X-Forwarded-For': `10.0.0.${i}` });
+    assert.equal(await countRefused(base, from('203.0.113.1')), 10);
+    assert.equal(await countRefused(base, from('203.0.113.2')), 10, 'người khác có hạn mức riêng, không bị người trước dùng hết');
+  }, { onRender: true });
+  await withServer(memoryStore(), async base => {
+    assert.equal(await countRefused(base, i => ({ 'X-Forwarded-For': `10.0.0.${i}` })), 10, 'thiếu CF-Connecting-IP thì tính theo kết nối');
+  }, { onRender: true });
 });
 
 test('API thống kê ẩn danh: POST cộng số liệu, GET trả đủ màn, dữ liệu sai bị từ chối', async () => {

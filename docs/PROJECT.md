@@ -98,7 +98,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 `DF.input.pollGamepads()` gọi mỗi khung khi đang chơi; tay cầm thứ i → người chơi i; nút 0-3 là nhảy (cạnh nhấn).
 
 ### Bảng xếp hạng & thống kê online (`server/`, `web/js/core/api.js`)
-- Server Node thuần: phục vụ `index.html` + `web/` (whitelist, không lộ `server/`, `tests/`), API `/api/*`, giới hạn 60 req/phút/IP.
+- Server Node thuần: phục vụ `index.html` + `web/` (whitelist, không lộ `server/`, `tests/`), API `/api/*`, giới hạn 60 req/phút/IP. IP lấy từ `CF-Connecting-IP` khi chạy trên Render (biến `RENDER` do Render tự đặt), nơi khác lấy từ kết nối; không tin `X-Forwarded-For`.
 - Kho điểm và thống kê: Upstash Redis REST hoặc bộ nhớ khi thiếu biến môi trường. Store có interface `submit/top/bests/recordStats/stats`; test dùng một Redis giả nói giao thức REST nên không cần mạng.
 - Bảng (`board`) = một màn hoặc `total`; kỳ (`period`) = `all` hoặc `week` (tuần ISO theo giờ Việt Nam, reset 0h thứ Hai).
 - Khoá: `df:v2:scores:<board>` (mọi lúc, member = `<pid>:<tên>`), `df:v2:wk:<YYYY-Www>:<board>` (tuần, EXPIRE 21 ngày), `df:v2:meta:<board>` (hash member → `{name, emoji, at}`), `df:v2:built:total` (cờ đã dựng bảng tổng), `df:v2:stats:<level>` (hash lượt chơi, reason và pipe index).
@@ -138,6 +138,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - Server: địa chỉ hỏng (`//`, `/%`) trả 400 thay vì làm dừng tiến trình; đường dẫn tĩnh được giải mã và gộp `..` trước khi so với danh sách được phép (`parseTarget()`). (25/12/2026)
 - README tiếng Anh; bản tiếng Việt chuyển sang `README.vi.md`, API có bản tiếng Anh ở `docs/API.md`. (25/12/2026)
 - v3.0.8: sửa chỗ người chơi bằng điện thoại dễ hiểu lầm. Chữ nhắc bắt đầu trên canvas theo loại màn hình (`DF.input.isTouch()`), nhiều người thì nhắc chạm cột của mình; màn Sẵn sàng cũng nhắc theo số người; câu giới thiệu ở trang chủ đổi "cùng một bàn phím" thành "cùng một máy"; ô đổi phím ẩn bằng `@media (pointer: coarse)`; nút bỏ ảnh chỉ có khi đã chụp; ảnh mặt lấp đầy vòng tròn vì bỏ khoảng đệm mặc định của nút. Luật chơi không đổi. (25/12/2026)
+- Server: giới hạn tần suất không còn né được bằng cách đổi `X-Forwarded-For` mỗi lần gửi (`senderIp()`). Trước đây 70 yêu cầu liền nhau qua hết cả 70, giờ chỉ 60. (25/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
