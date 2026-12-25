@@ -811,7 +811,11 @@
     $('#btn-capture').disabled = true;
     show('camera');
     try {
-      if (!await DF.camera.open($('#cam-video'))) return;   // đã rời màn chụp
+      const opened = await DF.camera.open($('#cam-video'), () => {
+        $('#btn-capture').disabled = true;   // khung hình đã đen, chụp nữa chỉ được ảnh đen
+        $('#cam-error').textContent = tr('Camera bị ngắt. Bấm Huỷ rồi mở lại để chụp.');
+      });
+      if (!opened) return;   // đã rời màn chụp hoặc camera bị ngắt
       $('#btn-capture').disabled = false;
       $('#btn-capture').focus();
     } catch (err) {

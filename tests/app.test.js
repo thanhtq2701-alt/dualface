@@ -48,8 +48,11 @@ const settle = () => new Promise(r => setImmediate(() => setImmediate(r)));
 /** Chơi một vòng tới lúc mọi người rơi; ai cũng có sẵn vài ống để điểm được gửi đi. */
 async function playRound(app) {
   app.startRound();
-  app.state.game.started = true;
   app.state.game.players.forEach(p => { p.score = 3; });
+  await finishRound(app);
+}
+async function finishRound(app) {
+  app.state.game.started = true;
   for (let i = 0; i < 5000 && !app.state.game.over; i++) app.state.game.update({ pressed: () => 0 });
   assert.ok(app.state.lastResults, 'vòng chơi kết thúc');
   await settle();
@@ -86,6 +89,33 @@ test('dữ liệu người chơi không chen được mã HTML vào trang, ở m
     assert.deepEqual([...new Set(html.match(/<i hack=[\w-]+/g))], [], screen);
     expected.forEach(where => assert.ok(html.includes(`&lt;i hack=${where}&gt;`), `${screen}: có hiện ${where}`));
   }
+});
+
+test('tên người chơi không chen được mã HTML vào kết quả 2 đội, bảng điểm giải đấu và tên nhà vô địch', async () => {
+  const names = ['a', 'b', 'c', 'd'].map(who => `<i hack=${who}>`);
+  const stored = { 'dualface.settings': { playerCount: 4 }, 'dualface.profiles': names.map(name => ({ name, emoji: '🙂' })) };
+  const { app, written } = await openPage('', stored, () => ({}));
+  const finish = () => {
+    app.state.game.players.forEach((p, i) => { p.y = i ? 500 : 50; });   // người đầu ở cao nhất nên rơi sau cùng và thắng
+    written.length = 0;
+    return finishRound(app);
+  };
+  const check = screen => {
+    const html = written.join('\n');
+    assert.doesNotMatch(html, /<i hack=/, screen);
+    names.forEach((_, i) => assert.ok(html.split(`&lt;i hack=${'abcd'[i]}&gt;`).length > 2, `${screen}: hiện tên ở cả bảng hạng lẫn bảng ${screen}`));
+  };
+
+  app.state.mode = 'team';
+  app.startRound();
+  await finish();
+  check('2 đội');
+
+  app.state.mode = 'single';
+  app.startTournament(false, 'chaos');   // vòng cuối của giải: có cả bảng điểm lẫn nhà vô địch
+  await finish();
+  check('giải đấu');
+  assert.ok(written.some(html => /Vô địch: <span[^>]*>&lt;i hack=a&gt;/.test(html)), 'có hiện nhà vô địch');
 });
 
 test('ảnh mặt không nằm trong yêu cầu nào từ lúc mở trang tới lúc gửi điểm', async () => {

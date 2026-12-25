@@ -14,10 +14,10 @@
     {
       id: 'meadow', order: 1, name: 'Đồng cỏ', icon: '🌱', difficulty: 1, music: 'meadow',
       tagline: 'Màn làm quen. Ống đứng yên, khe rộng.',
-      tips: 'Nhấn nhẹ, đều tay. Đừng giữ phím. Màn này chưa có vật phẩm.',
+      tips: 'Nhấn nhẹ, đều tay, đừng giữ. Màn này chưa có vật phẩm.',
       en: {
         name: 'Meadow', tagline: 'A warm-up level. Still pipes, wide gaps.',
-        tips: 'Tap lightly and steadily. Do not hold the key. This level has no items yet.'
+        tips: 'Tap lightly and steadily. Do not hold. This level has no items yet.'
       },
       gravity: 0.3, jump: -6, speed: 2.3, speedRamp: 0.02, maxSpeed: 3.2,
       gap: 180, gapMin: 150, gapShrink: 1.5, spawnDist: 240, goal: 10,

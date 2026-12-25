@@ -19,8 +19,9 @@
 
   DF.camera = {
     supported() { return !!(root.navigator && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
-    /** Mở webcam vào thẻ video. Trả null nếu đã bị tắt hoặc mở lại trong lúc chờ. */
-    async open(videoEl) {
+    /** Mở webcam vào thẻ video. Trả null nếu đã bị tắt hoặc mở lại trong lúc chờ.
+     *  Đang mở mà camera bị ngắt (rút dây, trình duyệt tắt) thì gọi onLost(). */
+    async open(videoEl, onLost = () => {}) {
       if (!DF.camera.supported()) throw new Error('Trình duyệt không hỗ trợ camera');
       DF.camera.stop();
       const mine = turn;
@@ -28,6 +29,7 @@
       const opening = asked.then(() => ask(mine));
       asked = opening.catch(() => {});
       try { if (!await opening) return null; } catch (e) { if (mine !== turn) return null; throw e; }
+      stream.getTracks().forEach(t => t.addEventListener('ended', () => { if (mine === turn) { DF.camera.stop(); onLost(); } }));
       videoEl.srcObject = stream;
       await new Promise(res => {
         if (videoEl.readyState >= 2) return res();
