@@ -169,7 +169,7 @@
   }
 
   function avatarHtml(p, cls = 'ava') {
-    return p.face ? `<span class="${cls}"><img src="${p.face}" alt=""></span>` : `<span class="${cls}">${p.emoji}</span>`;
+    return p.face ? `<span class="${cls}"><img src="${esc(p.face)}" alt=""></span>` : `<span class="${cls}">${esc(p.emoji)}</span>`;
   }
 
   /* ---- Trang chủ ---- */
@@ -183,9 +183,9 @@
       card.style.setProperty('--c', p.color);
       card.innerHTML = `
         <button class="ava-big" title="${tr('Chụp mặt bằng webcam')}" aria-label="${tr('Chụp mặt cho {name}', { name: esc(p.name) })}">
-          ${p.face ? `<img src="${p.face}" alt="">` : p.emoji}<span class="cam">📷</span>
+          ${p.face ? `<img src="${esc(p.face)}" alt="">` : esc(p.emoji)}<span class="cam">📷</span>
         </button>
-        <input type="text" maxlength="10" value="${p.name.replace(/"/g, '&quot;')}" aria-label="${tr('Tên người chơi {n}', { n: p.slot + 1 })}">
+        <input type="text" maxlength="10" value="${esc(p.name)}" aria-label="${tr('Tên người chơi {n}', { n: p.slot + 1 })}">
         <button class="key${state.keyCapture === p.slot ? ' wait' : ''}" data-act="key" title="${tr('Bấm rồi nhấn phím mới để đổi phím nhảy')}" aria-label="${tr('Đổi phím nhảy của {name}', { name: esc(p.name) })}">
           ${keyLabel(p.slot)}</button>
         <div class="mini">
@@ -273,7 +273,7 @@
       if (state.level && state.level.id === l.id) b.classList.add('selected');
       b.innerHTML = `<div class="ic">${l.icon}</div><div class="nm">${l.order}. ${lv(l).name}</div>
         <div class="stars">${'★'.repeat(l.difficulty)}${'☆'.repeat(5 - l.difficulty)}</div>
-        <div class="tg">${lv(l).tagline}</div>${r ? `<div class="best">🏆 ${r.best}</div>` : ''}${onlineBests[l.id] ? `<div class="best world">🌍 ${onlineBests[l.id].score} ${esc(onlineBests[l.id].name)}</div>` : ''}`;
+        <div class="tg">${lv(l).tagline}</div>${r ? `<div class="best">🏆 ${esc(r.best)}</div>` : ''}${onlineBests[l.id] ? `<div class="best world">🌍 ${onlineBests[l.id].score} ${esc(onlineBests[l.id].name)}</div>` : ''}`;
       b.setAttribute('aria-label', `${lv(l).name}${unlocked ? '' : ` (${tr('chưa mở khoá')})`}`);
       b.disabled = !unlocked;
       b.addEventListener('click', () => { DF.audio.sfx.click(); selectLevel(l); });
@@ -294,7 +294,7 @@
     activeProfiles().forEach(p => {
       const d = el('div', 'ctl');
       d.style.setProperty('--c', p.color);
-      d.innerHTML = `${avatarHtml(p)}<span class="nm">${p.name}</span><kbd>${DF.input.label(p.slot)}</kbd>`;
+      d.innerHTML = `${avatarHtml(p)}<span class="nm">${esc(p.name)}</span><kbd>${esc(DF.input.label(p.slot))}</kbd>`;
       c.appendChild(d);
     });
     $('#ready-touch').classList.toggle('hidden', !DF.input.isTouch());
@@ -702,7 +702,7 @@
       const prof = state.profiles[r.slot];
       const row = el('div', 'rk' + (r.place === 1 ? ' first' : ''));
       row.style.setProperty('--c', r.color);
-      row.innerHTML = `<span class="pl">${medals[r.place - 1] || r.place}</span>${avatarHtml(prof)}<span class="nm">${r.name}<div class="wins">${multi ? tr('thắng {w}/{r} vòng', { w: state.series.wins[r.slot], r: state.series.rounds }) : ''}</div></span><span class="sc">${r.score} 🟢</span>`;
+      row.innerHTML = `<span class="pl">${medals[r.place - 1] || r.place}</span>${avatarHtml(prof)}<span class="nm">${esc(r.name)}<div class="wins">${multi ? tr('thắng {w}/{r} vòng', { w: state.series.wins[r.slot], r: state.series.rounds }) : ''}</div></span><span class="sc">${r.score} 🟢</span>`;
       rank.appendChild(row);
     });
     const next = DF.nextLevel(state.level.id);
@@ -792,13 +792,13 @@
     activeProfiles().forEach(p => {
       const r = el('div', 'srow');
       r.style.setProperty('--c', p.color);
-      r.innerHTML = `<span class="dot"></span>${p.name}<span class="w">${state.series.wins[p.slot]}</span>`;
+      r.innerHTML = `<span class="dot"></span>${esc(p.name)}<span class="w">${state.series.wins[p.slot]}</span>`;
       s.appendChild(r);
     });
     $('#side-keys').innerHTML = state.profiles.map(p => `P${p.slot + 1} <kbd>${esc(DF.input.label(p.slot))}</kbd>`).join('<br>');
     const rec = DF.storage.getRecords();
     const list = $('#side-records');
-    list.innerHTML = DF.LEVELS.map(l => { const r = rec[l.id]; return `<div class="srow"><span>${l.icon} ${lv(l).name}</span><span class="w">${r ? `${r.best} <small style="color:var(--muted)">${esc(who(r.by))}</small>` : '–'}</span></div>`; }).join('');
+    list.innerHTML = DF.LEVELS.map(l => { const r = rec[l.id]; return `<div class="srow"><span>${l.icon} ${lv(l).name}</span><span class="w">${r ? `${esc(r.best)} <small style="color:var(--muted)">${esc(who(r.by))}</small>` : '–'}</span></div>`; }).join('');
   }
 
   /* ---- Camera ---- */

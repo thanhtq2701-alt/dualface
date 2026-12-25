@@ -9,6 +9,8 @@ Trò Flappy Bird 1-4 người dùng mặt thật (webcam), nhiều màn. Trang t
 - Ngôn ngữ giao diện: tiếng Việt (mặc định) và tiếng Anh. Câu tiếng Việt là khoá dịch: trong JS bọc `tr('câu')`, trong `index.html` gắn `data-i18n`, rồi thêm bản tiếng Anh vào `web/js/core/i18n.js`. Canvas chỉ dịch trong `draw()`. Không ghép câu từ nhiều mảnh, dùng `{tên}` để chèn. `tests/i18n.test.js` báo câu thiếu. Thông báo lỗi của server vẫn là tiếng Việt.
 - `web/js/core/tournament.js` là lõi giải đấu để repo khác (Cờ Chill) chép về dùng: không đưa Flappy, màn chơi, DOM hay chữ giao diện vào. Đổi cách dùng hàm hoặc dữ liệu thì tăng `VERSION`.
 - Cảnh nền (`drawBackdrop`) chỉ thêm chi tiết nhỏ, mờ, chậm, không giống vật cản của màn: không được làm người chơi phân tâm.
+- CSP viết ở hai nơi phải giống nhau: thẻ `<meta>` trong `index.html` và `SAFETY_HEADERS` trong `server/index.js` (có test so). Không viết script hay `onclick` thẳng trong HTML. Muốn thêm file ảnh, font hay gọi trang khác thì phải nới CSP ở cả hai nơi.
+- Dữ liệu người chơi (tên, biểu tượng, ảnh, kỷ lục) đưa vào `innerHTML` phải qua `esc()`; `tests/app.test.js` kiểm tra điều này ở từng màn hình.
 - Giữ nút to (≥44px), có `focus-visible`, có phím tắt.
 - Sân chơi logic 400×600, scale bằng `transform` trên `#stage`; overlay HTML nằm trong `#stage` nên luôn khớp canvas.
 

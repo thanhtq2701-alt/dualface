@@ -1,6 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { createServer, validate, validateStats, cleanName, minRoundMs } = require('../server/index.js');
 const { memoryStore, upstashStore, weekId, weekResetsAt, KEYS } = require('../server/store.js');
 
@@ -356,6 +358,30 @@ test('tĩnh: phục vụ index.html và web/, không lộ server/ hay tests/', a
     assert.equal((await fetch(base + '/tests/helpers.js')).status, 404);
     assert.equal((await fetch(base + '/package.json')).status, 404);
   });
+});
+
+test('mọi câu trả lời, kể cả lỗi, đều kèm header bảo vệ người chơi', async () => {
+  await withServer(memoryStore(), async base => {
+    for (const p of ['/', '/web/js/app.js', '/api/health', '/api/nope', '/server/index.js', '//']) {
+      const h = (await fetch(base + p)).headers;
+      assert.equal(h.get('x-content-type-options'), 'nosniff', p);
+      assert.equal(h.get('referrer-policy'), 'no-referrer', p);
+      assert.equal(h.get('permissions-policy'), 'camera=(self), microphone=(), geolocation=()', p);
+      assert.match(h.get('content-security-policy'), /^default-src 'none'; script-src 'self';/, p);
+    }
+  });
+});
+
+test('CSP trong index.html giống của server, đứng trước mọi file trang nạp, và trang không có mã viết thẳng', async () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const html = read('index.html'), meta = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html);
+  assert.ok(meta, 'GitHub Pages không gửi được header nên trang phải tự mang CSP');
+  assert.ok(meta.index < html.search(/<(link|script)\b/), 'CSP chỉ có tác dụng với những gì đứng sau nó');
+  await withServer(memoryStore(), async base => {
+    assert.equal((await fetch(base + '/')).headers.get('content-security-policy'), `${meta[1]}; frame-ancestors 'none'`);
+  });
+  assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/, 'script viết thẳng trong trang sẽ bị CSP chặn');
+  [html, read('web/js/app.js')].forEach(code => assert.doesNotMatch(code, /<[^>]*\son\w+=/, 'onclick="..." cũng vậy, dùng addEventListener'));
 });
 
 test('địa chỉ hỏng trả 400, server không dừng', async () => {

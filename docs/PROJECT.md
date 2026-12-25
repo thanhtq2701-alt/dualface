@@ -98,14 +98,14 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 `DF.input.pollGamepads()` gọi mỗi khung khi đang chơi; tay cầm thứ i → người chơi i; nút 0-3 là nhảy (cạnh nhấn).
 
 ### Bảng xếp hạng & thống kê online (`server/`, `web/js/core/api.js`)
-- Server Node thuần: phục vụ `index.html` + `web/` (whitelist, không lộ `server/`, `tests/`), API `/api/*`, giới hạn 60 req/phút/IP. IP lấy từ `CF-Connecting-IP` khi chạy trên Render (biến `RENDER` do Render tự đặt), nơi khác lấy từ kết nối; không tin `X-Forwarded-For`.
+- Server Node thuần: phục vụ `index.html` + `web/` (whitelist, không lộ `server/`, `tests/`), API `/api/*`, giới hạn 60 req/phút/IP. IP lấy từ `CF-Connecting-IP` khi chạy trên Render (biến `RENDER` do Render tự đặt), nơi khác lấy từ kết nối; không tin `X-Forwarded-For`. Mọi câu trả lời kèm `SAFETY_HEADERS` (CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`); CSP lặp lại trong thẻ `<meta>` của `index.html` cho GitHub Pages.
 - Kho điểm và thống kê: Upstash Redis REST hoặc bộ nhớ khi thiếu biến môi trường. Store có interface `submit/top/bests/recordStats/stats`; test dùng một Redis giả nói giao thức REST nên không cần mạng.
 - Bảng (`board`) = một màn hoặc `total`; kỳ (`period`) = `all` hoặc `week` (tuần ISO theo giờ Việt Nam, reset 0h thứ Hai).
 - Khoá: `df:v2:scores:<board>` (mọi lúc, member = `<pid>:<tên>`), `df:v2:wk:<YYYY-Www>:<board>` (tuần, EXPIRE 21 ngày), `df:v2:meta:<board>` (hash member → `{name, emoji, at}`), `df:v2:built:total` (cờ đã dựng bảng tổng), `df:v2:stats:<level>` (hash lượt chơi, reason và pipe index).
 - Gửi điểm: đọc kỷ lục cũ mọi lúc + tuần, rồi trong một pipeline `ZADD GT` từng màn và `ZINCRBY` bảng tổng đúng phần tăng. Hai lần gửi cùng lúc của cùng một người có thể cộng trùng; chấp nhận với trò chơi tiệc, nếu cần thì chuyển sang script Lua.
 - Server khởi động gọi `rebuildTotal()` một lần để dựng bảng tổng từ kỷ lục có trước tính năng; có cờ nên không chạy lại.
 - Danh tính: mỗi trình duyệt tự sinh `pid` (localStorage `dualface.pid`). Một dòng = một tên trên một máy, giống kiểu slither.io/snake.io: không cần tài khoản, trùng tên khác máy vẫn là hai dòng. Server không trả `pid` ra ngoài, chỉ trả cờ `me`.
-- Tên: bỏ ký tự điều khiển/ẩn, tối đa 10 ký tự, chặn tên mặc định (`Bạn N`, `Player N`, `P N`, `Người chơi`). Client escape HTML khi hiện tên người khác.
+- Tên: bỏ ký tự điều khiển/ẩn, tối đa 10 ký tự, chặn tên mặc định (`Bạn N`, `Player N`, `P N`, `Người chơi`). Client escape HTML mọi dữ liệu người chơi khi hiện (tên, biểu tượng, ảnh, phím, kỷ lục), kể cả dữ liệu đọc từ localStorage.
 - Client: `DF.api` tự tắt khi chạy từ `file://` hoặc khi `/api/health` 404 (GitHub Pages). Sau mỗi vòng, điểm > 0 của từng người được gửi với tên + emoji; màn kết quả hiện top 10, lưới chọn màn hiện 🌍 kỷ lục thế giới.
 - Thống kê cân bằng: sau mỗi vòng (trừ vòng có bot) client gửi level, số người và `{at, reason}` của từng kết quả; payload không có pid, tên hay ảnh. Server cộng `plays`, `r:<reason>` và `p:<index>`; người sống có reason `alive`, pipe index từ 30 trở lên vào chung bucket `30+`. `GET /api/stats` chỉ trả số liệu tổng hợp cho mọi màn, đọc bằng một lần gọi pipeline (`hgetallMany`). Xem nhanh: `?screen=stats`.
 - Chống gian lận một phần: điểm phải kèm vé có chữ ký HMAC và đủ thời gian chơi (v3.0.2). Ai xin vé rồi chờ đủ giờ vẫn gửi được điểm giả; chặn hẳn thì cần tài khoản.
@@ -139,6 +139,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - README tiếng Anh; bản tiếng Việt chuyển sang `README.vi.md`, API có bản tiếng Anh ở `docs/API.md`. (25/12/2026)
 - v3.0.8: sửa chỗ người chơi bằng điện thoại dễ hiểu lầm. Chữ nhắc bắt đầu trên canvas theo loại màn hình (`DF.input.isTouch()`), nhiều người thì nhắc chạm cột của mình; màn Sẵn sàng cũng nhắc theo số người; câu giới thiệu ở trang chủ đổi "cùng một bàn phím" thành "cùng một máy"; ô đổi phím ẩn bằng `@media (pointer: coarse)`; nút bỏ ảnh chỉ có khi đã chụp; ảnh mặt lấp đầy vòng tròn vì bỏ khoảng đệm mặc định của nút. Luật chơi không đổi. (25/12/2026)
 - Server: giới hạn tần suất không còn né được bằng cách đổi `X-Forwarded-For` mỗi lần gửi (`senderIp()`). Trước đây 70 yêu cầu liền nhau qua hết cả 70, giờ chỉ 60. (25/12/2026)
+- Bảo vệ trang: thêm CSP và ba header cho trình duyệt; tên, biểu tượng, ảnh, phím và kỷ lục đọc từ localStorage đều qua `esc()` trước khi vào `innerHTML`. Trước đó, ai đặt sẵn mã HTML vào dữ liệu lưu trong trình duyệt của máy thì mã chạy khi mở trang; link từ xa và ô nhập tên thì không làm được. Đã chơi thử tự động trên Chrome, Firefox 162 và WebKit 27.2, qua server, bản tĩnh và mở thẳng `index.html`: không gì bị CSP chặn nhầm. (25/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
