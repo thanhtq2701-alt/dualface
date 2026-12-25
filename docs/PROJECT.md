@@ -142,6 +142,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - Bảo vệ trang: thêm CSP và ba header cho trình duyệt; tên, biểu tượng, ảnh, phím và kỷ lục đọc từ localStorage đều qua `esc()` trước khi vào `innerHTML`. Trước đó, ai đặt sẵn mã HTML vào dữ liệu lưu trong trình duyệt của máy thì mã chạy khi mở trang; link từ xa và ô nhập tên thì không làm được. Đã chơi thử tự động trên Chrome, Firefox 162 và WebKit 27.2, qua server, bản tĩnh và mở thẳng `index.html`: không gì bị CSP chặn nhầm. (25/12/2026)
 - v3.0.9: camera luôn tắt khi rời màn chụp, kể cả lúc trình duyệt còn hỏi quyền (`turn`, `ask()` trong `camera.js`); các lần xin camera đợi nhau vì xin chồng thì Chrome tắt cả hai luồng. Gỡ `old/index-v1.html` khỏi repo. Test chạy `app.js` thật để chắc ảnh mặt không nằm trong yêu cầu nào. (25/12/2026)
 - Server: các lần gửi điểm của cùng một người chạy lần lượt, vì gửi cùng lúc thì bảng tổng cộng trùng (đo được: 10 lần gửi 5 ống cùng lúc cho tổng 50 thay vì 5); kết quả đọc bảng và thống kê được nhớ 30 giây để đỡ tốn hạn mức Upstash, có kỷ lục mới thì quên ngay; ô biểu tượng chỉ nhận 18 biểu tượng của game (`EMOJIS` trong `util.js`), trước đó nhận cả chữ. Khoá Redis không đổi. (25/12/2026)
+- `docs/PLAYTEST.en.md`: ba câu chuyện chơi thử trong README kèm bảng số liệu, bằng tiếng Anh. README ghi rõ AI viết toàn bộ code; ảnh đầu trang dùng khuôn mặt vẽ. (25/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).
