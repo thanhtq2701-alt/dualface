@@ -13,7 +13,8 @@ function loadCamera() {
   sandbox.window = sandbox;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'web/js/core/camera.js'), 'utf8'), sandbox);
   const answer = i => {
-    const track = { live: true, stop() { this.live = false; } };
+    // Như trình duyệt thật: stop() không phát sự kiện 'ended', chỉ khi camera bị ngắt (rút dây...) mới phát
+    const track = { live: true, stop() { this.live = false; }, addEventListener(type, fn) { if (type === 'ended') this.unplug = () => { this.live = false; fn(); }; } };
     asks[i].resolve({ getTracks: () => [track] });
     return track;
   };
@@ -73,4 +74,43 @@ test('camera: mở, huỷ, mở lại thì chỉ lần mở sau còn chạy, dù
   await tick();
   refuse(3);
   await assert.rejects(fourth, /từ chối/, 'từ chối bình thường vẫn báo lỗi');
+});
+
+test('camera: đang mở mà bị ngắt thì báo đúng một lần; tự tắt hay mở lại rồi thì không báo', async () => {
+  const { camera, video, answer } = loadCamera();
+  let lost = 0;
+  const open = async (i, v = video) => {
+    const opening = camera.open(v, () => lost++);
+    await tick();
+    const track = answer(i);
+    return { track, result: await opening };
+  };
+
+  const first = (await open(0)).track;
+  first.unplug();
+  assert.equal(lost, 1);
+  assert.equal(camera.active, false);
+  first.unplug();
+  assert.equal(lost, 1);
+
+  const second = (await open(1)).track;
+  camera.stop();
+  second.unplug();
+  assert.equal(lost, 1, 'người chơi đã tự tắt');
+
+  const third = (await open(2)).track;
+  await open(3);
+  third.unplug();
+  assert.equal(lost, 1, 'camera của lần mở trước');
+  assert.equal(camera.active, true, 'lần mở sau vẫn chạy');
+
+  let shown;
+  const opening = camera.open({ readyState: 4, play: () => new Promise(r => { shown = r; }) }, () => lost++);
+  await tick();
+  const fifth = answer(4);
+  await tick();
+  fifth.unplug();
+  shown();
+  assert.equal(await opening, null, 'bị ngắt trước khi hình hiện lên thì nút chụp không được mở');
+  assert.equal(lost, 2);
 });

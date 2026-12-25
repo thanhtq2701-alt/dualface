@@ -106,7 +106,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - Server khởi động gọi `rebuildTotal()` một lần để dựng bảng tổng từ kỷ lục có trước tính năng; có cờ nên không chạy lại.
 - Danh tính: mỗi trình duyệt tự sinh `pid` (localStorage `dualface.pid`). Một dòng = một tên trên một máy, giống kiểu slither.io/snake.io: không cần tài khoản, trùng tên khác máy vẫn là hai dòng. Server không trả `pid` ra ngoài, chỉ trả cờ `me`.
 - Tên: bỏ ký tự điều khiển/ẩn, tối đa 10 ký tự, chặn tên mặc định (`Bạn N`, `Player N`, `P N`, `Người chơi`). Client escape HTML mọi dữ liệu người chơi khi hiện (tên, biểu tượng, ảnh, phím, kỷ lục), kể cả dữ liệu đọc từ localStorage.
-- Client: `DF.api` tự tắt khi chạy từ `file://` hoặc khi `/api/health` 404 (GitHub Pages). Sau mỗi vòng, điểm > 0 của từng người được gửi với tên + emoji; màn kết quả hiện top 10, lưới chọn màn hiện 🌍 kỷ lục thế giới.
+- Client: `DF.api` tự tắt khi chạy từ `file://`, trên `*.github.io`, hoặc khi `/api/health` không trả lời. Sau mỗi vòng, điểm > 0 của từng người được gửi với tên + emoji; màn kết quả hiện top 10, lưới chọn màn hiện 🌍 kỷ lục thế giới.
 - Thống kê cân bằng: sau mỗi vòng (trừ vòng có bot) client gửi level, số người và `{at, reason}` của từng kết quả; payload không có pid, tên hay ảnh. Server cộng `plays`, `r:<reason>` và `p:<index>`; người sống có reason `alive`, pipe index từ 30 trở lên vào chung bucket `30+`. `GET /api/stats` chỉ trả số liệu tổng hợp cho mọi màn, đọc bằng một lần gọi pipeline (`hgetallMany`). Xem nhanh: `?screen=stats`.
 - Chống gian lận một phần: điểm phải kèm vé có chữ ký HMAC và đủ thời gian chơi (v3.0.2). Ai xin vé rồi chờ đủ giờ vẫn gửi được điểm giả; chặn hẳn thì cần tài khoản.
 
@@ -143,6 +143,7 @@ Lõi không biết gì về Flappy hay giao diện. Muốn dùng ở repo khác 
 - v3.0.9: camera luôn tắt khi rời màn chụp, kể cả lúc trình duyệt còn hỏi quyền (`turn`, `ask()` trong `camera.js`); các lần xin camera đợi nhau vì xin chồng thì Chrome tắt cả hai luồng. Gỡ `old/index-v1.html` khỏi repo. Test chạy `app.js` thật để chắc ảnh mặt không nằm trong yêu cầu nào. (25/12/2026)
 - Server: các lần gửi điểm của cùng một người chạy lần lượt, vì gửi cùng lúc thì bảng tổng cộng trùng (đo được: 10 lần gửi 5 ống cùng lúc cho tổng 50 thay vì 5); kết quả đọc bảng và thống kê được nhớ 30 giây để đỡ tốn hạn mức Upstash, có kỷ lục mới thì quên ngay; ô biểu tượng chỉ nhận 18 biểu tượng của game (`EMOJIS` trong `util.js`), trước đó nhận cả chữ. Khoá Redis không đổi. (25/12/2026)
 - `docs/PLAYTEST.en.md`: ba câu chuyện chơi thử trong README kèm bảng số liệu, bằng tiếng Anh. README ghi rõ AI viết toàn bộ code; ảnh đầu trang dùng khuôn mặt vẽ. (25/12/2026)
+- v3.0.10: camera bị ngắt lúc đang mở thì khoá nút chụp và báo (`onLost` trong `camera.js`); màn Sẵn sàng ẩn tên phím và câu nhắc Esc trên màn hình cảm ứng (`pointer: coarse`, như ô đổi phím); trên GitHub Pages không hỏi `/api/health` nữa nên console hết lỗi 404; "Vòng đơn" tiếng Anh đổi thành "One round"; mô tả trang có thêm tiếng Anh; `npm run shot` báo cả file thiếu và thứ bị CSP chặn. (25/12/2026)
 
 ## Ý tưởng tiếp theo
 - Thách đấu qua link: "An đạt 12 ống ở Núi lửa, vượt được không?" (chủ sở hữu hoãn lại).

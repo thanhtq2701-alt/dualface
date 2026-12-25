@@ -82,8 +82,8 @@ Cần Node 22 trở lên. Không cần `npm install`.
 
 ```bash
 npm start            # game + API bảng xếp hạng: http://localhost:8080
-npm test             # 105 test: vật lý, chạm ống, bắt đầu vòng, giải đấu, bot qua được từng màn, camera, không gửi ảnh mặt, không chen mã qua tên hay ảnh, vật phẩm, cơ chế màn, nhạc, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
-npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console
+npm test             # 108 test: vật lý, chạm ống, bắt đầu vòng, giải đấu, bot qua được từng màn, camera, không gửi ảnh mặt, không chen mã qua tên hay ảnh, vật phẩm, cơ chế màn, nhạc, 2 đội, đổi phím, bản dịch, API, Redis giả, lịch sử
+npm run shot         # (sau npm start) chụp các màn bằng Chrome headless, báo lỗi console, file thiếu và thứ bị CSP chặn
 ```
 
 Tham số URL để thử nhanh: `?screen=levels`, `?screen=board&board=total&period=week`, `?level=city&bots=1&players=3`, `?bots=1&players=3&tour=volcano`, `?bots=1&players=4&mode=team`, `?screen=history`, `?screen=stats` (thống kê độ khó từ `/api/stats`). Thêm `lang=en` hoặc `lang=vi` để chọn ngôn ngữ.

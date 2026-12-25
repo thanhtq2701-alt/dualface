@@ -2,7 +2,8 @@
 (function (root) {
   'use strict';
   const DF = root.DF || (root.DF = {});
-  const online = /^https?:$/.test(root.location ? root.location.protocol : '');
+  // GitHub Pages chỉ có trang tĩnh: hỏi /api/health ở đó chỉ để lại lỗi 404 trong console
+  const online = !!root.location && /^https?:$/.test(root.location.protocol) && !/\.github\.io$/.test(root.location.hostname);
   let available = online;   // chuyển false nếu /api/health không trả lời
 
   /** Mã ngẫu nhiên của trình duyệt này: kỷ lục online lưu theo mã máy + tên. */
