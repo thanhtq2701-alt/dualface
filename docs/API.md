@@ -19,7 +19,7 @@ The server ([server/index.js](../server/index.js)) serves the game and a small J
 - **Tickets.** A score needs a ticket for the same level, at most 2 hours old. Each name can use it once, up to the number of players in the round. The time since the ticket was issued must be enough to pass that many pipes at the level's top speed (`spawnDist / maxSpeed`, with 20% slack). Otherwise the answer is 400 with `round` or `time`.
 - **Statistics.** `reason` is `pipe`, `ground`, `ceiling`, `icicle`, `fire`, `hazard` or `alive`. `at` is the number of pipes passed; 30 and above are counted together as `30+`. The game does not send rounds with bots.
 - **Weeks.** The weekly board resets on Monday at 00:00, Vietnam time.
-- **Limits.** 60 requests per minute per address, and per 10 minutes 60 tickets and 100 scores. The address comes from the first `X-Forwarded-For` value, which a client can forge, so this only slows down ordinary use.
+- **Limits.** 60 requests per minute per address, and per 10 minutes 60 tickets and 100 scores. On Render the address is the one Cloudflare reports in `CF-Connecting-IP`; elsewhere it is the direct connection. `X-Forwarded-For` is ignored because the sender can write to it. Behind a different proxy, all visitors would share one limit.
 - **Bad addresses.** A malformed URL gets 400 `{"error":"url"}`.
 
 ## Storage

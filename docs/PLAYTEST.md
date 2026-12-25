@@ -160,6 +160,7 @@ Số liệu cộng dồn từ đầu, không tách theo phiên bản. Muốn xem
 - [ ] Màn khe đứng yên (Hoàng hôn, Hang động, Mặt trăng): còn gặp cặp ống không qua nổi không, độ khó còn đủ hay không.
 - [ ] Ô đặt tên ở màn kết quả: người mới có để ý và đặt tên không; trên điện thoại bàn phím ảo có che nút "Lên bảng" không.
 - [x] Sau khi lên Render: điểm của người đặt tên riêng lên bảng online như trước; `SCORE_SECRET` có trong Environment. (20/12/2026)
+- [ ] Trên Render: địa chỉ dùng để giới hạn tần suất đúng là địa chỉ của người chơi. Mới kiểm trên máy với header giả lập và theo tài liệu của Render.
 - [x] Trên Render với Upstash thật: `/api/health` trả `store: "upstash"`, điểm được lưu. (14/12/2026)
 - [ ] Tay cầm thật: nút A nhận đúng người, không nhận đúp.
 - [ ] Nút "Lưu ảnh kết quả" trên điện thoại (hộp thoại chia sẻ) và trên máy tính (tải PNG).

@@ -141,6 +141,11 @@ function makeRounds(secret, now) {
   };
 }
 
+/** Địa chỉ người gửi, để giới hạn tần suất. Trên Render, kết nối nào cũng đến từ máy trung gian nên phải đọc
+ *  CF-Connecting-IP: Cloudflare ghi địa chỉ thật vào đó và từ chối yêu cầu tự gửi kèm header này.
+ *  Không dùng X-Forwarded-For vì người gửi tự điền được phần đầu của nó. */
+const senderIp = (req, onRender) => (onRender && req.headers['cf-connecting-ip']) || req.socket.remoteAddress || '';
+
 /** Giới hạn tần suất đơn giản theo IP (trong bộ nhớ). */
 function makeLimiter(max = 60, windowMs = 60000) {
   const hits = new Map();
@@ -160,6 +165,7 @@ function createServer(opts = {}) {
   // Riêng phát vé và gửi điểm: chặt hơn, đủ cho 4 người chơi liên tục
   const allowRound = makeLimiter(60, 600000), allowScore = makeLimiter(100, 600000);
   const rounds = makeRounds(opts.secret || process.env.SCORE_SECRET || crypto.randomBytes(32).toString('hex'), opts.now || Date.now);
+  const onRender = opts.onRender || !!process.env.RENDER;   // Render tự đặt RENDER=true
   // Bỏ key nội bộ, chỉ báo `me` cho đúng máy đang hỏi
   const pub = (e, pid) => ({ name: e.name, score: e.score, emoji: e.emoji, at: e.at, me: !!pid && e.key.startsWith(pid + ':') });
   const pidOf = url => { const p = url.searchParams.get('pid'); return p && PID_RE.test(p) ? p : null; };
@@ -168,7 +174,7 @@ function createServer(opts = {}) {
     const target = parseTarget(req.url);
     if (!target) return json(res, 400, { error: 'url' });
     const { url } = target;
-    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const ip = senderIp(req, onRender);
 
     try {
       if (url.pathname.startsWith('/api/')) {
