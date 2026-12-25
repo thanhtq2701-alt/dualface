@@ -479,6 +479,13 @@ test('CSP trong index.html giống của server, đứng trước mọi file tra
   [html, read('web/js/app.js')].forEach(code => assert.doesNotMatch(code, /<[^>]*\son\w+=/, 'onclick="..." cũng vậy, dùng addEventListener'));
 });
 
+test('mọi script trong index.html đều có defer, nếu không trang mở chậm hẳn', () => {
+  // Có thẻ <meta> CSP thì Chrome không tải trước script nữa: thiếu defer là các file tải lần lượt từng cái
+  const tags = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/<script\b[^>]*>/g);
+  assert.ok(tags.length > 0);
+  assert.deepEqual(tags.filter(tag => !/ defer>$/.test(tag)), []);
+});
+
 test('địa chỉ hỏng trả 400, server không dừng', async () => {
   await withServer(memoryStore(), async base => {
     // Có hạn chờ: server lỗi thì không trả lời gì, test phải báo hỏng chứ không treo

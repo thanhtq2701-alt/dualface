@@ -65,7 +65,7 @@ The game has no image or sound files. The scenery is drawn in code, the music an
 
 | Command | What it checks | Result on 25 December 2026 |
 |---|---|---|
-| `npm test` | Physics, pipe hits, a bot finishing every level, items, leaderboard, no face photo in any request, no code injected through names or photos, translations | 108 of 108 pass |
+| `npm test` | Physics, pipe hits, a bot finishing every level, items, leaderboard, no face photo in any request, no code injected through names or photos, translations | 109 of 109 pass |
 | `npm run shot` | Opens 24 scenes in headless Chrome and looks for console errors, missing files and blocked content | 24 of 24 without errors |
 
 [CI](https://github.com/thanhtq2701-alt/dualface/actions/workflows/ci.yml) runs the tests on Node 22 and 24 for every pull request.
