@@ -101,6 +101,8 @@
 
     /* ---- Chữ trên canvas (dịch trong Flappy.draw) ---- */
     'Nhấn phím nhảy để bắt đầu': 'Press your jump key to start',
+    'Chạm để bắt đầu': 'Tap to start',
+    'Chạm cột của mình để bắt đầu': 'Tap your column to start',
     '⚠ ỐNG KHỔNG LỒ!': '⚠ GIANT PIPE!',
     '🛡️ ĐỠ ĐƯỢC!': '🛡️ BLOCKED!',
     '🛡️ KHIÊN': '🛡️ SHIELD',

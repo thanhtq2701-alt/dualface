@@ -190,13 +190,14 @@
           ${keyLabel(p.slot)}</button>
         <div class="mini">
           <button data-act="emoji" title="${tr('Chọn biểu tượng thay cho mặt')}">😀 Icon</button>
-          <button data-act="clear" title="${tr('Bỏ ảnh mặt')}" ${p.face ? '' : 'disabled'}>${tr('✖ Ảnh')}</button>
+          ${p.face ? `<button data-act="clear" title="${tr('Bỏ ảnh mặt')}">${tr('✖ Ảnh')}</button>` : ''}
           ${DF.input.isCustom(p.slot) ? `<button data-act="keyreset" title="${tr('Dùng lại phím mặc định')}">${tr('↺ Phím')}</button>` : ''}
         </div>`;
       card.querySelector('.ava-big').addEventListener('click', () => openCamera(p.slot));
       card.querySelector('input').addEventListener('change', e => { p.name = e.target.value.trim() || who(DEFAULT_NAMES[p.slot]); e.target.value = p.name; saveProfiles(); });
       card.querySelector('[data-act=emoji]').addEventListener('click', () => openEmoji(p.slot));
-      card.querySelector('[data-act=clear]').addEventListener('click', () => { p.face = null; p.img = null; saveProfiles(); renderHome(); });
+      const clear = card.querySelector('[data-act=clear]');
+      if (clear) clear.addEventListener('click', () => { p.face = null; p.img = null; saveProfiles(); renderHome(); });
       card.querySelector('[data-act=key]').addEventListener('click', () => { state.keyCapture = state.keyCapture === p.slot ? null : p.slot; renderHome(); focusKeyButton(p.slot); });
       const reset = card.querySelector('[data-act=keyreset]');
       if (reset) reset.addEventListener('click', () => { setJumpKey(p.slot, null); toast(tr('↺ {name} dùng lại phím mặc định', { name: p.name })); });

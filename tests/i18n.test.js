@@ -113,6 +113,14 @@ test('canvas: update() ghi câu tiếng Việt, draw() mới dịch; tên phím 
   g.draw(ctx, 0);
   assert.ok(drawn.includes('🛡️ SHIELD') && drawn.includes('Press your jump key to start') && drawn.includes('⬇ WIND ⬇'), drawn.join('|'));
   assert.deepEqual(drawn.filter(s => VI.test(s)), []);
+  // Màn hình cảm ứng không có phím nhảy: nhắc chạm, nhiều người thì chạm cột của mình
+  DF.input.isTouch = () => true;
+  const startHint = n => {
+    drawn.length = 0;
+    new DF.Flappy(DF.LEVELS[0], Array.from({ length: n }, (_, i) => ({ slot: i, name: 'P' + (i + 1) }))).draw(ctx, 0);
+    return drawn.filter(s => s.endsWith(' to start'));
+  };
+  assert.deepEqual([startHint(1), startHint(3)], [['Tap to start'], ['Tap your column to start']]);
   assert.equal(DF.input.keyName('ShiftRight'), 'Right Shift');
   DF.i18n.setLang('vi');
   assert.equal(DF.input.keyName('ShiftRight'), 'Shift phải');
